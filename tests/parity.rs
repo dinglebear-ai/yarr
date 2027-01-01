@@ -100,7 +100,30 @@ fn minimal_flags(action: &str) -> &'static [&'static str] {
         "shelfmark_reorder" => &["--task-ids", "[\"task-1\"]", "--priorities", "[1]"],
         "shelfmark_dismiss" => &["--item-key", "download:task-1"],
         "shelfmark_dismiss_many" => &["--item-keys", "[\"download:task-1\"]"],
-        "shelfmark_cancel_request" => &["--request-id", "1"],
+        "shelfmark_cancel_request"
+        | "shelfmark_approve_request"
+        | "shelfmark_reject_request"
+        | "shelfmark_reopen_request" => &["--request-id", "1"],
+        "shelfmark_batch_requests" => &[
+            "--provider",
+            "hardcover",
+            "--provider-ids",
+            r#"["2"]"#,
+            "--titles",
+            r#"["Book"]"#,
+            "--authors",
+            r#"["Author"]"#,
+            "--content-type",
+            "ebook",
+        ],
+        "shelfmark_series_gap_requests" => &[
+            "--series-id",
+            "1",
+            "--provider-ids",
+            r#"["2"]"#,
+            "--content-type",
+            "ebook",
+        ],
         "shelfmark_releases" => &["--provider", "openlibrary", "--book-id", "OL1W"],
         "shelfmark_source_record" => &["--source", "direct_download", "--record-id", "record-1"],
         "shelfmark_release_inspect" => &["--source", "direct_download", "--source-id", "abc123"],
