@@ -156,3 +156,285 @@ async fn book_request_sends_exact_metadata_policy_payload() {
     assert_eq!(result["status"], "pending");
     server.abort();
 }
+
+#[tokio::test]
+async fn every_new_curated_route_has_an_exact_wire_fixture() {
+    use crate::config::YarrConfig;
+    use crate::yarr::YarrClient;
+    use axum::{Json, Router, body::to_bytes, extract::Request};
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let router=Router::new().fallback(move |request:Request|{
+        let tx=tx.clone();
+        async move{
+            let (parts,body)=request.into_parts();
+            assert_eq!(parts.headers["x-api-key"],"fixture-key");
+            let body=to_bytes(body,64*1024).await.unwrap();
+            let body=if body.is_empty(){Value::Null}else{serde_json::from_slice(&body).unwrap()};
+            tx.send((parts.method.to_string(),parts.uri.to_string(),body)).unwrap();
+            Json(json!({"ok":true,"api_key":"never-return","nested":{"download_url":"never-return","title":"safe"}}))
+        }
+    });
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        axum::serve(listener, router).await.unwrap();
+    });
+    let cfg = YarrConfig {
+        services: vec![ServiceConfig {
+            name: "books".into(),
+            kind: ServiceKind::Shelfmark,
+            base_url: format!("http://{addr}"),
+            api_key: Some("fixture-key".into()),
+            ..Default::default()
+        }],
+    };
+    let svc = YarrService::new(YarrClient::new(&cfg).unwrap(), cfg);
+    let cases = [
+        (
+            ShelfmarkOperation::Health,
+            json!({}),
+            "GET",
+            "/api/health",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::Config,
+            json!({}),
+            "GET",
+            "/api/config",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::MetadataConfig,
+            json!({}),
+            "GET",
+            "/api/metadata/config",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::FieldOptions,
+            json!({"field": "language"}),
+            "GET",
+            "/api/metadata/field-options?field=language",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::Book,
+            json!({"provider": "openlibrary", "book_id": "OL1W"}),
+            "GET",
+            "/api/metadata/book/openlibrary/OL1W",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::BookTargets,
+            json!({"provider": "openlibrary", "book_id": "OL1W"}),
+            "GET",
+            "/api/metadata/book/openlibrary/OL1W/targets",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::BookTargetsBatch,
+            json!({"provider": "openlibrary", "book_ids": ["OL1W", "OL2W"]}),
+            "POST",
+            "/api/metadata/book/openlibrary/targets/batch",
+            json!({"book_ids": ["OL1W", "OL2W"]}),
+        ),
+        (
+            ShelfmarkOperation::BookTargetSet,
+            json!({"provider": "openlibrary", "book_id": "OL1W", "target": "reading", "selected": true}),
+            "PUT",
+            "/api/metadata/book/openlibrary/OL1W/targets",
+            json!({"target": "reading", "selected": true}),
+        ),
+        (
+            ShelfmarkOperation::QueueOrder,
+            json!({}),
+            "GET",
+            "/api/queue/order",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::Retry,
+            json!({"id": "task-1"}),
+            "POST",
+            "/api/download/task-1/retry",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::Priority,
+            json!({"id": "task-1", "priority": 2}),
+            "PUT",
+            "/api/queue/task-1/priority",
+            json!({"priority": 2}),
+        ),
+        (
+            ShelfmarkOperation::Reorder,
+            json!({"task_ids": ["task-1", "task-2"], "priorities": [2, 1]}),
+            "POST",
+            "/api/queue/reorder",
+            json!({"book_priorities": {"task-1": 2, "task-2": 1}}),
+        ),
+        (
+            ShelfmarkOperation::Activity,
+            json!({}),
+            "GET",
+            "/api/activity/snapshot",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::History,
+            json!({}),
+            "GET",
+            "/api/activity/history?limit=50&offset=0",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::Dismiss,
+            json!({"item_key": "download:task-1"}),
+            "POST",
+            "/api/activity/dismiss",
+            json!({"item_type": "download", "item_key": "download:task-1"}),
+        ),
+        (
+            ShelfmarkOperation::DismissMany,
+            json!({"item_keys": ["download:task-1", "request:2"]}),
+            "POST",
+            "/api/activity/dismiss-many",
+            json!({"items": [{"item_type": "download", "item_key": "download:task-1"}, {"item_type": "request", "item_key": "request:2"}]}),
+        ),
+        (
+            ShelfmarkOperation::ClearHistory,
+            json!({}),
+            "DELETE",
+            "/api/activity/history",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::RequestPolicy,
+            json!({}),
+            "GET",
+            "/api/request-policy",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::CancelRequest,
+            json!({"request_id": 2}),
+            "DELETE",
+            "/api/requests/2",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::RequestCounts,
+            json!({}),
+            "GET",
+            "/api/admin/requests/count",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::ReleaseSources,
+            json!({}),
+            "GET",
+            "/api/release-sources",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::Releases,
+            json!({"provider": "openlibrary", "book_id": "OL1W"}),
+            "GET",
+            "/api/releases?provider=openlibrary&book_id=OL1W",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::SourceRecord,
+            json!({"source": "direct_download", "record_id": "record-1"}),
+            "GET",
+            "/api/release-sources/direct_download/records/record-1",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::ReleaseInspect,
+            json!({"source": "direct_download", "source_id": "abc123"}),
+            "POST",
+            "/api/releases/inspect",
+            json!({"source": "direct_download", "source_id": "abc123"}),
+        ),
+        (
+            ShelfmarkOperation::DownloadRelease,
+            json!({"source": "direct_download", "source_id": "abc123", "title": "Public domain book", "content_type": "ebook"}),
+            "POST",
+            "/api/releases/download",
+            json!({"source": "direct_download", "source_id": "abc123", "title": "Public domain book", "content_type": "ebook"}),
+        ),
+        (
+            ShelfmarkOperation::CrossFormat,
+            json!({}),
+            "GET",
+            "/api/admin/library/cross-format",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::CrossFormatTagsPreview,
+            json!({}),
+            "POST",
+            "/api/admin/library/cross-format/audiobookshelf-tags",
+            json!({"dry_run": true}),
+        ),
+        (
+            ShelfmarkOperation::CrossFormatTagsApply,
+            json!({}),
+            "POST",
+            "/api/admin/library/cross-format/audiobookshelf-tags",
+            json!({"dry_run": false}),
+        ),
+        (
+            ShelfmarkOperation::SeriesGaps,
+            json!({}),
+            "GET",
+            "/api/admin/series-gaps",
+            json!(null),
+        ),
+    ];
+    for (op, args, method, path, body) in cases {
+        let result = svc
+            .shelfmark_operation("books", op, &args)
+            .await
+            .unwrap_or_else(|e| panic!("{op:?}: {e}"));
+        assert_eq!(
+            result,
+            json!({"ok":true,"nested":{"title":"safe"}}),
+            "{op:?}"
+        );
+        assert_eq!(
+            rx.recv().await.unwrap(),
+            (method.into(), path.into(), body),
+            "{op:?}"
+        );
+    }
+    for (op, args) in [
+        (
+            ShelfmarkOperation::Book,
+            json!({"provider":"openlibrary","book_id":"../secret"}),
+        ),
+        (
+            ShelfmarkOperation::DownloadRelease,
+            json!({"source":"direct_download","source_id":"http://localhost/secret","title":"x","content_type":"ebook"}),
+        ),
+        (ShelfmarkOperation::History, json!({"limit":0})),
+        (
+            ShelfmarkOperation::Reorder,
+            json!({"task_ids":["task-1"],"priorities":[1,2]}),
+        ),
+        (
+            ShelfmarkOperation::BookTargetSet,
+            json!({"provider":"openlibrary","book_id":"OL1W","target":"reading","selected":"false"}),
+        ),
+        (ShelfmarkOperation::Dismiss, json!({"item_key":"request:0"})),
+    ] {
+        assert!(
+            svc.shelfmark_operation("books", op, &args).await.is_err(),
+            "{op:?}"
+        );
+        assert!(rx.try_recv().is_err());
+    }
+    server.abort();
+}
