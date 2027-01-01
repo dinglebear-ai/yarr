@@ -1,3 +1,9 @@
+---
+title: "Shelfmark v1.9.2 API coverage"
+created: 2027-01-01
+updated: 2027-01-01
+---
+
 # Shelfmark v1.9.2 API coverage
 
 Pinned upstream source: [calibrain/shelfmark v1.9.2](https://github.com/calibrain/shelfmark/tree/v1.9.2/shelfmark/core). This inventory enumerates registered Flask route/method pairs (including conditional debug routes and the frontend routes), not undocumented WebSocket message handlers.

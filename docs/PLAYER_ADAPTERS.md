@@ -1,3 +1,9 @@
+---
+title: "Portable media-player adapters"
+created: 2027-01-01
+updated: 2027-01-01
+---
+
 # Portable media-player adapters
 
 The portable layer adds normalized, service-scoped actions without replacing native Plex, Jellyfin, Audiobookshelf or Silo operations. IDs remain provider-native and must never be reused across services. The common progress unit is seconds. Missing progress is `null`, never a guessed zero. These are stored playback records, not active remote playback control.

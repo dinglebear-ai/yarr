@@ -53,6 +53,8 @@ fn render_header(out: &mut String) {
     out.push_str(
         r#"---
 title: "Tools, Actions, Params, and Endpoints"
+created: 2026-06-18
+updated: 2027-01-01
 doc_type: "reference"
 status: "active"
 owner: "yarr"
