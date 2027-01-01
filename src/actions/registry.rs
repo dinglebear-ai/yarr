@@ -305,8 +305,8 @@ pub struct CommandDescriptor {
 /// adds its slice to that array and nowhere else.
 fn build_curated_commands() -> Vec<CommandDescriptor> {
     use crate::actions::commands::{
-        AUDIOBOOKSHELF_COMMANDS, DOWNLOAD_COMMANDS, METUBE_COMMANDS, SHELFMARK_COMMANDS,
-        STATS_COMMANDS, SUBTITLES_COMMANDS, TRACE_COMMANDS,
+        AUDIOBOOKSHELF_COMMANDS, DOWNLOAD_COMMANDS, METUBE_COMMANDS, PLAYER_COMMANDS,
+        SHELFMARK_COMMANDS, STATS_COMMANDS, SUBTITLES_COMMANDS, TRACE_COMMANDS,
     };
 
     // ── capability beads append their const slice here ───────────────────────
@@ -318,6 +318,7 @@ fn build_curated_commands() -> Vec<CommandDescriptor> {
         SUBTITLES_COMMANDS,
         TRACE_COMMANDS,
         METUBE_COMMANDS,
+        PLAYER_COMMANDS,
         AUDIOBOOKSHELF_COMMANDS,
         SHELFMARK_COMMANDS,
     ];

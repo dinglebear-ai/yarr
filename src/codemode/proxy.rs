@@ -136,9 +136,6 @@ fn render_service_namespaces(services: &[(String, ServiceKind)]) -> String {
             // Spec-backed kind: every callable is a generated OpenAPI operation,
             // dispatched through the `op` action. `args` carries path/query params
             // and (for body ops) `args.body`.
-            out.push_str(&format!(
-                "  [\"service_status\"]: (params) => callTool(\"service_status\", {{ service: {name:?} }}),\n"
-            ));
             for op in crate::openapi::operations_for_kind(*kind) {
                 let op_name = op.name;
                 out.push_str(&format!(
@@ -146,13 +143,12 @@ fn render_service_namespaces(services: &[(String, ServiceKind)]) -> String {
                      {{ service: {name:?}, op: {op_name:?}, args: params || {{}} }}),\n"
                 ));
             }
-        } else {
-            for action in service_action_names(*kind) {
-                out.push_str(&format!(
-                    "  [{action:?}]: (params) => callTool({action:?}, \
+        }
+        for action in service_action_names(*kind) {
+            out.push_str(&format!(
+                "  [{action:?}]: (params) => callTool({action:?}, \
                      Object.assign({{}}, params || {{}}, {{ service: {name:?} }})),\n"
-                ));
-            }
+            ));
         }
         out.push_str("};\n");
     }

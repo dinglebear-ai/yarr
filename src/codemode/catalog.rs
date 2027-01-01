@@ -200,15 +200,12 @@ pub fn build_catalog(services: &[(String, ServiceKind)]) -> Vec<CatalogEntry> {
     let mut out: Vec<CatalogEntry> = Vec::new();
     for (name, kind) in services {
         if crate::openapi::is_generated(*kind) {
-            // The per-service `service_status` callable is still synthesized.
-            out.push(service_entry(name, "service_status"));
             for op in crate::openapi::operations_for_kind(*kind) {
                 out.push(operation_entry(name, op));
             }
-        } else {
-            for action in service_action_names(*kind) {
-                out.push(service_entry(name, action));
-            }
+        }
+        for action in service_action_names(*kind) {
+            out.push(service_entry(name, action));
         }
     }
     out.extend(generic_api_entries());

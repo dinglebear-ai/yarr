@@ -138,6 +138,16 @@ fn minimal_flags(action: &str) -> &'static [&'static str] {
             "ebook",
         ],
         "shelfmark_cancel" => &["--id", "task-1"],
+        "player_search" => &["--library-id", "lib-1", "--query", "foo"],
+        "player_item" | "player_progress" => &["--id", "item-1"],
+        "player_set_progress" => &[
+            "--id",
+            "item-1",
+            "--position-seconds",
+            "42",
+            "--duration-seconds",
+            "100",
+        ],
         "abs_items" => &["--library-id", "lib-1"],
         "abs_search" => &["--library-id", "lib-1", "--query", "foo"],
         "abs_item" | "abs_progress" => &["--id", "item-1"],
@@ -196,6 +206,11 @@ fn every_curated_command_is_reachable_from_the_cli() {
     for (cap, verbs) in capability_verb_tables() {
         let service = representative_service(*cap);
         for (verb, action) in *verbs {
+            let service = if *action == "player_set_progress" {
+                "jellyfin"
+            } else {
+                service
+            };
             let cmd = parse_cli(service, verb, minimal_flags(action));
             match cmd {
                 Command::Curated { action: got, .. } => assert_eq!(

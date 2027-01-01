@@ -93,6 +93,8 @@ pub fn capability_digest() -> Option<String> {
         (Capability::MediaServer, "media_server"),
         (Capability::Requests, "requests"),
         (Capability::Stats, "stats"),
+        (Capability::Subtitles, "subtitles"),
+        (Capability::Trace, "trace"),
         (Capability::Shelfmark, "shelfmark"),
         (Capability::Metube, "metube"),
         (Capability::Audiobookshelf, "audiobookshelf"),
@@ -104,32 +106,32 @@ pub fn capability_digest() -> Option<String> {
             let commands = curated_commands()
                 .iter()
                 .filter(|command| command.capability == *capability)
-                .map(|command| {
-                    let kinds = allowed_kind_names_for_action(command.name);
-                    let capability_kinds = ServiceKind::ALL
-                        .iter()
-                        .filter(|kind| kind.supports_capability(*capability))
-                        .count();
-                    if kinds.len() < capability_kinds {
-                        format!("{} ({} only)", command.name, kinds.join(", "))
-                    } else {
-                        command.name.to_string()
-                    }
-                })
+                .map(|command| command.name)
                 .collect::<Vec<_>>();
             if commands.is_empty() {
                 return None;
             }
-            let kinds = ServiceKind::ALL
-                .iter()
-                .filter(|kind| kind.supports_capability(*capability))
-                .map(|kind| kind.as_str())
-                .collect::<Vec<_>>();
-            Some(format!(
-                "{label}({}): {}",
-                kinds.join(","),
-                commands.join(",")
-            ))
+            // Group commands by identical supported kinds so a read-only provider
+            // is never advertised as supporting a portable write.
+            let mut groups: Vec<(Vec<&str>, Vec<&str>)> = Vec::new();
+            for action in commands {
+                let kinds = allowed_kind_names_for_action(action);
+                if let Some((_, names)) = groups.iter_mut().find(|(existing, _)| *existing == kinds)
+                {
+                    names.push(action);
+                } else {
+                    groups.push((kinds, vec![action]));
+                }
+            }
+            Some(
+                groups
+                    .into_iter()
+                    .map(|(kinds, names)| {
+                        format!("{label}({}): {}", kinds.join(","), names.join(","))
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" | "),
+            )
         })
         .collect::<Vec<_>>();
     (!segments.is_empty()).then(|| segments.join(" | "))
@@ -138,6 +140,9 @@ pub fn capability_digest() -> Option<String> {
 impl super::CommandDescriptor {
     /// Complete per-kind availability for validation, schemas, CLI help and Code Mode.
     pub fn supports_kind(&self, kind: ServiceKind) -> bool {
+        if self.name.starts_with("player_") {
+            return crate::app::player::supports_player_action(kind, self.name);
+        }
         kind.supports_capability(self.capability)
             && (self.name != "download_history" || kind == ServiceKind::Sabnzbd)
             && !(self.name == "download_pause" && kind == ServiceKind::Metube)

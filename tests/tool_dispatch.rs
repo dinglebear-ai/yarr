@@ -358,3 +358,13 @@ fn audiobookshelf_actions_have_explicit_scopes() {
     );
     assert!(!action_is_destructive("abs_set_progress"));
 }
+
+#[tokio::test]
+async fn portable_player_wrong_kind_is_rejected() {
+    let state = loopback_state();
+    let error =
+        execute_tool_without_peer_for_test(&state, "sonarr", json!({"action":"player_libraries"}))
+            .await
+            .unwrap_err();
+    assert!(error.to_string().contains("not valid"));
+}

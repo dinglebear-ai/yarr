@@ -11,6 +11,7 @@
 pub mod audiobookshelf;
 pub mod download;
 pub mod metube;
+pub mod player;
 pub mod shelfmark;
 pub mod stats;
 pub mod subtitles;
@@ -32,6 +33,7 @@ pub fn capability_verb_tables() -> &'static [(Capability, &'static [(&'static st
         (Capability::Trace, trace::VERBS),
         (Capability::Shelfmark, shelfmark::VERBS),
         (Capability::Metube, metube::VERBS),
+        (Capability::MediaServer, player::VERBS),
         (Capability::Audiobookshelf, audiobookshelf::VERBS),
     ]
 }

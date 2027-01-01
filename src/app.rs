@@ -14,6 +14,7 @@ pub mod codemode;
 pub mod download;
 pub mod metube;
 pub mod openapi_ops;
+pub mod player;
 pub mod shelfmark;
 pub mod stats;
 pub mod subtitles;

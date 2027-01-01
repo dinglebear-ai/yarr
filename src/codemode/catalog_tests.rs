@@ -140,3 +140,21 @@ fn metube_shared_callables_do_not_hide_native_or_expose_unsupported_actions() {
     assert!(!paths.contains(&"download_pause"));
     assert!(!paths.contains(&"download_history"));
 }
+
+#[test]
+fn portable_player_actions_preserve_native_and_exact_supported_matrix() {
+    let cat = build_catalog(&[
+        ("plex".to_string(), ServiceKind::Plex),
+        ("jelly".to_string(), ServiceKind::Jellyfin),
+        ("books".to_string(), ServiceKind::Audiobookshelf),
+        ("arr".to_string(), ServiceKind::Sonarr),
+    ]);
+    let paths = cat.iter().map(CatalogEntry::path).collect::<Vec<_>>();
+    assert!(paths.contains(&"plex.get_sections"));
+    assert!(paths.contains(&"plex.player_libraries"));
+    assert!(!paths.contains(&"plex.player_set_progress"));
+    assert!(paths.contains(&"jelly.player_set_progress"));
+    assert!(paths.contains(&"books.player_set_progress"));
+    assert!(paths.contains(&"books.abs_set_progress"));
+    assert!(!paths.contains(&"arr.player_libraries"));
+}

@@ -188,6 +188,10 @@ pub fn parse_capability_command(
     verb: &str,
     rest: &[String],
 ) -> Result<Command> {
+    // Portable player verbs are shared by multiple kinds; native commands remain intact.
+    if let Some(command) = super::commands::player::parse(kind, verb, rest)? {
+        return Ok(command);
+    }
     // Curated, capability-scoped verbs first. Each capability bead adds a parse
     // module under `cli/commands/<cap>.rs` and a dispatch arm here; a module
     // returns `Ok(None)` for a verb it doesn't own so we fall through to the

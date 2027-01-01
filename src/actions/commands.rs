@@ -13,6 +13,7 @@
 pub mod audiobookshelf;
 pub mod download;
 pub mod metube;
+pub mod player;
 pub mod shelfmark;
 pub mod stats;
 pub mod subtitles;
@@ -21,6 +22,7 @@ pub mod trace;
 pub use audiobookshelf::AUDIOBOOKSHELF_COMMANDS;
 pub use download::DOWNLOAD_COMMANDS;
 pub use metube::METUBE_COMMANDS;
+pub use player::PLAYER_COMMANDS;
 pub use shelfmark::SHELFMARK_COMMANDS;
 pub use stats::STATS_COMMANDS;
 pub use subtitles::SUBTITLES_COMMANDS;

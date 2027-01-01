@@ -119,3 +119,15 @@ fn new_services_receive_curated_callables_with_restricted_raw_http_proxy() {
         "audio".to_string()
     ])));
 }
+
+#[test]
+fn portable_actions_are_generated_as_curated_callables() {
+    let pre = build_preamble(&[
+        ("plex".to_string(), ServiceKind::Plex),
+        ("jelly".to_string(), ServiceKind::Jellyfin),
+    ]);
+    assert!(pre.contains(r#"["player_libraries"]: (params) => callTool("player_libraries""#));
+    assert!(pre.contains(r#"["get_sections"]: (params) => callTool("op""#));
+    assert!(pre.contains(r#""path":"jelly.player_set_progress""#));
+    assert!(!pre.contains(r#""path":"plex.player_set_progress""#));
+}
