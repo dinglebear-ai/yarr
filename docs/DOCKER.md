@@ -51,6 +51,8 @@ Production requirements:
 - The `mcp` external network must already exist.
 - `/ready`, not `/health`, gates container readiness.
 - The data bind mount is `$HOME/.yarr:/data`.
+- The container uses a static musl build on Distroless Static. It does not need
+  glibc at runtime. The native GitHub release binaries are unchanged.
 - The distroless runtime has no shell or package manager and starts the binary
   directly as numeric UID/GID 1000. Ensure the host data directory is writable
   by UID 1000 before deployment (`install -d -m 0750 -o 1000 -g 1000 ~/.yarr`).
