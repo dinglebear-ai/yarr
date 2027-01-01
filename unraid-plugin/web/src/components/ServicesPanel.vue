@@ -9,6 +9,7 @@ const names: Record<string, string> = {
   sonarr: "Sonarr", radarr: "Radarr", prowlarr: "Prowlarr", tautulli: "Tautulli",
   seerr: "Seerr", bazarr: "Bazarr", tracearr: "Tracearr", sabnzbd: "SABnzbd",
   qbittorrent: "qBittorrent", plex: "Plex", jellyfin: "Jellyfin",
+  shelfmark: "Shelfmark", metube: "MeTube", audiobookshelf: "Audiobookshelf", silo: "Silo",
 };
 
 function name(service: string): string {

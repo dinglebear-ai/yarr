@@ -27,7 +27,7 @@
     "server_url": {
       "type": "string",
       "title": "Server URL",
-      "description": "Base URL of the MCP HTTP server this Claude Code session connects to. If running locally: keep http://localhost:40070. If connecting to a remote server: set to http://hostname:40070 or https://yarr.example.internal. Do NOT include a trailing /mcp — the plugin appends it automatically.",
+      "description": "Base URL of the MCP HTTP server this Claude Code session connects to. If running locally: keep http://localhost:40070. If connecting to a remote server: set to http://hostname:40070 or https://yarr.example.internal. Do NOT include a trailing /mcp \u2014 the plugin appends it automatically.",
       "required": true,
       "default": "http://localhost:40070"
     },
@@ -55,7 +55,7 @@
     "no_auth": {
       "type": "boolean",
       "title": "Disable service auth",
-      "description": "Run the MCP server without authentication. ONLY safe when the server is bound to 127.x (loopback). Use this for local development only — never expose an unauthed MCP server on a network interface.",
+      "description": "Run the MCP server without authentication. ONLY safe when the server is bound to 127.x (loopback). Use this for local development only \u2014 never expose an unauthed MCP server on a network interface.",
       "required": true,
       "default": false
     },
@@ -244,7 +244,7 @@
     "tracearr_api_key": {
       "type": "string",
       "title": "Tracearr API key",
-      "description": "Bearer token for the Tracearr API. Optional — omit if your Tracearr exposes its public API unauthenticated.",
+      "description": "Bearer token for the Tracearr API. Optional \u2014 omit if your Tracearr exposes its public API unauthenticated.",
       "required": false,
       "sensitive": true
     },
@@ -258,6 +258,58 @@
       "type": "string",
       "title": "Bazarr API key",
       "description": "Bazarr API key (Settings -> General -> Security).",
+      "required": false,
+      "sensitive": true
+    },
+    "shelfmark_url": {
+      "type": "string",
+      "title": "Shelfmark URL",
+      "description": "Shelfmark URL. Maps to YARR_SHELFMARK_URL.",
+      "required": false
+    },
+    "shelfmark_api_key": {
+      "type": "string",
+      "title": "Shelfmark API key",
+      "description": "Shelfmark API key. Maps to YARR_SHELFMARK_API_KEY.",
+      "required": false,
+      "sensitive": true
+    },
+    "metube_url": {
+      "type": "string",
+      "title": "MeTube URL",
+      "description": "MeTube URL. Maps to YARR_METUBE_URL.",
+      "required": false
+    },
+    "metube_token": {
+      "type": "string",
+      "title": "MeTube token",
+      "description": "MeTube token. Maps to YARR_METUBE_TOKEN.",
+      "required": false,
+      "sensitive": true
+    },
+    "audiobookshelf_url": {
+      "type": "string",
+      "title": "Audiobookshelf URL",
+      "description": "Audiobookshelf URL. Maps to YARR_AUDIOBOOKSHELF_URL.",
+      "required": false
+    },
+    "audiobookshelf_token": {
+      "type": "string",
+      "title": "Audiobookshelf token",
+      "description": "Audiobookshelf token. Maps to YARR_AUDIOBOOKSHELF_TOKEN.",
+      "required": false,
+      "sensitive": true
+    },
+    "silo_url": {
+      "type": "string",
+      "title": "Silo compatibility listener URL",
+      "description": "Silo compatibility listener URL. Maps to YARR_SILO_URL.",
+      "required": false
+    },
+    "silo_token": {
+      "type": "string",
+      "title": "Silo compatibility listener token",
+      "description": "Silo compatibility listener token. Maps to YARR_SILO_TOKEN.",
       "required": false,
       "sensitive": true
     }

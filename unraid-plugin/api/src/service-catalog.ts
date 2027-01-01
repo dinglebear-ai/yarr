@@ -31,6 +31,10 @@ export const SERVICE_CATALOG: readonly ServiceCatalogEntry[] = [
   ),
   service("plex", "Plex", 32400, ["plex", "plexmediaserver"], [], [], ["PLEX_TOKEN"], []),
   service("jellyfin", "Jellyfin", 8096, ["jellyfin"], [], [], ["JELLYFIN_API_KEY", "JELLYFIN_APIKEY"], []),
+  service("shelfmark", "Shelfmark", 8084, ["shelfmark"], [], [], ["SHELFMARK_API_KEY"], []),
+  service("metube", "MeTube", 8081, ["metube"], [], [], ["METUBE_TOKEN"], []),
+  service("audiobookshelf", "Audiobookshelf", 80, ["audiobookshelf"], [], [], ["AUDIOBOOKSHELF_TOKEN"], []),
+  service("silo", "Silo (Jellyfin compatibility)", null, ["silo"], [], [], ["SILO_TOKEN"], []),
 ] as const;
 
 const YARR_CONTROL_PUBLIC_EXTRA_KEYS = [
@@ -133,7 +137,7 @@ function service(
       ? [`YARR_${prefix}_PASSWORD`, ...passwordAliases]
       : [],
     apiKeyKeys: apiKeyAliases.length > 0
-      ? [id === "plex" ? "YARR_PLEX_TOKEN" : `YARR_${prefix}_API_KEY`, ...apiKeyAliases]
+      ? [["plex", "metube", "audiobookshelf", "silo"].includes(id) ? `YARR_${prefix}_TOKEN` : `YARR_${prefix}_API_KEY`, ...apiKeyAliases]
       : [],
     publicExtraKeys,
     defaultPort,
