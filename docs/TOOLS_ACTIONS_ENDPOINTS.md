@@ -184,6 +184,8 @@ authorization is checked independently.
 | `shelfmark_add_request` | title, author, provider, provider_id, content_type; optional source, note | yarr:write | yes | POST /api/requests (book-level, upstream policy) |
 | `shelfmark_cancel` | id | yarr:write | yes, destructive confirmation | DELETE /api/download/{id}/cancel |
 
+See [Shelfmark v1.9.2 route coverage](SHELFMARK_API.md) for the additional curated actions and excluded endpoints.
+
 ## MeTube Actions
 
 Upstream: [MeTube](https://github.com/alexta69/metube) HTTP API. Configure
