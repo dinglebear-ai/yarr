@@ -252,13 +252,9 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-
-      - name: Validate npm publication identity
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm whoami >/dev/null
+          # Node 24 ships npm 11 with trusted publishing support.
+          node-version: 24
+          package-manager-cache: false
 
       - name: Verify npm package
         run: |
@@ -283,7 +279,6 @@ jobs:
       - name: Publish exact npm version
         if: steps.published.outputs.exists != 'true'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           # prepublishOnly verifies the release assets exist for this tag. They
           # are still on the draft release at this point, so the public download
           # URLs 404; consume the names the staging job already verified.
