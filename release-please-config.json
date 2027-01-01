@@ -86,6 +86,10 @@
         {
           "type": "generic",
           "path": "server.json"
+        },
+        {
+          "type": "generic",
+          "path": "plugins/yarr/apm.yml"
         }
       ]
     }

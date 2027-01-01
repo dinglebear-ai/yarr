@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "yarr": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@dinglebear/yarr@3.0.0",
+        "mcp"
+      ]
+    }
+  }
+}

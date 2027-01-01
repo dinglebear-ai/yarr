@@ -89,6 +89,7 @@ jobs:
         uses: ./.github/actions/setup-rust-kache
         with:
           components: clippy
+          s3-endpoint: ${{ vars.KACHE_S3_ENDPOINT }}
 
       - name: cargo clippy -- -D warnings
         run: cargo clippy --all-targets -- -D warnings
@@ -110,6 +111,8 @@ jobs:
 
       - name: Install Rust and kache
         uses: ./.github/actions/setup-rust-kache
+        with:
+          s3-endpoint: ${{ vars.KACHE_S3_ENDPOINT }}
 
       - name: Install cargo-nextest
         uses: taiki-e/install-action@95cc2373c3f00275e315c306e56fef1c7a8854c0 # cargo-nextest
@@ -183,6 +186,8 @@ jobs:
 
       - name: Install Rust and kache
         uses: ./.github/actions/setup-rust-kache
+        with:
+          s3-endpoint: ${{ vars.KACHE_S3_ENDPOINT }}
 
       - name: Check PATTERNS.md contracts
         run: cargo xtask patterns

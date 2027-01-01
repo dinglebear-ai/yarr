@@ -2,7 +2,7 @@
 
 ## What this directory is
 
-Multi-platform plugin package for the Yarr MCP server. Contains manifests for Claude Code, Codex, and Gemini CLI, all sharing the same `skills/` tree. All three get a working MCP connection over **stdio** — Claude/Codex via `.mcp.json`, Gemini via an inline `mcpServers.yarr` block in `gemini-extension.json`.
+Multi-platform plugin package for the Yarr MCP server. Contains manifests for Claude Code, Codex, and Gemini CLI, all sharing the same `skills/` tree. All three get a working MCP connection over **stdio** — Claude via `.mcp.json`, Codex via `mcp.json` (same pinned launcher without Claude substitutions), Gemini via an inline `mcpServers.yarr` block in `gemini-extension.json`.
 
 ## File map
 
@@ -11,7 +11,7 @@ Multi-platform plugin package for the Yarr MCP server. Contains manifests for Cl
 | `.claude-plugin/plugin.json` | Claude Code manifest — identity, skills, monitors, `userConfig`. Declares no `hooks` key — Claude/Codex auto-discover `hooks/hooks.json` from its default location. |
 | `.codex-plugin/plugin.json` | Codex manifest — same data + Codex UI fields (`interface`) |
 | `gemini-extension.json` | Gemini CLI manifest — `settings` array instead of `userConfig`, plus an inline `mcpServers.yarr` stdio block (see below) |
-| `.mcp.json` | Claude Code / Codex MCP connection — **stdio by default** through `npx -y @dinglebear/yarr@3.0.0 mcp`, one `YARR_<NAME>_*` env var per `userConfig` field. No committed platform binary or separately-run server is required. |
+| `.mcp.json` | Claude Code MCP connection — **stdio by default** through `npx -y @dinglebear/yarr@3.0.0 mcp`, one `YARR_<NAME>_*` env var per `userConfig` field. No committed platform binary or separately-run server is required. |
 | `scripts/plugin-setup.sh` | Credential bridge for the bundled fallback skills, run by the SessionStart/ConfigChange hook (also safe to run manually). Persists only allowlisted settings as mode-`0600` JSON; stored values are parsed, never sourced/evaluated. |
 | `monitors/monitors.json` | Background health monitor config (requires Claude Code v2.1.105+) |
 | `skills/yarr/SKILL.md` | Three-tier tool documentation shared by Claude and Codex |

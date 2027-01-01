@@ -37,7 +37,7 @@ Maintenance and automation scripts for the template. Shell scripts are written f
 | `test-plugin-distribution.js` | Assert standalone/bundled skill parity, pinned launchers, and that every plugin ships its lifecycle hooks. |
 | `test-plugin-http.js` | Smoke-test the plugin's HTTP surface. |
 | `test-template-features.sh` | Fast template invariant smoke tests. |
-| `validate-plugin-layout.sh` | Validate Claude/Codex/Gemini plugin package layout. |
+| `validate-plugin-layout.sh` | Validate Claude/Codex/Gemini plugin package layout, including the Codex pinned stdio command and manifest path. |
 | `web-watch.sh` | Watch `apps/web` for changes and rebuild on save (requires watchexec). |
 
 `blob-size-allowlist.txt` is data for `check-blob-size.py`, not an executable script.
@@ -314,7 +314,7 @@ node scripts/sync-plugin-manifests.js          # rewrite pins in place
 node scripts/sync-plugin-manifests.js --check   # fail (non-zero) on drift
 ```
 
-Rewrites every hard-coded `@dinglebear/yarr@<version>` npm launcher pin (in `plugins/yarr/.mcp.json`, `plugins/yarr/gemini-extension.json`, `server.json`, and the plugin docs) plus `server.json`'s `_meta.buildInfo.version` and its `YARR_VERSION` example placeholder (`v<version>`) to match `packages/yarr-mcp/package.json` — the single version release-please bumps. release-please cannot template a version embedded inside a launcher-arg string, so the release workflow runs this on the release PR and CI runs `--check` to block drift on `main`. `validate-plugin-layout.sh` derives the expected pin from `package.json` directly, so it is intentionally not rewritten here.
+Rewrites every hard-coded `@dinglebear/yarr@<version>` npm launcher pin (in `plugins/yarr/.mcp.json`, `plugins/yarr/mcp.json`, `plugins/yarr/apm.yml`, `plugins/yarr/gemini-extension.json`, `server.json`, and the plugin docs) plus `server.json`'s `_meta.buildInfo.version` and its `YARR_VERSION` example placeholder (`v<version>`) to match `packages/yarr-mcp/package.json` — the single version release-please bumps. release-please cannot template a version embedded inside a launcher-arg string, so the release workflow runs this on the release PR and CI runs `--check` to block drift on `main`. `validate-plugin-layout.sh` derives the expected pin from `package.json` directly, so it is intentionally not rewritten here.
 
 ### `test-mcp-auth.sh`
 

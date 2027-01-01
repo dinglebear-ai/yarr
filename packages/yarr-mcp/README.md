@@ -2,6 +2,8 @@
 
 Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps over MCP and CLI.
 
+[Claude, Codex and Gemini setup](https://github.com/dinglebear-ai/yarr/blob/main/docs/PLUGINS.md). Codex uses the pinned npm launcher. Configure your services first, including MeTube, Shelfmark, Silo or Audiobookshelf if you use them.
+
 If you run Claude Code, Codex, or Gemini CLI against a self-hosted media stack,
 `yarr` gives an agent one consistent way to query and control all of it instead
 of maintaining separate ad hoc integrations. It is an upstream-client MCP server:

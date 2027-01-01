@@ -35,7 +35,7 @@ config cannot express (xtask alias, repo-specific linker overrides).
 
 | Tool | Purpose | Install |
 |------|---------|---------|
-| Rust 1.97.1 | Compiler | `rustup toolchain install 1.97.1 --component rustfmt,clippy` |
+| Rust 1.99.1 | Compiler | `rustup toolchain install 1.99.1 --component rustfmt,clippy` |
 | `clang` | Linker driver for the mold integration | `apt install clang` |
 | `mold` | High-speed linker; 5-10× faster than GNU `ld` on Linux | `apt install mold` |
 | `mingw-w64` | Cross-compiler for `x86_64-pc-windows-gnu` targets | `apt install mingw-w64` |

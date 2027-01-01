@@ -4,7 +4,7 @@ resolver = "3"
 
 [workspace.package]
 edition = "2024"
-rust-version = "1.97.1"
+rust-version = "1.99.1"
 authors = ["dinglebear.ai <hello@dinglebear.ai>"]
 license = "AGPL-3.0-only"
 readme = "README.md"
@@ -12,10 +12,11 @@ homepage = "https://github.com/dinglebear-ai/yarr#readme"
 repository = "https://github.com/dinglebear-ai/yarr"
 
 [workspace.dependencies]
-rmcp = { version = "=3.11.0", default-features = false }
+rmcp = { version = "=3.17.1", default-features = false }
 schemars = "=1.2.1"
 
 [workspace.lints.rustdoc]
+missing_crate_level_docs = "deny"
 broken_intra_doc_links = "deny"
 private_intra_doc_links = "warn"
 invalid_codeblock_attributes = "deny"
@@ -27,7 +28,6 @@ redundant_explicit_links = "warn"
 
 [workspace.lints.rust]
 missing_docs = "allow"
-missing_crate_level_docs = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
 [workspace.lints.clippy]
@@ -97,10 +97,10 @@ schemars.workspace = true
 chrono = { version = "0.4", features = ["serde"] }
 
 # Config
-toml = "1.1"
+toml = "1.2"
 
 # OAuth + JWT
-lab-auth = { git = "https://github.com/dinglebear-ai/labby.git", rev = "c45e57fefc05db94e8dc400fea96cf1d827aaed8", package = "labby-auth", features = ["http-axum"] }
+lab-auth = { git = "https://github.com/dinglebear-ai/labby.git", rev = "226ca70da9a2a464b3c2ec092019c04d641b5e34", package = "labby-auth", features = ["http-axum"] }
 url = "2"
 
 # Logging
@@ -109,15 +109,15 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 # HTTP client for upstream media services.
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "webpki-roots", "cookies", "multipart"] }
-base64 = "0.22"
+base64 = "0.23"
 # OS randomness for the generated OAuth at-rest key (already in the graph via labby-auth).
 getrandom = "0.4"
 
 # Prometheus metrics layer for the unauthenticated /metrics endpoint.
-axum-prometheus = "0.10"
+axum-prometheus = "0.11"
 
 # Platform dirs — for default_data_dir() (~/.yarr detection)
-dirs = "6"
+dirs = "7"
 fs2 = "0.4"
 
 # Code Mode: in-process QuickJS engine for the `codemode` action (run JS that

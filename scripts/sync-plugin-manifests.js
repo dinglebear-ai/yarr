@@ -32,6 +32,8 @@ const spec = `${name}@${version}`; // e.g. @dinglebear/yarr@2.0.0
 // coupled-file guard on the release PR, where README does not also change).
 const pinnedLauncherFiles = [
   "plugins/yarr/.mcp.json",
+  "plugins/yarr/mcp.json",
+  "plugins/yarr/apm.yml",
   "plugins/yarr/gemini-extension.json",
   "server.json",
   "docs/PLUGINS.md",
