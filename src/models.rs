@@ -6,7 +6,7 @@
 //! service's authoritative definition:
 //!
 //!   * **OpenAPI** — Sonarr/Radarr/Prowlarr (`openapi.json`), Overseerr
-//!     (`overseerr-api.yml`), Jellyfin (`api.jellyfin.org`), Plex
+//!     (`overseerr-api.yml`), Seerr (`seerr-api.yml`), Jellyfin (`api.jellyfin.org`), Plex
 //!     (`LukeHagar/plex-api-spec`).
 //!   * **Published docs** — Tautulli, SABnzbd, qBittorrent, Bazarr, Tracearr.
 //!
@@ -33,7 +33,7 @@
 //! forwarding path. Colocated `*_tests.rs` deserialize representative fixtures to
 //! prove each model matches the real wire shape.
 
-// The 6 spec-backed services (sonarr, radarr, prowlarr, overseerr, jellyfin, plex)
+// The 7 spec-backed services (sonarr, radarr, prowlarr, overseerr, seerr, jellyfin, plex)
 // no longer have hand-written models: their types are generated from the vendored
 // OpenAPI specs into `src/openapi/generated/` and surfaced via Code Mode
 // `describe`. Only the 5 doc-based services keep hand-modeled contracts here.

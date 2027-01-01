@@ -57,13 +57,13 @@ OpenAPI tables are exempt and are checked by generator drift tests.
 
 ## Services and capabilities
 
-The supported kinds are Sonarr, Radarr, Prowlarr, Overseerr, SABnzbd,
+The supported kinds are Sonarr, Radarr, Prowlarr, Overseerr, Seerr, SABnzbd,
 qBittorrent, Plex, Jellyfin, Tautulli, Bazarr, and Tracearr. Capability classes
 are `ArrManager`, `Indexer`, `DownloadClient`, `MediaServer`, `Requests`,
 `Stats`, `Subtitles`, `Trace`, and `GenericOnly`.
 
 Six kinds use vendored OpenAPI metadata tables: Sonarr, Radarr, Prowlarr,
-Overseerr, Plex, and Jellyfin. The tables contain operation metadata and
+Overseerr, Seerr, Plex, and Jellyfin. The tables contain operation metadata and
 TypeScript discovery types; execution remains one generic function in
 `src/app/openapi_ops.rs`. See `docs/API.md` for the fidelity boundary.
 

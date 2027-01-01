@@ -28,8 +28,8 @@ endpoint mappings are rendered from `xtask/src/tool_docs/endpoints.rs`.
 
 There is one published MCP tool (`yarr`). The table below lists the service
 *kinds* a configured service can take — each kind's capability, upstream API
-prefix, and path allowlist (from `ServiceKind::descriptor()`). The 6 spec-backed
-kinds (sonarr/radarr/prowlarr/overseerr/jellyfin/plex) expose supported upstream
+prefix, and path allowlist (from `ServiceKind::descriptor()`). The 7 spec-backed
+kinds (sonarr/radarr/prowlarr/overseerr/seerr/jellyfin/plex) expose supported upstream
 operations as generated operations, with explicit omissions in the matrix below;
 the rest keep curated commands and/or generic passthrough.
 
@@ -40,6 +40,7 @@ the rest keep curated commands and/or generic passthrough.
 | `prowlarr` | Indexer | `/api/v1` | `/api/v1` |
 | `tautulli` | Stats | `/api/v2` | `/api, /api/v2` |
 | `overseerr` | Requests | `/api/v1` | `/api/v1` |
+| `seerr` | Requests | `/api/v1` | `/api/v1` |
 | `bazarr` | Subtitles | `/api` | `/api, /api/v2` |
 | `tracearr` | Trace | `/api/v1` | `/health, /api/v1` |
 | `sabnzbd` | DownloadClient | `/api` | `/api, /api/v2` |
@@ -66,7 +67,7 @@ scraping prose:
 
 | Action | Params | Scope | Mutates | Upstream call |
 |---|---|---|---:|---|
-| `service_status` | none | yarr:read | no | GET the kind default status path, e.g. Sonarr/Radarr `/api/v3/system/status`, Prowlarr `/api/v1/system/status`, Overseerr `/api/v1/status`, Tautulli `/api/v2?cmd=get_server_info`, Bazarr `/api/system/status`, Tracearr `/health`, SABnzbd `/api?mode=version&output=json`, qBittorrent `/api/v2/app/version`, Plex `/identity`, Jellyfin `/System/Info/Public`. |
+| `service_status` | none | yarr:read | no | GET the kind default status path, e.g. Sonarr/Radarr `/api/v3/system/status`, Prowlarr `/api/v1/system/status`, Overseerr/Seerr `/api/v1/status`, Tautulli `/api/v2?cmd=get_server_info`, Bazarr `/api/system/status`, Tracearr `/health`, SABnzbd `/api?mode=version&output=json`, qBittorrent `/api/v2/app/version`, Plex `/identity`, Jellyfin `/System/Info/Public`. |
 | `api_get` | `path` | yarr:write | no | `GET {path}`. |
 | `api_post` | `path`, optional `body` | yarr:write | yes | `POST {path}` with JSON body. Runs immediately. |
 | `api_put` | `path`, optional `body` | yarr:write | yes | `PUT {path}` with JSON body. Runs immediately. |
@@ -81,7 +82,7 @@ scraping prose:
 
 ## Generated Operations (spec-backed services)
 
-`sonarr`, `radarr`, `prowlarr`, `overseerr`, `jellyfin`, and `plex` are generated
+`sonarr`, `radarr`, `prowlarr`, `overseerr`, `seerr`, `jellyfin`, and `plex` are generated
 from their vendored OpenAPI specs (`cargo xtask gen-openapi` →
 `src/openapi/generated/`). Every supported spec operation becomes a per-service callable
 (`sonarr.get_series()`, `radarr.post_movie({ body })`) dispatched via the `op`

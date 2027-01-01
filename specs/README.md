@@ -10,6 +10,7 @@ Re-fetch with the URLs below when bumping.
 | `radarr.openapi.json`   | Radarr (v3)   | [develop @ 7060903c](https://github.com/Radarr/Radarr/blob/7060903cb7e71ca3c0c8fd45b273f366e57d8d74/src/Radarr.Api.V3/openapi.json) |
 | `prowlarr.openapi.json` | Prowlarr (v1) | [develop @ 13148816](https://github.com/Prowlarr/Prowlarr/blob/1314881651a95fa726c6c0edd7207c5162113a02/src/Prowlarr.Api.V1/openapi.json) |
 | `overseerr.openapi.yml` | Overseerr     | github.com/sct/overseerr `overseerr-api.yml` (develop) |
+| `seerr.openapi.yml` | Seerr | [seerr-team/seerr v3.5.2](https://github.com/seerr-team/seerr/blob/v3.5.2/seerr-api.yml) |
 | `jellyfin.openapi.json` | Jellyfin      | [stable 12.4.0](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json) |
 | `plex.openapi.yml`      | Plex          | github.com/LukeHagar/plex-api-spec `plex-api-spec.yaml` (main) |
 

@@ -4,7 +4,7 @@ Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps
 
 If you run Claude Code, Codex, or Gemini CLI against a self-hosted media stack,
 `yarr` gives an agent one consistent way to query and control all of it instead
-of eleven different ad hoc integrations. It is an upstream-client MCP server:
+of maintaining separate ad hoc integrations. It is an upstream-client MCP server:
 it does not replace those applications or mirror every REST endpoint as a web
 UI. Its job is to provide one consistent tool surface for agents and one
 equivalent CLI surface for operators.
@@ -67,7 +67,7 @@ Primary capabilities:
 - Fleet status checks across the configured services.
 - Credentialed upstream API passthrough for known service kinds.
 - Table-driven OpenAPI operation metadata for Sonarr, Radarr, Prowlarr,
-  Overseerr, Jellyfin, and Plex. The executor preserves the declared parameter,
+  Overseerr, Seerr, Jellyfin, and Plex. The executor preserves the declared parameter,
   request-media, and successful-response transport contract; unsupported rows
   are excluded and listed in the generated
   [capability matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services).
@@ -395,7 +395,7 @@ YARR_PLEX_TOKEN=...
 ```
 
 Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
-`overseerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
+`overseerr`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
 `jellyfin`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
 
 `*_API_KEY` covers most Arr-style services. qBittorrent uses username/password

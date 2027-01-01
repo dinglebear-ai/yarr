@@ -27,6 +27,7 @@ fn service_named_tools_are_advertised() {
             "radarr",
             "prowlarr",
             "overseerr",
+            "seerr",
             "tautulli",
             "plex",
             "tracearr",

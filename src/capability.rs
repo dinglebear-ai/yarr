@@ -27,7 +27,7 @@ pub enum Capability {
     DownloadClient,
     /// Plex / Jellyfin — media servers.
     MediaServer,
-    /// Overseerr — request manager.
+    /// Overseerr and Seerr — request manager.
     Requests,
     /// Tautulli — stats/analytics.
     Stats,
@@ -133,7 +133,7 @@ impl ServiceKind {
                 path_allowlist: &["/api/v1"],
                 has_metadata_profiles: false,
             },
-            Self::Overseerr => KindDescriptor {
+            Self::Overseerr | Self::Seerr => KindDescriptor {
                 capability: Capability::Requests,
                 api_prefix: "/api/v1",
                 auth_style: AuthStyle::ApiKeyHeader,

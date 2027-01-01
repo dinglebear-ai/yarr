@@ -221,7 +221,7 @@ read_probe_paths() {
         "/api/v2?cmd=get_history" \
         "/api/v2?cmd=get_plays_by_date"
       ;;
-    overseerr)
+    overseerr|seerr)
       printf '%s\n' \
         "/api/v1/status" \
         "/api/v1/settings/public"

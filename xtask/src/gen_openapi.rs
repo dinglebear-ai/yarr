@@ -1,4 +1,4 @@
-//! `cargo xtask gen-openapi` generates lossless operation/type tables for the six
+//! `cargo xtask gen-openapi` generates lossless operation/type tables for the
 //! spec-backed services from the vendored documents under `specs/`.
 //!
 //! Generated files contain data only. Supported operations preserve parameter
@@ -25,6 +25,7 @@ const SPECS: &[(&str, &str)] = &[
     ("radarr", "specs/radarr.openapi.json"),
     ("prowlarr", "specs/prowlarr.openapi.json"),
     ("overseerr", "specs/overseerr.openapi.yml"),
+    ("seerr", "specs/seerr.openapi.yml"),
     ("jellyfin", "specs/jellyfin.openapi.json"),
     ("plex", "specs/plex.openapi.yml"),
 ];

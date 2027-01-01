@@ -21,7 +21,7 @@ Tool name: `yarr`
 Inside `code` you have:
 
 - **Per-service callables** with the service baked in — table-driven operations
-  for the 6 spec-backed services and curated commands for download, stats,
+  for the 7 spec-backed services and curated commands for download, stats,
   subtitles, and trace capabilities. Use `codemode.describe()` for the exact
   parameters available in this build.
 - **Raw passthrough**: `api.<service>.get/post/put/delete(path, body)`.
@@ -85,7 +85,7 @@ is the public source of truth for current counts and exact omission reasons.
 The omitted set currently consists of the Sonarr, Radarr, and Prowlarr
 `get_by_path` operations whose declared path parameter has no path placeholder,
 plus Overseerr's `get_settings_plex_library` operation whose `enable` query
-parameter requires unsupported `allowReserved` serialization. Jellyfin and Plex
+parameter requires unsupported `allowReserved` serialization. Seerr, Jellyfin and Plex
 have no omitted operations.
 
 ## CLI Parity
@@ -102,8 +102,9 @@ yarr radarr post --path /api/v3/command --body '{"name":"RefreshMovie"}'
 yarr sonarr put --path /api/v3/series/editor --body '{"seriesIds":[1],"qualityProfileId":4}'
 yarr radarr delete --path /api/v3/movie/12
 
-# table-driven operations (the 6 spec-backed services)
+# table-driven operations (the 7 spec-backed services)
 yarr sonarr op get_series
+yarr seerr op get_request --args '{"mediaType":"tv","sortDirection":"asc","take":5}'
 yarr radarr op post_command --args '{"body":{"name":"MoviesSearch","movieIds":[456]}}'
 
 # curated commands (download / stats only)

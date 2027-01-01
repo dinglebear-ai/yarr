@@ -42,6 +42,7 @@ pub(super) const SPECS: &[(&str, &str)] = &[
     ("radarr", "specs/radarr.openapi.json"),
     ("prowlarr", "specs/prowlarr.openapi.json"),
     ("overseerr", "specs/overseerr.openapi.yml"),
+    ("seerr", "specs/seerr.openapi.yml"),
     ("jellyfin", "specs/jellyfin.openapi.json"),
     ("plex", "specs/plex.openapi.yml"),
 ];
@@ -52,6 +53,7 @@ pub(super) fn kind_of(name: &str) -> Option<ServiceKind> {
         "radarr" => ServiceKind::Radarr,
         "prowlarr" => ServiceKind::Prowlarr,
         "overseerr" => ServiceKind::Overseerr,
+        "seerr" => ServiceKind::Seerr,
         "jellyfin" => ServiceKind::Jellyfin,
         "plex" => ServiceKind::Plex,
         _ => return None,

@@ -1,7 +1,7 @@
 //! Endpoint mappings for the curated capabilities that still ship hand-written
 //! commands: Stats (tautulli), DownloadClient (sabnzbd/qbittorrent), Subtitles
 //! (bazarr), and Trace (tracearr). The 6
-//! spec-backed services (sonarr/radarr/prowlarr/overseerr/jellyfin/plex) have no
+//! spec-backed services (sonarr/radarr/prowlarr/overseerr/seerr/jellyfin/plex) have no
 //! curated commands — their surface is the generated OpenAPI operations, reached
 //! via the `op` action / `codemode.search` (see the generated tables under
 //! `src/openapi/generated/`), so there is nothing to map here.

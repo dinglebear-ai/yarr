@@ -42,7 +42,7 @@ pub fn type_entries() -> Vec<TypeEntry> {
     }
     use crate::models;
 
-    // Only the 5 doc-based services are hand-modeled here; the 6 spec-backed
+    // Only the 5 doc-based services are hand-modeled here; the spec-backed
     // services' types are generated from OpenAPI (see `crate::openapi`) and merged
     // in by `type_catalog_json_for`.
     let groups: Vec<(&str, Vec<(&str, Value)>)> = vec![

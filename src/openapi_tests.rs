@@ -31,6 +31,7 @@ fn generated_registry_exposes_explicit_omission_markers() {
         ServiceKind::Radarr,
         ServiceKind::Prowlarr,
         ServiceKind::Overseerr,
+        ServiceKind::Seerr,
         ServiceKind::Jellyfin,
         ServiceKind::Plex,
     ] {
@@ -43,7 +44,7 @@ fn generated_registry_exposes_explicit_omission_markers() {
     }
 }
 
-/// Table-invariant guard over EVERY generated operation across all 6 spec-backed
+/// Table-invariant guard over EVERY generated operation across all 7 spec-backed
 /// kinds. This enforces, at test time, the contracts the `OperationSpec` doc
 /// comments describe but the (generated-data) types don't structurally guarantee —
 /// so a regeneration that emits a bad method, a path/param mismatch, or a dangling
@@ -55,6 +56,7 @@ fn every_generated_operation_is_well_formed() {
         ServiceKind::Radarr,
         ServiceKind::Prowlarr,
         ServiceKind::Overseerr,
+        ServiceKind::Seerr,
         ServiceKind::Jellyfin,
         ServiceKind::Plex,
     ];
@@ -190,4 +192,39 @@ fn sonarr_v5_bulk_preview_and_lookup_preserve_v4_operations() {
             .iter()
             .any(|p| p.name == "language" && !p.required)
     );
+}
+
+#[test]
+fn seerr_and_overseerr_have_distinct_operation_catalogs() {
+    use ServiceKind::{Overseerr, Seerr};
+
+    assert_eq!(operations_for_kind(Seerr).len(), 217);
+    assert!(omitted_operations_for_kind(Seerr).is_empty());
+    assert!(!types_for_kind(Seerr).is_empty());
+    for kind in [Overseerr, Seerr] {
+        let requests = find_operation(kind, "get_request").unwrap();
+        assert_eq!(requests.path, "/api/v1/request");
+        assert_eq!(requests.query_params.contains(&"mediaType"), kind == Seerr);
+        assert_eq!(
+            requests.query_params.contains(&"sortDirection"),
+            kind == Seerr
+        );
+        assert_eq!(
+            find_operation(kind, "get_settings_plex_library").is_some(),
+            kind == Seerr
+        );
+        assert_eq!(
+            find_operation(kind, "get_settings_notifications_lunasea").is_some(),
+            kind == Overseerr
+        );
+        let season = operations_for_kind(kind)
+            .iter()
+            .find(|op| op.path.starts_with("/api/v1/tv/{tvId}/season/"))
+            .unwrap();
+        assert!(season.path_params.contains(if kind == Seerr {
+            &"seasonNumber"
+        } else {
+            &"seasonId"
+        }));
+    }
 }

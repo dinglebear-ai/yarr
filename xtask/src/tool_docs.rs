@@ -82,8 +82,8 @@ fn render_service_kinds(out: &mut String) {
 
 There is one published MCP tool (`yarr`). The table below lists the service
 *kinds* a configured service can take — each kind's capability, upstream API
-prefix, and path allowlist (from `ServiceKind::descriptor()`). The 6 spec-backed
-kinds (sonarr/radarr/prowlarr/overseerr/jellyfin/plex) expose supported upstream
+prefix, and path allowlist (from `ServiceKind::descriptor()`). The 7 spec-backed
+kinds (sonarr/radarr/prowlarr/overseerr/seerr/jellyfin/plex) expose supported upstream
 operations as generated operations, with explicit omissions in the matrix below;
 the rest keep curated commands and/or generic passthrough.
 
@@ -155,7 +155,7 @@ fn render_generated_operations(out: &mut String) {
         r#"
 ## Generated Operations (spec-backed services)
 
-`sonarr`, `radarr`, `prowlarr`, `overseerr`, `jellyfin`, and `plex` are generated
+`sonarr`, `radarr`, `prowlarr`, `overseerr`, `seerr`, `jellyfin`, and `plex` are generated
 from their vendored OpenAPI specs (`cargo xtask gen-openapi` →
 `src/openapi/generated/`). Every supported spec operation becomes a per-service callable
 (`sonarr.get_series()`, `radarr.post_movie({ body })`) dispatched via the `op`
