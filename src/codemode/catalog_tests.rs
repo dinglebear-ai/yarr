@@ -147,6 +147,7 @@ fn portable_player_actions_preserve_native_and_exact_supported_matrix() {
         ("plex".to_string(), ServiceKind::Plex),
         ("jelly".to_string(), ServiceKind::Jellyfin),
         ("books".to_string(), ServiceKind::Audiobookshelf),
+        ("silo".to_string(), ServiceKind::Silo),
         ("arr".to_string(), ServiceKind::Sonarr),
     ]);
     let paths = cat.iter().map(CatalogEntry::path).collect::<Vec<_>>();
@@ -156,5 +157,9 @@ fn portable_player_actions_preserve_native_and_exact_supported_matrix() {
     assert!(paths.contains(&"jelly.player_set_progress"));
     assert!(paths.contains(&"books.player_set_progress"));
     assert!(paths.contains(&"books.abs_set_progress"));
+    assert!(paths.contains(&"silo.player_libraries"));
+    assert!(paths.contains(&"silo.player_progress"));
+    assert!(paths.contains(&"silo.get_items"));
+    assert!(!paths.contains(&"silo.player_set_progress"));
     assert!(!paths.contains(&"arr.player_libraries"));
 }

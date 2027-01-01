@@ -419,6 +419,22 @@ separate and can still write; these are not all of Jellyfin's operations.
 `*_API_KEY` covers most Arr-style services. qBittorrent uses username/password
 login. Plex and Jellyfin token headers are handled separately.
 
+### Portable commands
+
+Select the configured service explicitly. Yarr uses the service kind to
+choose the adapter; credentials never determine the protocol. Use the
+[operation matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md)
+to check which actions the selected client supports.
+
+- **Downloaders:** SABnzbd, qBittorrent and MeTube share queue, add, resume
+  and remove. Pause is available only on SABnzbd and qBittorrent. MeTube
+  resumes a specific pending item. Removing a download does not delete
+  completed files by default. Queue responses retain native client fields.
+- **Players:** Plex, Jellyfin, Audiobookshelf and Silo expose libraries,
+  search, item details and stored progress in seconds. Start with
+  `player_capabilities`. Only Jellyfin and Audiobookshelf support portable
+  progress writes. See [player examples](https://github.com/dinglebear-ai/yarr/blob/main/docs/PLAYER_ADAPTERS.md).
+
 ### Optional Shelfmark, MeTube, and Audiobookshelf services
 
 Add these names to your existing `YARR_SERVICES` list; none are enabled by default.

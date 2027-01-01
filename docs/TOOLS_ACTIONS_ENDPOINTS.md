@@ -71,7 +71,7 @@ scraping prose:
 
 | Action | Params | Scope | Mutates | Upstream call |
 |---|---|---|---:|---|
-| `service_status` | none | yarr:read | no | GET the kind default status path, e.g. Sonarr/Radarr `/api/v3/system/status`, Prowlarr `/api/v1/system/status`, Overseerr/Seerr `/api/v1/status`, Tautulli `/api/v2?cmd=get_server_info`, Bazarr `/api/system/status`, Tracearr `/health`, SABnzbd `/api?mode=version&output=json`, qBittorrent `/api/v2/app/version`, Plex `/identity`, Jellyfin `/System/Info/Public`. |
+| `service_status` | none | yarr:read | no | GET the kind default status path, e.g. Sonarr/Radarr `/api/v3/system/status`, Prowlarr `/api/v1/system/status`, Overseerr/Seerr `/api/v1/status`, Tautulli `/api/v2?cmd=get_server_info`, Bazarr `/api/system/status`, Tracearr `/health`, SABnzbd `/api?mode=version&output=json`, qBittorrent `/api/v2/app/version`, Plex `/identity`, Jellyfin `/System/Info/Public`, Shelfmark `/api/health`, MeTube `/version`, Audiobookshelf `/status`. |
 | `api_get` | `path` | yarr:write | no | `GET {path}`. |
 | `api_post` | `path`, optional `body` | yarr:write | yes | `POST {path}` with JSON body. Runs immediately. |
 | `api_put` | `path`, optional `body` | yarr:write | yes | `PUT {path}` with JSON body. Runs immediately. |
@@ -89,8 +89,8 @@ scraping prose:
 The kinds listed below use generated operations from their OpenAPI specs (`cargo xtask gen-openapi` →
 `src/openapi/generated/`). Every supported spec operation becomes a per-service callable
 (`sonarr.get_series()`, `radarr.post_movie({ body })`) dispatched via the `op`
-action; unsupported rows are explicitly omitted below. There are no hand-written
-curated commands for these kinds. Discover them
+action; unsupported rows are explicitly omitted below. Some providers also expose
+portable curated player commands. Discover operations
 with `codemode.search(query)` and inspect signatures / response types with
 `codemode.describe(path)`. Direct local CLI scripts use the operator's local
 trust boundary. MCP Code Mode re-authorizes every inner operation and requires
@@ -114,76 +114,168 @@ The generator omits an operation only when its OpenAPI serialization cannot be r
 
 Tools: tautulli.
 
-| Action | Params | Scope | Mutates | Upstream call | Notes |
-|---|---|---|---:|---|---|
-| `stats_activity` | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_activity` |  |
-| `stats_history` | optional `start`, optional `length`, optional `user` | yarr:read | no | tautulli: `GET /api/v2?cmd=get_history[&start=&length=&user=]` |  |
-| `stats_users` | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_users` | Returns ID, username and active/archive flags, not play counts. |
-| `stats_libraries` | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_library_names` | Returns section ID, name, type and archive flag, not analytics. |
-| `stats_refresh_libraries` | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=refresh_libraries_list` | Runs immediately (not destructive). |
-| `stats_refresh_users` | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=refresh_users_list` | Runs immediately (not destructive). |
-| `stats_delete_image_cache` | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=delete_image_cache` | Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch. |
+| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |
+|---|---|---|---:|---|---|---|
+| `stats_activity` | tautulli | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_activity` |  |
+| `stats_history` | tautulli | optional `start`, optional `length`, optional `user` | yarr:read | no | tautulli: `GET /api/v2?cmd=get_history[&start=&length=&user=]` |  |
+| `stats_users` | tautulli | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_users` | Returns ID, username and active/archive flags, not play counts. |
+| `stats_libraries` | tautulli | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_library_names` | Returns section ID, name, type and archive flag, not analytics. |
+| `stats_refresh_libraries` | tautulli | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=refresh_libraries_list` | Runs immediately (not destructive). |
+| `stats_refresh_users` | tautulli | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=refresh_users_list` | Runs immediately (not destructive). |
+| `stats_delete_image_cache` | tautulli | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=delete_image_cache` | Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch. |
 
-## Shared Downloader Actions
+## Download Client Actions
 
-Tools: sabnzbd, qbittorrent, metube (supported verbs only).
+Tools: metube, sabnzbd, qbittorrent.
 
-| Action | Params | Scope | Mutates | Upstream call | Notes |
-|---|---|---|---:|---|---|
-| `download_queue` | none | yarr:read | no | sabnzbd: `GET /api?mode=queue&output=json` | qBittorrent uses `GET /api/v2/torrents/info`. MeTube uses `GET /history` and returns slim queue/pending arrays. |
-| `download_history` | optional `start`, optional `limit`, optional `failed_only` | yarr:read | no | sabnzbd: `GET /api?mode=history&output=json` | SABnzbd only. `yarr sabnzbd history --start 0 --limit 50 --failed-only`. Returns slim slots including storage and failure reason; limit 1–500. |
-| `download_add` | `url` | yarr:write | yes | sabnzbd: `GET /api?mode=addurl&name=<url>&output=json` | qBittorrent uses form `POST /api/v2/torrents/add` with `urls=<url>`. MeTube uses its typed `POST /add` with a public HTTPS YouTube media URL; runs immediately. |
-| `download_pause` | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=pause&value=<id>&output=json`; all: `GET /api?mode=pause&output=json` | qBittorrent uses form `POST /api/v2/torrents/stop` with `hashes=<hash-or-all>`. MeTube pause is unsupported. Runs immediately. |
-| `download_resume` | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=resume&value=<id>&output=json`; all: `GET /api?mode=resume&output=json` | qBittorrent uses form `POST /api/v2/torrents/start` with `hashes=<hash-or-all>`. MeTube uses `POST /start` only for an exact pending item, never resume-all. Runs immediately. |
-| `download_remove` | optional `id`, optional `hash`, optional `delete_files` | yarr:write | yes | sabnzbd: `GET /api?mode=queue&name=delete&value=<id>[&del_files=1]&output=json` | SABnzbd requires explicit IDs, not `all`. If not all requested IDs are confirmed, inspect the queue before retrying. qBittorrent uses form `POST /api/v2/torrents/delete` with `hashes=<hash>` and `deleteFiles={true|false}`. MeTube only cancels an exact queue/pending ID via `POST /delete` and refuses completed items or delete-files. Destructive, so MCP elicits the connected client for confirmation before dispatch. |
+| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |
+|---|---|---|---:|---|---|---|
+| `download_queue` | metube, sabnzbd, qbittorrent | none | yarr:read | no | sabnzbd: `GET /api?mode=queue&output=json` | qBittorrent uses `GET /api/v2/torrents/info`. MeTube uses `GET /history` (queue and pending only). |
+| `download_history` | sabnzbd | optional `start`, optional `limit`, optional `failed_only` | yarr:read | no | sabnzbd: `GET /api?mode=history&output=json` | SABnzbd only. `yarr sabnzbd history --start 0 --limit 50 --failed-only`. Returns slim slots including storage and failure reason; limit 1–500. |
+| `download_add` | metube, sabnzbd, qbittorrent | `url` | yarr:write | yes | sabnzbd: `GET /api?mode=addurl&name=<url>&output=json` | qBittorrent uses form `POST /api/v2/torrents/add` with `urls=<url>`. MeTube uses `POST /add` for authorized YouTube URLs. Runs immediately. |
+| `download_pause` | sabnzbd, qbittorrent | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=pause&value=<id>&output=json`; all: `GET /api?mode=pause&output=json` | qBittorrent uses form `POST /api/v2/torrents/stop` with `hashes=<hash-or-all>`. MeTube pause is unsupported. Runs immediately. |
+| `download_resume` | metube, sabnzbd, qbittorrent | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=resume&value=<id>&output=json`; all: `GET /api?mode=resume&output=json` | qBittorrent uses form `POST /api/v2/torrents/start` with `hashes=<hash-or-all>`. MeTube checks `GET /history` and uses `POST /start` for one exact pending item. Runs immediately. |
+| `download_remove` | metube, sabnzbd, qbittorrent | optional `id`, optional `hash`, optional `delete_files` | yarr:write | yes | sabnzbd: `GET /api?mode=queue&name=delete&value=<id>[&del_files=1]&output=json` | SABnzbd requires explicit IDs, not `all`. If not all requested IDs are confirmed, inspect the queue before retrying. qBittorrent uses form `POST /api/v2/torrents/delete` with `hashes=<hash>` and `deleteFiles={true\|false}`. MeTube checks `GET /history` and cancels one queue or pending item via `POST /delete`; completed history and file deletion are not supported by the portable action. Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch. |
 
 ## Bazarr Subtitle Actions
 
 Tools: bazarr.
 
-| Action | Params | Scope | Mutates | Upstream call | Notes |
-|---|---|---|---:|---|---|
-| `subtitles_status` | none | yarr:read | no | bazarr: `GET /api/system/status` |  |
-| `subtitles_movies` | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/movies[?start=&length=]` |  |
-| `subtitles_episodes` | optional `series_ids`, optional `episode_ids` | yarr:read | no | bazarr: `GET /api/episodes` with repeated `seriesid[]` or `episodeid[]` | Exactly one selector. Positive Sonarr IDs, not pagination. CLI: `yarr bazarr episodes --series-id 42` or repeat `--episode-id`. Code Mode: `bazarr.subtitles_episodes({episode_ids:[3,4]})`. |
-| `subtitles_wanted_episodes` | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/episodes/wanted[?start=&length=]` |  |
-| `subtitles_wanted_movies` | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/movies/wanted[?start=&length=]` |  |
-| `subtitles_providers` | none | yarr:read | no | bazarr: `GET /api/providers` |  |
-| `subtitles_languages` | none | yarr:read | no | bazarr: `GET /api/system/languages` |  |
+| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |
+|---|---|---|---:|---|---|---|
+| `subtitles_status` | bazarr | none | yarr:read | no | bazarr: `GET /api/system/status` |  |
+| `subtitles_movies` | bazarr | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/movies[?start=&length=]` |  |
+| `subtitles_episodes` | bazarr | optional `series_ids`, optional `episode_ids` | yarr:read | no | bazarr: `GET /api/episodes` with repeated `seriesid[]` or `episodeid[]` | Exactly one selector. Positive Sonarr IDs, not pagination. CLI: `yarr bazarr episodes --series-id 42` or repeat `--episode-id`. Code Mode: `bazarr.subtitles_episodes({episode_ids:[3,4]})`. |
+| `subtitles_wanted_episodes` | bazarr | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/episodes/wanted[?start=&length=]` |  |
+| `subtitles_wanted_movies` | bazarr | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/movies/wanted[?start=&length=]` |  |
+| `subtitles_providers` | bazarr | none | yarr:read | no | bazarr: `GET /api/providers` |  |
+| `subtitles_languages` | bazarr | none | yarr:read | no | bazarr: `GET /api/system/languages` |  |
 
 ## Tracearr Actions
 
 Tools: tracearr.
 
-| Action | Params | Scope | Mutates | Upstream call | Notes |
-|---|---|---|---:|---|---|
-| `trace_v2_servers` | none | yarr:read | no | tracearr: `GET /api/v2/public/servers` | List monitored servers. |
-| `trace_v2_libraries` | none | yarr:read | no | tracearr: `GET /api/v2/public/libraries` | List indexed libraries. |
-| `trace_v2_streams` | optional `server_id`, optional `summary` | yarr:read | no | tracearr: `GET /api/v2/public/streams` | Active streams, optionally summary only. |
-| `trace_v2_violations` | optional `cursor`, optional `page_size`, optional `server_id`, optional `user_id`, optional `server_user_id`, optional `rule_id`, optional `severity`, optional `acknowledged`, optional `since`, optional `until` | yarr:read | no | tracearr: `GET /api/v2/public/violations` | Violations by server, user, rule, severity or time. |
-| `trace_v2_violation` | `id` | yarr:read | no | tracearr: `GET /api/v2/public/violations/{id}` | Violation details by UUID. |
-| `trace_v2_history` | optional `cursor`, optional `page_size`, optional `user_id`, optional `server_id`, optional `media_id`, optional `rating_key`, optional `imdb_id`, optional `tmdb_id`, optional `tvdb_id`, optional `media_type`, optional `watched`, optional `since`, optional `until` | yarr:read | no | tracearr: `GET /api/v2/public/history` | Session history by user, server, media or time. |
-| `trace_v2_users` | optional `cursor`, optional `page_size`, optional `include_removed` | yarr:read | no | tracearr: `GET /api/v2/public/users` | List identities, optionally including removed accounts. |
-| `trace_v2_user` | `id` | yarr:read | no | tracearr: `GET /api/v2/public/users/{id}` | User details by identity UUID. |
-| `trace_v2_user_stats` | `id` | yarr:read | no | tracearr: `GET /api/v2/public/users/{id}/stats` | Playback stats by identity UUID. |
-| `trace_v2_user_history` | `id`, optional `cursor`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v2/public/users/{id}/history` | Playback history by identity UUID. |
-| `trace_v2_media` | `ref` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}` | Media details by UUID or provider ref (movie:tmdb:584). |
-| `trace_v2_media_children` | `ref` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}/children` | Children by media UUID or provider ref. |
-| `trace_v2_media_stats` | `ref` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}/stats` | Playback totals by media UUID or provider ref. |
-| `trace_v2_media_history` | `ref`, optional `cursor`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}/history` | Playback history by media UUID or provider ref. |
-| `trace_v2_media_watchers` | `ref`, optional `window`, optional `server_id` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}/watchers` | Watchers by media ref; window all_time, last_7 or last_30. |
-| `trace_v2_recently_added` | optional `cursor`, optional `page_size`, optional `server_id`, optional `library_id`, optional `media_type`, optional `include_removed` | yarr:read | no | tracearr: `GET /api/v2/public/recently-added` | Recent additions, optionally including removed records. |
-| `trace_v2_watched_media` | `media_type`, optional `user_id`, optional `server_id`, optional `min_state`, optional `cursor`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v2/public/watched-media` | Watched movie, show or episode rollups; min_state watched or partial. |
-| `trace_v2_top_media` | `media_type`, optional `days`, optional `server_id`, optional `sort`, optional `cursor`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v2/public/top-media` | Top movie or show rankings by plays, watch_time or viewers (1–365 days). |
-| `trace_health` | none | yarr:read | no | tracearr: `GET /api/v1/public/health` |  |
-| `trace_stats` | none | yarr:read | no | tracearr: `GET /api/v1/public/stats` |  |
-| `trace_today` | optional `timezone` | yarr:read | no | tracearr: `GET /api/v1/public/stats/today[?timezone=]` |  |
-| `trace_activity` | optional `period` | yarr:read | no | tracearr: `GET /api/v1/public/activity[?period=]` |  |
-| `trace_streams` | optional `summary` | yarr:read | no | tracearr: `GET /api/v1/public/streams[?summary=true]` |  |
-| `trace_users` | optional `page`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v1/public/users[?page=&pageSize=]` |  |
-| `trace_violations` | optional `page`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v1/public/violations[?page=&pageSize=]` |  |
-| `trace_history` | optional `page`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v1/public/history[?page=&pageSize=]` |  |
-| `trace_terminate_stream` | `id`, optional `reason` | yarr:write | yes | tracearr: `POST /api/v1/public/streams/{id}/terminate` | Optional JSON `reason`; destructive, so MCP elicits the connected client for confirmation before dispatch. |
+| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |
+|---|---|---|---:|---|---|---|
+| `trace_v2_servers` | tracearr | none | yarr:read | no | tracearr: `GET /api/v2/public/servers` | List monitored servers. |
+| `trace_v2_libraries` | tracearr | none | yarr:read | no | tracearr: `GET /api/v2/public/libraries` | List indexed libraries. |
+| `trace_v2_streams` | tracearr | optional `server_id`, optional `summary` | yarr:read | no | tracearr: `GET /api/v2/public/streams` | Active streams, optionally summary only. |
+| `trace_v2_violations` | tracearr | optional `cursor`, optional `page_size`, optional `server_id`, optional `user_id`, optional `server_user_id`, optional `rule_id`, optional `severity`, optional `acknowledged`, optional `since`, optional `until` | yarr:read | no | tracearr: `GET /api/v2/public/violations` | Violations by server, user, rule, severity or time. |
+| `trace_v2_violation` | tracearr | `id` | yarr:read | no | tracearr: `GET /api/v2/public/violations/{id}` | Violation details by UUID. |
+| `trace_v2_history` | tracearr | optional `cursor`, optional `page_size`, optional `user_id`, optional `server_id`, optional `media_id`, optional `rating_key`, optional `imdb_id`, optional `tmdb_id`, optional `tvdb_id`, optional `media_type`, optional `watched`, optional `since`, optional `until` | yarr:read | no | tracearr: `GET /api/v2/public/history` | Session history by user, server, media or time. |
+| `trace_v2_users` | tracearr | optional `cursor`, optional `page_size`, optional `include_removed` | yarr:read | no | tracearr: `GET /api/v2/public/users` | List identities, optionally including removed accounts. |
+| `trace_v2_user` | tracearr | `id` | yarr:read | no | tracearr: `GET /api/v2/public/users/{id}` | User details by identity UUID. |
+| `trace_v2_user_stats` | tracearr | `id` | yarr:read | no | tracearr: `GET /api/v2/public/users/{id}/stats` | Playback stats by identity UUID. |
+| `trace_v2_user_history` | tracearr | `id`, optional `cursor`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v2/public/users/{id}/history` | Playback history by identity UUID. |
+| `trace_v2_media` | tracearr | `ref` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}` | Media details by UUID or provider ref (movie:tmdb:584). |
+| `trace_v2_media_children` | tracearr | `ref` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}/children` | Children by media UUID or provider ref. |
+| `trace_v2_media_stats` | tracearr | `ref` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}/stats` | Playback totals by media UUID or provider ref. |
+| `trace_v2_media_history` | tracearr | `ref`, optional `cursor`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}/history` | Playback history by media UUID or provider ref. |
+| `trace_v2_media_watchers` | tracearr | `ref`, optional `window`, optional `server_id` | yarr:read | no | tracearr: `GET /api/v2/public/media/{ref}/watchers` | Watchers by media ref; window all_time, last_7 or last_30. |
+| `trace_v2_recently_added` | tracearr | optional `cursor`, optional `page_size`, optional `server_id`, optional `library_id`, optional `media_type`, optional `include_removed` | yarr:read | no | tracearr: `GET /api/v2/public/recently-added` | Recent additions, optionally including removed records. |
+| `trace_v2_watched_media` | tracearr | `media_type`, optional `user_id`, optional `server_id`, optional `min_state`, optional `cursor`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v2/public/watched-media` | Watched movie, show or episode rollups; min_state watched or partial. |
+| `trace_v2_top_media` | tracearr | `media_type`, optional `days`, optional `server_id`, optional `sort`, optional `cursor`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v2/public/top-media` | Top movie or show rankings by plays, watch_time or viewers (1–365 days). |
+| `trace_health` | tracearr | none | yarr:read | no | tracearr: `GET /api/v1/public/health` |  |
+| `trace_stats` | tracearr | none | yarr:read | no | tracearr: `GET /api/v1/public/stats` |  |
+| `trace_today` | tracearr | optional `timezone` | yarr:read | no | tracearr: `GET /api/v1/public/stats/today[?timezone=]` |  |
+| `trace_activity` | tracearr | optional `period` | yarr:read | no | tracearr: `GET /api/v1/public/activity[?period=]` |  |
+| `trace_streams` | tracearr | optional `summary` | yarr:read | no | tracearr: `GET /api/v1/public/streams[?summary=true]` |  |
+| `trace_users` | tracearr | optional `page`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v1/public/users[?page=&pageSize=]` |  |
+| `trace_violations` | tracearr | optional `page`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v1/public/violations[?page=&pageSize=]` |  |
+| `trace_history` | tracearr | optional `page`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v1/public/history[?page=&pageSize=]` |  |
+| `trace_terminate_stream` | tracearr | `id`, optional `reason` | yarr:write | yes | tracearr: `POST /api/v1/public/streams/{id}/terminate` | Optional JSON `reason`; destructive, so MCP elicits the connected client for confirmation before dispatch. |
+
+## Shelfmark Actions
+
+Tools: shelfmark.
+
+| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |
+|---|---|---|---:|---|---|---|
+| `shelfmark_stats` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/stats` |  |
+| `shelfmark_queue` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/status` |  |
+| `shelfmark_active` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/downloads/active` |  |
+| `shelfmark_providers` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/metadata/providers` |  |
+| `shelfmark_search` | shelfmark | `query`, optional `provider`, optional `content_type`, optional `limit`, optional `page` | yarr:read | no | shelfmark: `GET /api/metadata/search` |  |
+| `shelfmark_requests` | shelfmark | optional `limit`, optional `offset`, optional `status` | yarr:read | no | shelfmark: `GET /api/requests` |  |
+| `shelfmark_add_request` | shelfmark | `title`, `author`, `provider`, `provider_id`, `content_type`, optional `source`, optional `note` | yarr:write | yes | shelfmark: `POST /api/requests` | Upstream request policy applies. |
+| `shelfmark_cancel` | shelfmark | `id` | yarr:write | yes | shelfmark: `DELETE /api/download/{id}/cancel` | Cancels a specific queue task. |
+| `shelfmark_health` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/health` |  |
+| `shelfmark_config` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/config` | Non-secret projection. |
+| `shelfmark_metadata_config` | shelfmark | optional `provider`, optional `content_type` | yarr:read | no | shelfmark: `GET /api/metadata/config` |  |
+| `shelfmark_field_options` | shelfmark | `field`, optional `provider`, optional `content_type`, optional `query` | yarr:read | no | shelfmark: `GET /api/metadata/field-options` |  |
+| `shelfmark_book` | shelfmark | `provider`, `book_id` | yarr:read | no | shelfmark: `GET /api/metadata/book/{provider}/{book_id}` |  |
+| `shelfmark_book_targets` | shelfmark | `provider`, `book_id` | yarr:read | no | shelfmark: `GET /api/metadata/book/{provider}/{book_id}/targets` |  |
+| `shelfmark_book_targets_batch` | shelfmark | `provider`, `book_ids` | yarr:read | no | shelfmark: `POST /api/metadata/book/{provider}/targets/batch` | Read-only lookup via POST. |
+| `shelfmark_book_target_set` | shelfmark | `provider`, `book_id`, `target`, `selected` | yarr:write | yes | shelfmark: `PUT /api/metadata/book/{provider}/{book_id}/targets` |  |
+| `shelfmark_queue_order` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/queue/order` |  |
+| `shelfmark_retry` | shelfmark | `id` | yarr:write | yes | shelfmark: `POST /api/download/{id}/retry` |  |
+| `shelfmark_priority` | shelfmark | `id`, `priority` | yarr:write | yes | shelfmark: `PUT /api/queue/{id}/priority` |  |
+| `shelfmark_reorder` | shelfmark | `task_ids`, `priorities` | yarr:write | yes | shelfmark: `POST /api/queue/reorder` |  |
+| `shelfmark_activity` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/activity/snapshot` |  |
+| `shelfmark_history` | shelfmark | optional `limit`, optional `offset` | yarr:read | no | shelfmark: `GET /api/activity/history` |  |
+| `shelfmark_dismiss` | shelfmark | `item_key` | yarr:write | yes | shelfmark: `POST /api/activity/dismiss` |  |
+| `shelfmark_dismiss_many` | shelfmark | `item_keys` | yarr:write | yes | shelfmark: `POST /api/activity/dismiss-many` |  |
+| `shelfmark_clear_history` | shelfmark | none | yarr:write | yes | shelfmark: `DELETE /api/activity/history` |  |
+| `shelfmark_request_policy` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/request-policy` |  |
+| `shelfmark_cancel_request` | shelfmark | `request_id` | yarr:write | yes | shelfmark: `DELETE /api/requests/{request_id}` |  |
+| `shelfmark_request_counts` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/admin/requests/count` | Requires upstream admin privileges. |
+| `shelfmark_release_sources` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/release-sources` |  |
+| `shelfmark_releases` | shelfmark | `provider`, `book_id`, optional `source`, optional `title`, optional `author`, optional `content_type`, optional `languages`, optional `expand_search`, optional `indexers` | yarr:read | no | shelfmark: `GET /api/releases` |  |
+| `shelfmark_source_record` | shelfmark | `source`, `record_id` | yarr:read | no | shelfmark: `GET /api/release-sources/{source}/records/{record_id}` |  |
+| `shelfmark_release_inspect` | shelfmark | `source`, `source_id`, optional `title`, optional `author`, optional `content_type` | yarr:read | no | shelfmark: `POST /api/releases/inspect` |  |
+| `shelfmark_download_release` | shelfmark | `source`, `source_id`, `title`, `content_type`, optional `author`, optional `format`, optional `priority` | yarr:write | yes | shelfmark: `POST /api/releases/download` |  |
+| `shelfmark_cross_format` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/admin/library/cross-format` |  |
+| `shelfmark_cross_format_tags_preview` | shelfmark | none | yarr:read | no | shelfmark: `POST /api/admin/library/cross-format/audiobookshelf-tags` | Preview only. |
+| `shelfmark_cross_format_tags_apply` | shelfmark | none | yarr:write | yes | shelfmark: `POST /api/admin/library/cross-format/audiobookshelf-tags` | Apply mode. |
+| `shelfmark_series_gaps` | shelfmark | none | yarr:read | no | shelfmark: `GET /api/admin/series-gaps` |  |
+| `shelfmark_batch_requests` | shelfmark | `provider`, `content_type`, `provider_ids`, `titles`, `authors` | yarr:write | yes | shelfmark: `POST /api/requests/batch` |  |
+| `shelfmark_admin_requests` | shelfmark | optional `limit`, optional `offset`, optional `status` | yarr:write | no | shelfmark: `GET /api/admin/requests` |  |
+| `shelfmark_approve_request` | shelfmark | `request_id` | yarr:write | yes | shelfmark: `POST /api/admin/requests/{request_id}/fulfil` |  |
+| `shelfmark_reject_request` | shelfmark | `request_id` | yarr:write | yes | shelfmark: `POST /api/admin/requests/{request_id}/reject` |  |
+| `shelfmark_reopen_request` | shelfmark | `request_id` | yarr:write | yes | shelfmark: `POST /api/admin/requests/{request_id}/reopen` |  |
+| `shelfmark_series_gap_requests` | shelfmark | `series_id`, `provider_ids`, `content_type` | yarr:write | yes | shelfmark: `POST /api/admin/series-gaps/requests` |  |
+
+## MeTube Actions
+
+Tools: metube.
+
+| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |
+|---|---|---|---:|---|---|---|
+| `metube_history` | metube | none | yarr:read | no | metube: `GET /history` |  |
+| `metube_formats` | metube | none | yarr:read | no | metube: `GET /formats` |  |
+| `metube_presets` | metube | none | yarr:read | no | metube: `GET /presets` |  |
+| `metube_subscriptions` | metube | none | yarr:read | no | metube: `GET /subscriptions` |  |
+| `metube_add` | metube | `url`, optional `download_type`, optional `format`, optional `quality`, optional `pending` | yarr:write | yes | metube: `POST /add` | Uses configured destination; optional pending queueing. |
+| `metube_start` | metube | `id` | yarr:write | yes | metube: `POST /start` | Pending item by exact ID. |
+| `metube_cancel` | metube | `id` | yarr:write | yes | metube: `POST /delete` | Queue cancellation. |
+| `metube_clear` | metube | `id` | yarr:write | yes | metube: `POST /delete` | Completed history; upstream file-deletion settings may apply. |
+
+## Audiobookshelf Actions
+
+Tools: audiobookshelf.
+
+| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |
+|---|---|---|---:|---|---|---|
+| `abs_libraries` | audiobookshelf | none | yarr:read | no | audiobookshelf: `GET /api/libraries` |  |
+| `abs_items` | audiobookshelf | `library_id`, optional `limit`, optional `page` | yarr:read | no | audiobookshelf: `GET /api/libraries/{id}/items` |  |
+| `abs_search` | audiobookshelf | `library_id`, `query`, optional `limit` | yarr:read | no | audiobookshelf: `GET /api/libraries/{id}/search` |  |
+| `abs_item` | audiobookshelf | `id`, optional `episode_id` | yarr:read | no | audiobookshelf: `GET /api/items/{id}` |  |
+| `abs_in_progress` | audiobookshelf | optional `limit` | yarr:read | no | audiobookshelf: `GET /api/me/items-in-progress` |  |
+| `abs_progress` | audiobookshelf | `id`, optional `episode_id` | yarr:read | no | audiobookshelf: `GET /api/me/progress/{id}[/{episode}]` |  |
+| `abs_set_progress` | audiobookshelf | `id`, `position_seconds`, `duration_seconds`, optional `episode_id` | yarr:write | yes | audiobookshelf: `PATCH /api/me/progress/{id}[/{episode}]` | Current authenticated user only; integer seconds. |
+
+## Portable Player Actions
+
+Tools: audiobookshelf, plex, jellyfin, silo.
+
+| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |
+|---|---|---|---:|---|---|---|
+| `player_capabilities` | audiobookshelf, plex, jellyfin, silo | none | yarr:read | no | No upstream request | Reports supported operations, not a live connectivity probe. |
+| `player_libraries` | audiobookshelf, plex, jellyfin, silo | none | yarr:read | no | `GET /library/sections/all` (Plex); `GET /UserViews` (Jellyfin-compatible); `GET /api/libraries` (Audiobookshelf) |  |
+| `player_search` | audiobookshelf, plex, jellyfin, silo | `library_id`, `query`, optional `limit` | yarr:read | no | `GET /hubs/search` (Plex); `GET /Items` (Jellyfin-compatible); `GET /api/libraries/{id}/search` (Audiobookshelf) |  |
+| `player_item` | audiobookshelf, plex, jellyfin, silo | `id`, optional `episode_id` | yarr:read | no | `GET /library/metadata/{id}` (Plex); `GET /Items/{id}` (Jellyfin-compatible); `GET /api/items/{id}` (Audiobookshelf) |  |
+| `player_progress` | audiobookshelf, plex, jellyfin, silo | `id`, optional `episode_id` | yarr:read | no | `GET item metadata` (Plex and Jellyfin-compatible); `GET /api/me/progress/{id}[/{episode}]` (Audiobookshelf) | Normalized stored progress in seconds. |
+| `player_set_progress` | audiobookshelf, jellyfin | `id`, `position_seconds`, `duration_seconds`, optional `episode_id` | yarr:write | yes | `POST /UserItems/{id}/UserData` (Jellyfin); `PATCH /api/me/progress/{id}[/{episode}]` (Audiobookshelf) | Jellyfin validates current user and server item duration first. Not active playback control. |
 
 ## Additional Generic Passthrough Families
 
@@ -213,6 +305,7 @@ capabilities below have friendly verbs; the spec-backed services use
 | Stats | `activity`, `history`, `users`, `libraries`, `refresh-libraries`, `refresh-users`, `delete-image-cache` |
 | Subtitles | `status-info`, `movies`, `episodes`, `wanted-episodes`, `wanted-movies`, `providers`, `languages` |
 | Trace | `v2-servers`, `v2-libraries`, `v2-streams`, `v2-violations`, `v2-violation`, `v2-history`, `v2-users`, `v2-user`, `v2-user-stats`, `v2-user-history`, `v2-media`, `v2-media-children`, `v2-media-stats`, `v2-media-history`, `v2-media-watchers`, `v2-recently-added`, `v2-watched-media`, `v2-top-media`, `health`, `stats`, `today`, `activity`, `streams`, `users`, `violations`, `history`, `terminate-stream` |
-| Shelfmark | `stats`, `queue`, `active`, `providers`, `search`, `requests`, `cancel`, `add-request`, `health`, `config`, `metadata-config`, `field-options`, `book`, `book-targets`, `book-targets-batch`, `book-target-set`, `queue-order`, `retry`, `priority`, `reorder`, `activity`, `history`, `dismiss`, `dismiss-many`, `clear-history`, `request-policy`, `cancel-request`, `request-counts`, `release-sources`, `releases`, `source-record`, `release-inspect`, `download-release`, `cross-format`, `cross-format-tags-preview`, `cross-format-tags-apply`, `series-gaps` |
+| Shelfmark | `stats`, `queue`, `active`, `providers`, `search`, `requests`, `cancel`, `add-request`, `health`, `config`, `metadata-config`, `field-options`, `book`, `book-targets`, `book-targets-batch`, `book-target-set`, `queue-order`, `retry`, `priority`, `reorder`, `activity`, `history`, `dismiss`, `dismiss-many`, `clear-history`, `request-policy`, `cancel-request`, `request-counts`, `release-sources`, `releases`, `source-record`, `release-inspect`, `download-release`, `cross-format`, `cross-format-tags-preview`, `cross-format-tags-apply`, `series-gaps`, `batch-requests`, `admin-requests`, `approve-request`, `reject-request`, `reopen-request`, `series-gap-requests` |
 | Metube | `history`, `formats`, `presets`, `subscriptions`, `enqueue`, `start`, `cancel`, `clear` |
+| MediaServer | `player-capabilities`, `player-libraries`, `player-search`, `player-item`, `player-progress`, `player-set-progress` |
 | Audiobookshelf | `libraries`, `items`, `search`, `item`, `in-progress`, `progress`, `set-progress` |
