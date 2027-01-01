@@ -38,13 +38,17 @@ pub enum ServiceKind {
     Radarr,
     Prowlarr,
     Tautulli,
-    Overseerr,
+    Seerr,
     Bazarr,
     Tracearr,
+    Shelfmark,
+    Metube,
+    Audiobookshelf,
     Sabnzbd,
     Qbittorrent,
     Plex,
     Jellyfin,
+    Silo,
 }
 
 /// One declarative row per [`ServiceKind`]: the canonical kebab-case name, the
@@ -63,7 +67,7 @@ struct KindRow {
     aliases: &'static [&'static str],
 }
 
-static KIND_ROWS: [KindRow; 11] = [
+static KIND_ROWS: [KindRow; 15] = [
     KindRow {
         kind: ServiceKind::Sonarr,
         as_str: "sonarr",
@@ -89,8 +93,8 @@ static KIND_ROWS: [KindRow; 11] = [
         aliases: &[],
     },
     KindRow {
-        kind: ServiceKind::Overseerr,
-        as_str: "overseerr",
+        kind: ServiceKind::Seerr,
+        as_str: "seerr",
         default_status_path: "/api/v1/status",
         aliases: &[],
     },
@@ -105,6 +109,24 @@ static KIND_ROWS: [KindRow; 11] = [
         as_str: "tracearr",
         default_status_path: "/health",
         aliases: &[],
+    },
+    KindRow {
+        kind: ServiceKind::Shelfmark,
+        as_str: "shelfmark",
+        default_status_path: "/api/health",
+        aliases: &[],
+    },
+    KindRow {
+        kind: ServiceKind::Metube,
+        as_str: "metube",
+        default_status_path: "/version",
+        aliases: &[],
+    },
+    KindRow {
+        kind: ServiceKind::Audiobookshelf,
+        as_str: "audiobookshelf",
+        default_status_path: "/status",
+        aliases: &["abs"],
     },
     KindRow {
         kind: ServiceKind::Sabnzbd,
@@ -130,22 +152,34 @@ static KIND_ROWS: [KindRow; 11] = [
         default_status_path: "/System/Info/Public",
         aliases: &[],
     },
+    KindRow {
+        kind: ServiceKind::Silo,
+        as_str: "silo",
+        // The public server-info response reports an emulated Jellyfin
+        // version even without a working credential. Probe catalog access.
+        default_status_path: "/Items/Counts",
+        aliases: &[],
+    },
 ];
 
 impl ServiceKind {
     /// Every known kind, in declaration order. Derived from `KIND_ROWS`.
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 15] = [
         Self::Sonarr,
         Self::Radarr,
         Self::Prowlarr,
         Self::Tautulli,
-        Self::Overseerr,
+        Self::Seerr,
         Self::Bazarr,
         Self::Tracearr,
+        Self::Shelfmark,
+        Self::Metube,
+        Self::Audiobookshelf,
         Self::Sabnzbd,
         Self::Qbittorrent,
         Self::Plex,
         Self::Jellyfin,
+        Self::Silo,
     ];
 
     /// Look up this kind's table row.

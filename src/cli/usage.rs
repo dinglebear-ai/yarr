@@ -99,7 +99,7 @@ fn append_curated_commands(out: &mut String) {
             .iter()
             .filter(|c| capability_label(c.capability) == cap)
         {
-            let services = services_for_capability(cmd.capability);
+            let services = crate::actions::allowed_kind_names_for_action(cmd.name).join("|");
             // Registry names use MCP underscore form; the CLI verb is the
             // hyphenated spelling (the router maps hyphens → underscores).
             let verb = cli_verb(cmd.name);
@@ -136,19 +136,11 @@ fn capability_label(cap: Capability) -> &'static str {
         Capability::Stats => "stats",
         Capability::Subtitles => "subtitles",
         Capability::Trace => "trace",
+        Capability::Shelfmark => "shelfmark",
+        Capability::Metube => "metube",
+        Capability::Audiobookshelf => "audiobookshelf",
         Capability::GenericOnly => "generic",
     }
-}
-
-/// Slash-joined list of service names sharing a capability — used as the
-/// `<service>` placeholder in curated-command usage lines.
-fn services_for_capability(cap: Capability) -> String {
-    ServiceKind::ALL
-        .iter()
-        .filter(|k| k.capability() == cap)
-        .map(|k| k.as_str())
-        .collect::<Vec<_>>()
-        .join("|")
 }
 
 #[cfg(test)]

@@ -14,7 +14,7 @@ fn manifest_pins_every_service_kind_and_container_identity() {
         "radarr",
         "prowlarr",
         "tautulli",
-        "overseerr",
+        "seerr",
         "bazarr",
         "tracearr",
         "sabnzbd",

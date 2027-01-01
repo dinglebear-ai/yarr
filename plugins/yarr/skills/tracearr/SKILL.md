@@ -21,7 +21,12 @@ library metrics, trust scores, and account-sharing signals.
 - Use `scripts/tracearr-api.sh` for repeatable Tracearr base/API checks. It
   loads `TRACEARR_URL` from this plugin config or `~/.lab/.env`, sends
   `TRACEARR_API_KEY` as a bearer token when present, and exposes `health`,
-  `api-docs`, `get`, `streams`, `servers`, and `alerts`.
+  `api-docs`, `get`, v1 `streams`, and v2 `v2-docs`, `servers`, `libraries` and
+  `violations` (`alerts` is an alias for violations, not notification delivery).
+- For Yarr, use `tracearr.trace_v2_servers()` or
+  `tracearr.trace_v2_history({page_size: 25})`. Pass `meta.nextCursor` back as
+  `cursor` with unchanged filters, not a v1 page number. Older servers may
+  need the existing v1 commands. No v2 event stream is opened.
 - Deploy Tracearr with Docker, TimescaleDB/PostgreSQL, and Redis.
 - Connect Plex through Plex sign-in, or connect Jellyfin/Emby with server URL,
   friendly name, and API key.
@@ -32,7 +37,7 @@ library metrics, trust scores, and account-sharing signals.
   inactivity.
 - Configure alerts through Discord webhooks or custom notifications.
 - Import history from Tautulli or Jellystat.
-- Use Tracearr's read-only public REST API once an API key is generated in
+- Use Tracearr's public REST reads once an API key is generated in
   settings; Swagger UI is available at `/api-docs`.
 
 ## Plugin Configuration

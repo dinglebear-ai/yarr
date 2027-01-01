@@ -1,5 +1,5 @@
 //! Confirmed stateful write lifecycles for the doc-based services whose curated
-//! commands are not generated OpenAPI ops: SABnzbd / qBittorrent `download_*`,
+//! commands are not generated `OpenAPI` ops: `SABnzbd` / qBittorrent `download_*`,
 //! Tautulli `stats_*` maintenance, and Bazarr / Tracearr seeded `api_delete`
 //! cleanup. These drive the CURRENT surface — service-grouped CLI verbs
 //! (`yarr <svc> add|pause|resume|remove|...`) — and assert observable
@@ -8,7 +8,7 @@
 //!
 //! Destructive by nature (queue removes, blacklist/session deletes), so the suite
 //! is skipped under `--no-destructive`. It runs only against the disposable backuphost
-//! stack. SABnzbd needs an NZB fixture URL reachable from backuphost — a tiny in-process
+//! stack. `SABnzbd` needs an NZB fixture URL reachable from backuphost — a tiny in-process
 //! HTTP server on `YARR_LIVE_FIXTURE_HOST` (default the devhost tailnet IP).
 //! Bazarr/Tracearr seeding runs over `ssh backuphost docker exec`.
 

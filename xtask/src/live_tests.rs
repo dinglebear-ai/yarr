@@ -8,13 +8,17 @@ use crate::live::{coverage, report};
 fn good_env() -> BTreeMap<String, String> {
     let mut env = BTreeMap::new();
     env.insert("YARR_HOME".into(), BACKUPHOST_HOME.into());
-    env.insert("YARR_SERVICES".into(), "sonarr,radarr,prowlarr,tautulli,overseerr,bazarr,tracearr,sabnzbd,qbittorrent,plex,jellyfin".into());
+    env.insert(
+        "YARR_SERVICES".into(),
+        "sonarr,radarr,prowlarr,tautulli,seerr,bazarr,tracearr,sabnzbd,qbittorrent,plex,jellyfin"
+            .into(),
+    );
     for (name, kind, port) in [
         ("SONARR", "sonarr", "8989"),
         ("RADARR", "radarr", "7878"),
         ("PROWLARR", "prowlarr", "9696"),
         ("TAUTULLI", "tautulli", "8181"),
-        ("OVERSEERR", "overseerr", "5055"),
+        ("SEERR", "seerr", "5055"),
         ("BAZARR", "bazarr", "6767"),
         ("TRACEARR", "tracearr", "8686"),
         ("SABNZBD", "sabnzbd", "8080"),
@@ -138,7 +142,7 @@ fn live_surface_inventory_names_every_cli_api_and_mcp_surface() {
         "mcporter contract sonarr",
         "mcporter contract radarr",
         "mcporter contract prowlarr",
-        "mcporter contract overseerr",
+        "mcporter contract seerr",
         "mcporter contract jellyfin",
         "mcporter contract plex",
     ] {

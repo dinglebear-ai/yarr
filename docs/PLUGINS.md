@@ -22,7 +22,7 @@ last_reviewed: "2026-07-27"
 # Plugin distribution
 
 Yarr publishes one full MCP plugin and 11 service-specific skills-only plugins
-for Claude Code, Codex, and Gemini CLI. The classic filesystem package under
+for Claude Code, Codex, and Gemini CLI. The bundled MCP plugin also supports configured Shelfmark, MeTube, Audiobookshelf and Silo endpoints. The classic filesystem package under
 `unraid-plugin/` is a separate Unraid distribution, not an MCP plugin.
 
 ## Choose a plugin
@@ -146,7 +146,7 @@ host when configuring a persistent HTTP server.
 
 ## Standalone plugins
 
-The bare-named `sonarr`, `radarr`, `prowlarr`, `overseerr`, `sabnzbd`,
+The bare-named `sonarr`, `radarr`, `prowlarr`, `seerr`, `sabnzbd`,
 `qbittorrent`, `plex`, `jellyfin`, `tautulli`, `bazarr`, and `tracearr` packages
 are skills-only and must not declare an MCP server. Their setup scripts write
 the same strict per-service JSON contract and call only the matching upstream.

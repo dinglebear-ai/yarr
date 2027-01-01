@@ -66,6 +66,13 @@ async fn recording_service() -> (
     let config = YarrConfig {
         services: vec![
             ServiceConfig {
+                name: "silo".into(),
+                kind: ServiceKind::Silo,
+                base_url: format!("http://{address}"),
+                token: Some("silo-token".into()),
+                ..ServiceConfig::default()
+            },
+            ServiceConfig {
                 name: "sonarr".into(),
                 kind: ServiceKind::Sonarr,
                 base_url: format!("http://{address}"),

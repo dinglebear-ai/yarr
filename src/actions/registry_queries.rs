@@ -70,12 +70,16 @@ fn is_infra_action(action: &str) -> bool {
 #[allow(dead_code)]
 pub fn allowed_kind_names_for_action(action: &str) -> Vec<&'static str> {
     if is_infra_action(action) {
-        return ServiceKind::ALL.iter().map(|kind| kind.as_str()).collect();
+        return ServiceKind::ALL
+            .iter()
+            .filter(|kind| action_allowed_for_kind(action, **kind))
+            .map(|kind| kind.as_str())
+            .collect();
     }
     curated_command(action).map_or_else(Vec::new, |command| {
         ServiceKind::ALL
             .iter()
-            .filter(|kind| kind.capability() == command.capability)
+            .filter(|kind| command.supports_kind(**kind))
             .map(|kind| kind.as_str())
             .collect()
     })
@@ -89,6 +93,11 @@ pub fn capability_digest() -> Option<String> {
         (Capability::MediaServer, "media_server"),
         (Capability::Requests, "requests"),
         (Capability::Stats, "stats"),
+        (Capability::Subtitles, "subtitles"),
+        (Capability::Trace, "trace"),
+        (Capability::Shelfmark, "shelfmark"),
+        (Capability::Metube, "metube"),
+        (Capability::Audiobookshelf, "audiobookshelf"),
     ];
 
     let segments = ORDER
@@ -102,32 +111,64 @@ pub fn capability_digest() -> Option<String> {
             if commands.is_empty() {
                 return None;
             }
-            let kinds = ServiceKind::ALL
-                .iter()
-                .filter(|kind| kind.capability() == *capability)
-                .map(|kind| kind.as_str())
-                .collect::<Vec<_>>();
-            Some(format!(
-                "{label}({}): {}",
-                kinds.join(","),
-                commands.join(",")
-            ))
+            // Group commands by identical supported kinds so a read-only provider
+            // is never advertised as supporting a portable write.
+            let mut groups: Vec<(Vec<&str>, Vec<&str>)> = Vec::new();
+            for action in commands {
+                let kinds = allowed_kind_names_for_action(action);
+                if let Some((_, names)) = groups.iter_mut().find(|(existing, _)| *existing == kinds)
+                {
+                    names.push(action);
+                } else {
+                    groups.push((kinds, vec![action]));
+                }
+            }
+            Some(
+                groups
+                    .into_iter()
+                    .map(|(kinds, names)| {
+                        format!("{label}({}): {}", kinds.join(","), names.join(","))
+                    })
+                    .collect::<Vec<_>>()
+                    .join(" | "),
+            )
         })
         .collect::<Vec<_>>();
     (!segments.is_empty()).then(|| segments.join(" | "))
 }
 
+impl super::CommandDescriptor {
+    /// Complete per-kind availability for validation, schemas, CLI help and Code Mode.
+    pub fn supports_kind(&self, kind: ServiceKind) -> bool {
+        if self.name.starts_with("player_") {
+            return crate::app::player::supports_player_action(kind, self.name);
+        }
+        kind.supports_capability(self.capability)
+            && (self.name != "download_history" || kind == ServiceKind::Sabnzbd)
+            && !(self.name == "download_pause" && kind == ServiceKind::Metube)
+    }
+}
+
 pub fn action_allowed_for_kind(action: &str, kind: ServiceKind) -> bool {
+    if matches!(kind, ServiceKind::Metube | ServiceKind::Audiobookshelf)
+        && matches!(
+            action,
+            "api_get" | "api_post" | "api_put" | "api_delete" | "op"
+        )
+    {
+        return false;
+    }
     is_infra_action(action)
-        || curated_command(action).is_some_and(|command| command.capability == kind.capability())
+        || curated_command(action).is_some_and(|command| command.supports_kind(kind))
 }
 
 pub fn valid_actions_for_kind(kind: ServiceKind) -> Vec<&'static str> {
     let mut names = action_names();
+    names.retain(|action| action_allowed_for_kind(action, kind));
     names.extend(
         curated_commands()
             .iter()
-            .filter(|command| command.capability == kind.capability())
+            .filter(|command| command.supports_kind(kind))
             .map(|command| command.name),
     );
     names

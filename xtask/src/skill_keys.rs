@@ -6,7 +6,7 @@
 //! 1. `src/cli/setup/plugin.rs::allowed_skill_keys` — the Rust filter used by
 //!    `yarr setup plugin-hook`.
 //! 2. `plugins/yarr/scripts/plugin-setup.sh` — the umbrella plugin's `services`
-//!    map, run by its SessionStart hook.
+//!    map, run by its `SessionStart` hook.
 //! 3. `plugins/<svc>/scripts/setup.sh` — each standalone plugin's
 //!    `ALLOWED_KEYS`, run by its own hook.
 //! 4. `plugins/<svc>/.claude-plugin/plugin.json` — the `userConfig` fields the
@@ -29,7 +29,7 @@ const SERVICES: &[&str] = &[
     "sonarr",
     "radarr",
     "prowlarr",
-    "overseerr",
+    "seerr",
     "sabnzbd",
     "qbittorrent",
     "plex",

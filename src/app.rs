@@ -9,9 +9,13 @@ use crate::{
     yarr::{YarrClient, validate_safe_path},
 };
 
+pub mod audiobookshelf;
 pub mod codemode;
 pub mod download;
+pub mod metube;
 pub mod openapi_ops;
+pub mod player;
+pub mod shelfmark;
 pub mod stats;
 pub mod subtitles;
 pub mod trace;
@@ -138,6 +142,7 @@ impl YarrService {
     pub async fn api_get(&self, service: &str, path: &str) -> Result<Value> {
         validate_safe_path(path)?;
         let config = self.service(service)?;
+        crate::yarr::helpers::validate_read_passthrough(config.kind, path)?;
         self.client
             .request_json(Method::GET, config, path, None, passthrough_accept(config))
             .await
@@ -207,7 +212,7 @@ impl YarrService {
         cap: crate::capability::Capability,
     ) -> Result<&ServiceConfig> {
         let service = self.service(name)?;
-        if service.kind.capability() != cap {
+        if !service.kind.supports_capability(cap) {
             anyhow::bail!(
                 "service {} (kind={}) does not provide the {:?} capability",
                 service.name,

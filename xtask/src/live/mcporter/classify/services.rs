@@ -83,11 +83,11 @@ pub(super) fn plex_expected_specific_domain_response(op_name: &str, detail: &str
             && detail.contains("501 Not Implemented")
 }
 
-pub(super) fn overseerr_expected_domain_response(op_name: &str, detail: &str) -> bool {
-    if overseerr_expected_specific_domain_response(op_name, detail) {
+pub(super) fn seerr_expected_domain_response(op_name: &str, detail: &str) -> bool {
+    if seerr_expected_specific_domain_response(op_name, detail) {
         return true;
     }
-    let is_overseerr_name = op_name.contains("settings")
+    let is_seerr_name = op_name.contains("settings")
         || op_name.contains("auth")
         || op_name.contains("request")
         || op_name.contains("issue")
@@ -102,15 +102,15 @@ pub(super) fn overseerr_expected_domain_response(op_name: &str, detail: &str) ->
         || op_name.contains("network")
         || op_name.contains("studio")
         || op_name.contains("service_sonarr");
-    is_overseerr_name
+    is_seerr_name
         && (detail.contains("returned HTTP 400")
             || detail.contains("returned HTTP 404")
             || detail.contains("returned HTTP 405")
             || detail.contains("returned HTTP 409")
-            || detail.contains("overseerr request failed"))
+            || detail.contains("seerr request failed"))
 }
 
-pub(super) fn overseerr_expected_specific_domain_response(op_name: &str, detail: &str) -> bool {
+pub(super) fn seerr_expected_specific_domain_response(op_name: &str, detail: &str) -> bool {
     matches!((op_name, detail), ("get_settings_notifications_pushover_sounds", d)
         if d.contains("returned HTTP 500") && d.contains("Unable to retrieve Pushover sounds."))
         || matches!((op_name, detail), ("put_user", d)
@@ -250,20 +250,20 @@ mod tests {
     }
 
     #[test]
-    fn overseerr_domain_response_rejects_auth_and_server_outages() {
+    fn seerr_domain_response_rejects_auth_and_server_outages() {
         for status in [401, 403, 500, 501, 503] {
             assert!(
-                !overseerr_expected_domain_response(
+                !seerr_expected_domain_response(
                     "get_user_by_user_id",
-                    &format!("overseerr returned HTTP {status} (broken)")
+                    &format!("seerr returned HTTP {status} (broken)")
                 ),
-                "HTTP {status} must not be accepted as an Overseerr domain response"
+                "HTTP {status} must not be accepted as an Seerr domain response"
             );
         }
         for status in [400, 404, 405, 409] {
-            assert!(overseerr_expected_domain_response(
+            assert!(seerr_expected_domain_response(
                 "get_user_by_user_id",
-                &format!("overseerr returned HTTP {status} (domain error)")
+                &format!("seerr returned HTTP {status} (domain error)")
             ));
         }
     }

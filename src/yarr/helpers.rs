@@ -403,6 +403,28 @@ pub fn validate_service_path(kind: ServiceKind, path: &str) -> Result<()> {
     }
 }
 
+/// Refuse raw side-effecting reads; callers must use the classified operation.
+pub(crate) fn validate_read_passthrough(kind: ServiceKind, path: &str) -> Result<()> {
+    if kind == ServiceKind::Seerr {
+        let normalized = path
+            .split(['?', '#'])
+            .next()
+            .unwrap_or_default()
+            .split('/')
+            .map(percent_decode)
+            .collect::<Result<Vec<_>>>()?
+            .into_iter()
+            .filter(|p| !p.is_empty() && p != ".")
+            .collect::<Vec<_>>()
+            .join("/")
+            .to_ascii_lowercase();
+        if normalized == "api/v1/settings/discover/reset" {
+            anyhow::bail!("use the typed Seerr discover reset operation");
+        }
+    }
+    Ok(())
+}
+
 fn percent_decode(segment: &str) -> Result<String> {
     let bytes = segment.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());

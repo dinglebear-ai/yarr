@@ -105,3 +105,56 @@ fn empty_services_yields_only_raw_api_docs() {
     assert_eq!(cat.len(), 4);
     assert!(cat.iter().all(|e| e.service().is_none()));
 }
+
+#[test]
+fn sab_history_is_not_a_qbit_callable() {
+    assert!(super::service_action_names(ServiceKind::Sabnzbd).contains(&"download_history"));
+    assert!(!super::service_action_names(ServiceKind::Qbittorrent).contains(&"download_history"));
+}
+
+#[test]
+fn requests_services_advertise_only_their_own_operations() {
+    let catalog = build_catalog(&[("requests".into(), ServiceKind::Seerr)]);
+    let paths: Vec<_> = catalog.iter().map(CatalogEntry::path).collect();
+    assert!(paths.contains(&"requests.get_request"));
+    assert!(paths.contains(&"requests.get_settings_plex_library"));
+    assert!(!paths.contains(&"legacy.get_settings_plex_library"));
+    assert!(!paths.contains(&"requests.get_settings_notifications_lunasea"));
+    assert!(catalog.iter().any(|entry| {
+        entry.path().starts_with("requests.delete_blocklist_") && entry.destructive()
+    }));
+}
+
+#[test]
+fn metube_shared_callables_do_not_hide_native_or_expose_unsupported_actions() {
+    let paths = service_action_names(ServiceKind::Metube);
+    assert!(paths.contains(&"download_queue"));
+    assert!(paths.contains(&"download_remove"));
+    assert!(paths.contains(&"metube_history"));
+    assert!(paths.contains(&"metube_clear"));
+    assert!(!paths.contains(&"download_pause"));
+    assert!(!paths.contains(&"download_history"));
+}
+
+#[test]
+fn portable_player_actions_preserve_native_and_exact_supported_matrix() {
+    let cat = build_catalog(&[
+        ("plex".to_string(), ServiceKind::Plex),
+        ("jelly".to_string(), ServiceKind::Jellyfin),
+        ("books".to_string(), ServiceKind::Audiobookshelf),
+        ("silo".to_string(), ServiceKind::Silo),
+        ("arr".to_string(), ServiceKind::Sonarr),
+    ]);
+    let paths = cat.iter().map(CatalogEntry::path).collect::<Vec<_>>();
+    assert!(paths.contains(&"plex.get_sections"));
+    assert!(paths.contains(&"plex.player_libraries"));
+    assert!(!paths.contains(&"plex.player_set_progress"));
+    assert!(paths.contains(&"jelly.player_set_progress"));
+    assert!(paths.contains(&"books.player_set_progress"));
+    assert!(paths.contains(&"books.abs_set_progress"));
+    assert!(paths.contains(&"silo.player_libraries"));
+    assert!(paths.contains(&"silo.player_progress"));
+    assert!(paths.contains(&"silo.get_items"));
+    assert!(!paths.contains(&"silo.player_set_progress"));
+    assert!(!paths.contains(&"arr.player_libraries"));
+}

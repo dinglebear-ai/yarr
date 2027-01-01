@@ -4,7 +4,7 @@ use super::*;
 
 #[test]
 fn type_entries_are_service_qualified_and_cover_services() {
-    // `type_entries` now covers only the 5 doc-based services (the 6 spec-backed
+    // `type_entries` now covers only the 5 doc-based services (the spec-backed
     // services' types are generated from OpenAPI and merged by `type_catalog_json_for`).
     let entries = type_entries();
     let names: Vec<&str> = entries.iter().map(|e| e.name.as_str()).collect();

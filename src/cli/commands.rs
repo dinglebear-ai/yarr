@@ -8,7 +8,11 @@
 
 // Only the doc-based capabilities keep curated CLI verbs. The spec-backed kinds
 // reach their full API via Code Mode generated operations (MCP), not the CLI.
+pub mod audiobookshelf;
 pub mod download;
+pub mod metube;
+pub mod player;
+pub mod shelfmark;
 pub mod stats;
 pub mod subtitles;
 pub mod trace;
@@ -27,6 +31,10 @@ pub fn capability_verb_tables() -> &'static [(Capability, &'static [(&'static st
         (Capability::Stats, stats::VERBS),
         (Capability::Subtitles, subtitles::VERBS),
         (Capability::Trace, trace::VERBS),
+        (Capability::Shelfmark, shelfmark::VERBS),
+        (Capability::Metube, metube::VERBS),
+        (Capability::MediaServer, player::VERBS),
+        (Capability::Audiobookshelf, audiobookshelf::VERBS),
     ]
 }
 

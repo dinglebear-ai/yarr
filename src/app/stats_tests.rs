@@ -196,18 +196,20 @@ fn history_slim_keeps_expected_fields() {
 
 #[test]
 fn user_and_library_slim_keep_expected_fields() {
-    let users = json!([{ "user_id": 1, "username": "jacob", "plays": 42, "email": "drop" }]);
+    let users = json!([{ "user_id": 1, "username": "jacob", "is_active": 1, "is_archived": 0, "email": "drop" }]);
     let su = slim(users, USER_FIELDS);
     assert_eq!(su[0]["username"], "jacob");
+    assert_eq!(su[0]["is_active"], 1);
+    assert_eq!(su[0]["is_archived"], 0);
     assert!(su[0].get("email").is_none());
 
     let libs = json!([{
         "section_id": 1, "section_name": "Movies", "section_type": "movie",
-        "count": 500, "agent": "tv.plex.agents.movie", "thumb": "drop"
+        "is_archived": 0, "thumb": "drop"
     }]);
     let sl = slim(libs, LIBRARY_FIELDS);
     assert_eq!(sl[0]["section_name"], "Movies");
-    assert_eq!(sl[0]["agent"], "tv.plex.agents.movie");
+    assert_eq!(sl[0]["is_archived"], 0);
     assert!(sl[0].get("thumb").is_none());
 }
 

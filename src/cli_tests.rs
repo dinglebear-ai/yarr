@@ -47,7 +47,7 @@ fn get_and_post_subcommands() {
     );
 
     let post = parse_args_from([
-        "overseerr",
+        "seerr",
         "post",
         "--path",
         "/api/v1/request",
@@ -59,7 +59,7 @@ fn get_and_post_subcommands() {
     assert_eq!(
         post,
         Command::Post {
-            service: "overseerr".into(),
+            service: "seerr".into(),
             path: "/api/v1/request".into(),
             body: json!({"mediaId": 1}),
         }

@@ -100,3 +100,34 @@ fn snippet_verbs_are_not_callable_namespaces() {
     // And `input` is wired (defaults to null for non-snippet runs).
     assert!(pre.contains("globalThis.input ="));
 }
+
+#[test]
+fn new_services_receive_curated_callables_with_restricted_raw_http_proxy() {
+    let js = super::build_preamble(&[
+        ("books".into(), ServiceKind::Shelfmark),
+        ("video".into(), ServiceKind::Metube),
+        ("audio".into(), ServiceKind::Audiobookshelf),
+    ]);
+    assert!(js.contains("shelfmark_search"));
+    assert!(js.contains("metube_history"));
+    assert!(js.contains("abs_progress"));
+    let http_part = super::render_api_namespace(&["books".to_string()]);
+    assert!(js.contains(&http_part));
+    assert!(!js.contains(&super::render_api_namespace(&[
+        "books".to_string(),
+        "video".to_string(),
+        "audio".to_string()
+    ])));
+}
+
+#[test]
+fn portable_actions_are_generated_as_curated_callables() {
+    let pre = build_preamble(&[
+        ("plex".to_string(), ServiceKind::Plex),
+        ("jelly".to_string(), ServiceKind::Jellyfin),
+    ]);
+    assert!(pre.contains(r#"["player_libraries"]: (params) => callTool("player_libraries""#));
+    assert!(pre.contains(r#"["get_sections"]: (params) => callTool("op""#));
+    assert!(pre.contains(r#""path":"jelly.player_set_progress""#));
+    assert!(!pre.contains(r#""path":"plex.player_set_progress""#));
+}

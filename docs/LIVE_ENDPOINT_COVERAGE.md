@@ -46,13 +46,13 @@ Scope note: the "service API endpoint" column lists the endpoint families Yarr a
 | `/api/v2?cmd=get_server_info` | `service_status` + generic `api_get` (query-API kind) | Missing check: `cli status tautulli`, `service_status tautulli`, `api_get tautulli /api/v2?cmd=get_server_info`, `cli get tautulli /api/v2?cmd=get_server_info` |
 | `/api/v2 allowlist (generic passthrough) + stats_* maintenance` | `api_post`/`api_put`/`api_delete` generic passthrough (unconfirmed + confirmed upstream-error probes); curated `stats_*` maintenance (refresh-libraries/refresh-users/delete-image-cache) exercised by the lifecycles suite | Missing check: `api_post unconfirmed upstream error tautulli`, `api_post confirmed upstream error tautulli`, `cli post unconfirmed upstream error tautulli`, `lifecycle tautulli maintenance` |
 
-## Overseerr
+## Seerr
 
 | Service API endpoint | Yarr implementation | Live test |
 |---|---|---|
-| `/api/v1/status` | `service_status` + generic `api_get` | Missing check: `cli status overseerr`, `service_status overseerr`, `api_get overseerr /api/v1/status`, `cli get overseerr /api/v1/status` |
-| `generated OpenAPI operations (op action)` | every spec operation dispatched and schema-validated by the `contract` suite | Missing check: `contract overseerr` |
-| `/api/v1 allowlist (generic passthrough)` | `api_post`/`api_put`/`api_delete` generic passthrough; unconfirmed + confirmed upstream-error probes | Missing check: `api_post unconfirmed upstream error overseerr`, `api_post confirmed upstream error overseerr`, `cli post unconfirmed upstream error overseerr` |
+| `/api/v1/status` | `service_status` + generic `api_get` | Missing check: `cli status seerr`, `service_status seerr`, `api_get seerr /api/v1/status`, `cli get seerr /api/v1/status` |
+| `generated OpenAPI operations (op action)` | every spec operation dispatched and schema-validated by the `contract` suite | Missing check: `contract seerr` |
+| `/api/v1 allowlist (generic passthrough)` | `api_post`/`api_put`/`api_delete` generic passthrough; unconfirmed + confirmed upstream-error probes | Missing check: `api_post unconfirmed upstream error seerr`, `api_post confirmed upstream error seerr`, `cli post unconfirmed upstream error seerr` |
 
 ## Bazarr
 

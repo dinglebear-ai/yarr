@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Shared downloader verbs route explicitly to SABnzbd, qBittorrent or MeTube without conflating native behavior. MeTube pause, resume-all, and portable completed/file deletion fail closed.
+
+- Add optional Shelfmark v1.9.2 and MeTube HTTP and Audiobookshelf integrations with curated CLI, MCP and Code Mode actions. Preserve upstream authorization and destructive cancellation checks.
+
 - Plex on-demand subtitles: `plex.search_subtitles({ids, language, hearingImpaired, forced})` returns candidate subtitle streams (release name, provider, score, SDH/forced flags) without attaching anything, and `plex.download_subtitles({ids, key})` downloads the chosen candidate. The vendored spec has no download operation and mislabels the search, so `gen-openapi` applies an audited correction to it.
 
 ### Fixed

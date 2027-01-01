@@ -23,7 +23,8 @@ pub fn parse(kind: ServiceKind, verb: &str, rest: &[String]) -> Result<Option<Co
         return Ok(None);
     };
     match verb {
-        "movies" | "episodes" | "wanted-episodes" | "wanted-movies" => {
+        "episodes" => parse_episodes(kind, action, rest).map(Some),
+        "movies" | "wanted-episodes" | "wanted-movies" => {
             parse_paged(kind, action, verb, rest).map(Some)
         }
         _ => parse_simple(kind, action, verb, rest).map(Some),
@@ -42,6 +43,32 @@ fn parse_simple(
     Ok(Command::Curated {
         action,
         params: Value::Object(base_params(kind)),
+    })
+}
+
+fn parse_episodes(kind: ServiceKind, action: &'static str, rest: &[String]) -> Result<Command> {
+    let mut params = base_params(kind);
+    let mut i = 0;
+    let mut series = Vec::new();
+    let mut episodes = Vec::new();
+    while i < rest.len() {
+        let flag = rest[i].as_str();
+        let ids = match flag {
+            "--series-id" => &mut series,
+            "--episode-id" => &mut episodes,
+            _ => return Err(anyhow!("episodes does not accept argument `{flag}`")),
+        };
+        ids.push(take_value(rest, &mut i, flag)?.parse::<i64>()?);
+        i += 1;
+    }
+    match (series.is_empty(), episodes.is_empty()) {
+        (true, false) => params.insert("episode_ids".into(), json!(episodes)),
+        (false, true) => params.insert("series_ids".into(), json!(series)),
+        _ => return Err(anyhow!("episodes needs either --series-id or --episode-id")),
+    };
+    Ok(Command::Curated {
+        action,
+        params: Value::Object(params),
     })
 }
 

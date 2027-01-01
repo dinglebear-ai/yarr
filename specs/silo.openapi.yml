@@ -1,0 +1,212 @@
+# Yarr's read subset, not an upstream Silo spec. See specs/README.md for source.
+openapi: 3.0.3
+info:
+  title: Silo Jellyfin compatibility listener
+  version: "d875cae7"
+paths:
+  /System/Info/Public:
+    get:
+      operationId: getPublicSystemInfo
+      summary: Compatibility identity (the version is emulated, not the Silo build)
+      tags: [System]
+      responses:
+        "200":
+          description: Emulated Jellyfin server identity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CompatInfo" }
+  /UserViews:
+    get:
+      operationId: getUserViews
+      summary: List the current profile's library views
+      tags: [Library]
+      responses:
+        "200": { $ref: "#/components/responses/ItemPage" }
+  /Items:
+    get:
+      operationId: getItems
+      summary: Browse or search the current profile's catalog
+      tags: [Library]
+      parameters:
+        - { name: searchTerm, in: query, schema: { type: string } }
+        - { name: parentId, in: query, schema: { type: string } }
+        - { name: includeItemTypes, in: query, schema: { type: string } }
+        - { name: recursive, in: query, schema: { type: boolean } }
+        - { name: isPlayed, in: query, schema: { type: boolean } }
+        - { name: isFavorite, in: query, schema: { type: boolean } }
+        - { name: sortBy, in: query, schema: { type: string } }
+        - { name: sortOrder, in: query, schema: { type: string } }
+        - { $ref: "#/components/parameters/startIndex" }
+        - { $ref: "#/components/parameters/limit" }
+      responses:
+        "200": { $ref: "#/components/responses/ItemPage" }
+  /Items/{id}:
+    get:
+      operationId: getItem
+      summary: Get one catalog item by compatibility ID
+      tags: [Library]
+      parameters:
+        - { $ref: "#/components/parameters/id" }
+      responses:
+        "200":
+          description: Item details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+  /Items/Counts:
+    get:
+      operationId: getItemCounts
+      summary: Count catalog items visible to this profile
+      tags: [Library]
+      parameters:
+        - { name: isFavorite, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: Item counts by type
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemCounts" }
+  /Items/Latest:
+    get:
+      operationId: getLatestMedia
+      summary: List the newest media as a bare array
+      tags: [Library]
+      parameters:
+        - { name: parentId, in: query, schema: { type: string } }
+        - { name: includeItemTypes, in: query, schema: { type: string } }
+        - { name: isPlayed, in: query, schema: { type: boolean } }
+        - { $ref: "#/components/parameters/limit" }
+      responses:
+        "200":
+          description: Recently added items
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Item" } }
+  /Search/Hints:
+    get:
+      operationId: getSearchHints
+      summary: Search for type-ahead results
+      tags: [Search]
+      parameters:
+        - { name: searchTerm, in: query, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/limit" }
+      responses:
+        "200":
+          description: Search hints and total count
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Hints" }
+  /UserItems/Resume:
+    get:
+      operationId: getResumeItems
+      summary: Continue watching for this profile
+      tags: [Library]
+      parameters:
+        - { $ref: "#/components/parameters/startIndex" }
+        - { $ref: "#/components/parameters/limit" }
+      responses:
+        "200": { $ref: "#/components/responses/ItemPage" }
+  /Shows/NextUp:
+    get:
+      operationId: getNextUp
+      summary: Find the next episodes to watch
+      tags: [Shows]
+      parameters:
+        - { name: seriesId, in: query, schema: { type: string } }
+        - { name: enableResumable, in: query, schema: { type: boolean } }
+        - { $ref: "#/components/parameters/startIndex" }
+        - { $ref: "#/components/parameters/limit" }
+      responses:
+        "200": { $ref: "#/components/responses/ItemPage" }
+  /Shows/{id}/Seasons:
+    get:
+      operationId: getSeasons
+      summary: List seasons of a show
+      tags: [Shows]
+      parameters:
+        - { $ref: "#/components/parameters/id" }
+      responses:
+        "200": { $ref: "#/components/responses/ItemPage" }
+  /Shows/{id}/Episodes:
+    get:
+      operationId: getEpisodes
+      summary: List episodes of a show
+      tags: [Shows]
+      parameters:
+        - { $ref: "#/components/parameters/id" }
+        - { name: seasonId, in: query, schema: { type: string } }
+        - { $ref: "#/components/parameters/startIndex" }
+        - { $ref: "#/components/parameters/limit" }
+      responses:
+        "200": { $ref: "#/components/responses/ItemPage" }
+  /Sessions:
+    get:
+      operationId: getSessions
+      summary: List playback sessions owned by this token only
+      tags: [Sessions]
+      parameters:
+        - { name: activeWithinSeconds, in: query, schema: { type: integer, minimum: 0 } }
+      responses:
+        "200":
+          description: Current token's playback sessions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/PlaybackSession" } }
+components:
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string } }
+    startIndex: { name: startIndex, in: query, schema: { type: integer, minimum: 0 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 0 } }
+  responses:
+    ItemPage:
+      description: Library item page
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ItemPage" }
+  schemas:
+    CompatInfo:
+      type: object
+      properties:
+        Id: { type: string }
+        ServerName: { type: string }
+        Version: { type: string }
+        ProductName: { type: string }
+    ItemPage:
+      type: object
+      properties:
+        Items: { type: array, items: { $ref: "#/components/schemas/Item" } }
+        TotalRecordCount: { type: integer }
+        StartIndex: { type: integer }
+    Item:
+      type: object
+      properties:
+        Id: { type: string }
+        Name: { type: string }
+        Type: { type: string }
+        SeriesId: { type: string }
+        SeasonId: { type: string }
+        RunTimeTicks: { type: integer, format: int64 }
+        UserData: { $ref: "#/components/schemas/ItemUserData" }
+    ItemUserData:
+      type: object
+      properties:
+        PlaybackPositionTicks: { type: integer, format: int64 }
+        Played: { type: boolean }
+    ItemCounts:
+      type: object
+      properties:
+        ItemCount: { type: integer }
+        MovieCount: { type: integer }
+        SeriesCount: { type: integer }
+        EpisodeCount: { type: integer }
+    Hints:
+      type: object
+      properties:
+        SearchHints: { type: array, items: { type: object } }
+        TotalRecordCount: { type: integer }
+    PlaybackSession:
+      type: object
+      properties:
+        Id: { type: string }
+        DeviceName: { type: string }
+        Client: { type: string }

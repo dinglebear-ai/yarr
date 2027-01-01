@@ -46,7 +46,7 @@ fn metadata_profile_axis_is_typed_per_kind_not_a_deny_list() {
 #[test]
 fn capability_classes_match_kinds() {
     assert_eq!(ServiceKind::Prowlarr.capability(), Capability::Indexer);
-    assert_eq!(ServiceKind::Overseerr.capability(), Capability::Requests);
+    assert_eq!(ServiceKind::Seerr.capability(), Capability::Requests);
     assert_eq!(ServiceKind::Tautulli.capability(), Capability::Stats);
     assert_eq!(
         ServiceKind::Sabnzbd.capability(),

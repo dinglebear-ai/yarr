@@ -32,3 +32,25 @@ fn streams_summary_flag_maps_to_boolean_param() {
     assert_eq!(action, "trace_streams");
     assert_eq!(params["summary"], true);
 }
+
+#[test]
+fn trace_v2_uses_typed_arguments_without_mixing_v1_page_numbers() {
+    let parse_args = |verb, flags: &[&str]| {
+        parse(
+            ServiceKind::Tracearr,
+            verb,
+            &flags.iter().map(|x| x.to_string()).collect::<Vec<_>>(),
+        )
+    };
+    let Some(Command::Curated { action, params }) =
+        parse_args("v2-history", &["--watched", "false", "--page-size", "20"]).unwrap()
+    else {
+        panic!("expected command")
+    };
+    assert_eq!(action, "trace_v2_history");
+    assert_eq!(params["watched"], false);
+    assert_eq!(params["page_size"], 20);
+    assert!(parse_args("v2-history", &["--page", "2"]).is_err());
+    assert!(parse_args("v2-user", &[]).is_err());
+    assert!(parse_args("v2-top-media", &["--media-type", "show", "--days", "abc"]).is_err());
+}

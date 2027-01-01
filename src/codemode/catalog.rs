@@ -182,12 +182,11 @@ impl CatalogScope {
 /// kind. Generic passthroughs (`api_*`) are NOT here — they live under the separate
 /// `api.<service>` client. `help`/`codemode`/`snippet_*` are not service-scoped.
 pub fn service_action_names(kind: ServiceKind) -> Vec<&'static str> {
-    let cap = kind.capability();
     let mut names = vec!["service_status"];
     names.extend(
         curated_commands()
             .iter()
-            .filter(|cmd| cmd.capability == cap)
+            .filter(|cmd| cmd.supports_kind(kind))
             .map(|cmd| cmd.name),
     );
     names
@@ -201,15 +200,12 @@ pub fn build_catalog(services: &[(String, ServiceKind)]) -> Vec<CatalogEntry> {
     let mut out: Vec<CatalogEntry> = Vec::new();
     for (name, kind) in services {
         if crate::openapi::is_generated(*kind) {
-            // The per-service `service_status` callable is still synthesized.
-            out.push(service_entry(name, "service_status"));
             for op in crate::openapi::operations_for_kind(*kind) {
                 out.push(operation_entry(name, op));
             }
-        } else {
-            for action in service_action_names(*kind) {
-                out.push(service_entry(name, action));
-            }
+        }
+        for action in service_action_names(*kind) {
+            out.push(service_entry(name, action));
         }
     }
     out.extend(generic_api_entries());
@@ -217,9 +213,8 @@ pub fn build_catalog(services: &[(String, ServiceKind)]) -> Vec<CatalogEntry> {
 }
 
 /// A catalog entry for one generated OpenAPI operation. The callable is
-/// `<service>.<op.name>(args)`; reads (GET/HEAD) are flagged `read`, mutations
-/// `write`, and DELETE ops `destructive` — metadata only, they dispatch
-/// immediately like any other write (see `docs/API.md`). The OpenAPI `tag` is
+/// `<service>.<op.name>(args)`. Use the same effect classification for
+/// discovery, preflight and confirmation. The OpenAPI `tag` is
 /// surfaced as the capability for grouping.
 fn operation_entry(service: &str, op: &crate::openapi::OperationSpec) -> CatalogEntry {
     let mut required: Vec<&'static str> = op.path_params.to_vec();
@@ -236,12 +231,12 @@ fn operation_entry(service: &str, op: &crate::openapi::OperationSpec) -> Catalog
         path: format!("{service}.{}", op.name),
         service: service.to_string(),
         method: op.name,
-        scope: if op.method.is_read() {
+        scope: if op.is_read() {
             CatalogScope::Read
         } else {
             CatalogScope::Write
         },
-        destructive: op.method.is_delete(),
+        destructive: op.is_destructive(),
         capability: op.tag.to_string(),
         required_params: required,
         description,

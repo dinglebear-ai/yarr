@@ -7,7 +7,7 @@
 //! Check names must match `report.pass(...)` names produced by the live suites:
 //!   - `cli`      → `cli status <svc>`, `cli get <svc> <path>`, `cli post unconfirmed upstream error <svc>`
 //!   - `services` → `service_status <svc>`, `api_get <svc> <path>`, `api_post {unconfirmed,confirmed} upstream error <svc>`
-//!   - `contract` → `contract <svc>` (every generated OpenAPI op, schema-validated; spec-backed kinds only)
+//!   - `contract` → `contract <svc>` (every generated `OpenAPI` op, schema-validated; spec-backed kinds only)
 //!   - `mcp`      → `mcp yarr service_status sonarr`, `mcp api_post confirmed upstream error`
 
 use super::{EndpointCoverage, ServiceCoverage};
@@ -152,30 +152,30 @@ pub(super) const SERVICES: &[ServiceCoverage] = &[
         ],
     },
     ServiceCoverage {
-        name: "Overseerr",
+        name: "Seerr",
         rows: &[
             EndpointCoverage {
                 endpoint: "/api/v1/status",
                 implementation: "`service_status` + generic `api_get`",
                 checks: &[
-                    "cli status overseerr",
-                    "service_status overseerr",
-                    "api_get overseerr /api/v1/status",
-                    "cli get overseerr /api/v1/status",
+                    "cli status seerr",
+                    "service_status seerr",
+                    "api_get seerr /api/v1/status",
+                    "cli get seerr /api/v1/status",
                 ],
             },
             EndpointCoverage {
                 endpoint: "generated OpenAPI operations (op action)",
                 implementation: "every spec operation dispatched and schema-validated by the `contract` suite",
-                checks: &["contract overseerr"],
+                checks: &["contract seerr"],
             },
             EndpointCoverage {
                 endpoint: "/api/v1 allowlist (generic passthrough)",
                 implementation: "`api_post`/`api_put`/`api_delete` generic passthrough; unconfirmed + confirmed upstream-error probes",
                 checks: &[
-                    "api_post unconfirmed upstream error overseerr",
-                    "api_post confirmed upstream error overseerr",
-                    "cli post unconfirmed upstream error overseerr",
+                    "api_post unconfirmed upstream error seerr",
+                    "api_post confirmed upstream error seerr",
+                    "cli post unconfirmed upstream error seerr",
                 ],
             },
         ],

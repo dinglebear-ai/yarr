@@ -50,7 +50,7 @@ pub(super) fn generic_params(spec: &yarr::ActionSpec) -> String {
 pub(super) fn generic_endpoint(action: &str) -> &'static str {
     match action {
         "service_status" => {
-            "GET the kind default status path, e.g. Sonarr/Radarr `/api/v3/system/status`, Prowlarr `/api/v1/system/status`, Overseerr `/api/v1/status`, Tautulli `/api/v2?cmd=get_server_info`, Bazarr `/api/system/status`, Tracearr `/health`, SABnzbd `/api?mode=version&output=json`, qBittorrent `/api/v2/app/version`, Plex `/identity`, Jellyfin `/System/Info/Public`."
+            "GET the kind default status path, e.g. Sonarr/Radarr `/api/v3/system/status`, Prowlarr `/api/v1/system/status`, Seerr `/api/v1/status`, Tautulli `/api/v2?cmd=get_server_info`, Bazarr `/api/system/status`, Tracearr `/health`, SABnzbd `/api?mode=version&output=json`, qBittorrent `/api/v2/app/version`, Plex `/identity`, Jellyfin `/System/Info/Public`, Shelfmark `/api/health`, MeTube `/version`, Audiobookshelf `/status`."
         }
         "api_get" => "`GET {path}`.",
         "api_post" => "`POST {path}` with JSON body. Runs immediately.",

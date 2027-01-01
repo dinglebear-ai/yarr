@@ -30,8 +30,9 @@ fn generated_registry_exposes_explicit_omission_markers() {
         ServiceKind::Sonarr,
         ServiceKind::Radarr,
         ServiceKind::Prowlarr,
-        ServiceKind::Overseerr,
+        ServiceKind::Seerr,
         ServiceKind::Jellyfin,
+        ServiceKind::Silo,
         ServiceKind::Plex,
     ] {
         for omitted in omitted_operations_for_kind(kind) {
@@ -54,8 +55,9 @@ fn every_generated_operation_is_well_formed() {
         ServiceKind::Sonarr,
         ServiceKind::Radarr,
         ServiceKind::Prowlarr,
-        ServiceKind::Overseerr,
+        ServiceKind::Seerr,
         ServiceKind::Jellyfin,
+        ServiceKind::Silo,
         ServiceKind::Plex,
     ];
     for &kind in KINDS {
@@ -143,6 +145,194 @@ fn every_generated_operation_is_well_formed() {
                 serde_json::from_str::<Value>(representation.encoding_metadata).unwrap_or_else(
                     |error| panic!("{where_}: invalid encoding metadata JSON: {error}"),
                 );
+            }
+        }
+    }
+}
+
+#[test]
+fn servarr_browser_identity_flows_are_not_generated_callables() {
+    for kind in [ServiceKind::Sonarr, ServiceKind::Radarr] {
+        for path in [
+            "/login/sso",
+            "/loggedout",
+            "/logout/backchannel",
+            "/reset-password",
+            "/reset-password/request",
+        ] {
+            if kind == ServiceKind::Radarr && path.starts_with("/reset-password") {
+                continue;
+            }
+            assert!(operations_for_kind(kind).iter().all(|op| op.path != path));
+            assert!(
+                omitted_operations_for_kind(kind)
+                    .iter()
+                    .any(|op| op.path == path)
+            );
+        }
+        assert!(find_operation(kind, "get_login").is_some());
+    }
+}
+
+#[test]
+fn sonarr_v5_bulk_preview_and_lookup_preserve_v4_operations() {
+    let kind = ServiceKind::Sonarr;
+    let preview = find_operation(kind, "get_rename_bulk").unwrap();
+    assert_eq!(preview.path, "/api/v3/rename/bulk");
+    assert_eq!(preview.method.as_str(), "GET");
+    assert_eq!(preview.query_params, &["seriesIds"]);
+    assert_eq!(
+        find_operation(kind, "get_rename").unwrap().path,
+        "/api/v3/rename"
+    );
+    let lookup = find_operation(kind, "get_series_lookup").unwrap();
+    assert!(
+        lookup
+            .parameters
+            .iter()
+            .any(|p| p.name == "language" && !p.required)
+    );
+}
+
+#[test]
+fn seerr_catalog_matches_upstream_and_does_not_expose_legacy_operations() {
+    use ServiceKind::Seerr;
+    assert_eq!(operations_for_kind(Seerr).len(), 217);
+    assert!(omitted_operations_for_kind(Seerr).is_empty());
+    assert!("overseerr".parse::<ServiceKind>().is_err());
+    let requests = find_operation(Seerr, "get_request").unwrap();
+    assert_eq!(requests.path, "/api/v1/request");
+    let reset = find_operation(Seerr, "get_settings_discover_reset").unwrap();
+    assert!(!reset.is_read() && reset.is_destructive());
+    assert!(requests.query_params.contains(&"mediaType"));
+    assert!(requests.query_params.contains(&"sortDirection"));
+    assert!(find_operation(Seerr, "get_settings_plex_library").is_some());
+    assert!(find_operation(Seerr, "get_settings_notifications_lunasea").is_none());
+    assert!(find_operation(Seerr, "get_tv_season_by_season_number_tv_id").is_some());
+}
+
+#[test]
+fn silo_exposes_only_the_audited_compatibility_reads() {
+    let operations = operations_for_kind(ServiceKind::Silo);
+    assert_eq!(operations.len(), 12);
+    assert!(operations.iter().all(|op| op.method.is_read()));
+    for (name, path) in [
+        ("get_items", "/Items"),
+        ("get_item", "/Items/{id}"),
+        ("get_latest_media", "/Items/Latest"),
+        ("get_next_up", "/Shows/NextUp"),
+        ("get_resume_items", "/UserItems/Resume"),
+        ("get_sessions", "/Sessions"),
+    ] {
+        let op = find_operation(ServiceKind::Silo, name).unwrap();
+        assert_eq!(op.path, path);
+        assert!(!op.responses.is_empty());
+    }
+    assert!(find_operation(ServiceKind::Silo, "get_users").is_none());
+    assert!(find_operation(ServiceKind::Jellyfin, "get_users").is_some());
+}
+
+#[test]
+fn plex_local_targets_keep_the_intended_methods_and_subtitle_correction() {
+    for (name, method, path) in [
+        (
+            "search_subtitles",
+            HttpMethod::Get,
+            "/library/metadata/{ids}/subtitles",
+        ),
+        (
+            "download_subtitles",
+            HttpMethod::Put,
+            "/library/metadata/{ids}/subtitles",
+        ),
+        (
+            "list_sonically_similar",
+            HttpMethod::Get,
+            "/library/metadata/{ids}/nearest",
+        ),
+        (
+            "delete_collection_item",
+            HttpMethod::Put,
+            "/library/collections/{collectionId}/items/{itemId}",
+        ),
+        (
+            "get_nearest_metadata",
+            HttpMethod::Get,
+            "/library/metadata/{id}/nearest",
+        ),
+        (
+            "discover_devices",
+            HttpMethod::Get,
+            "/media/grabbers/devices/discover",
+        ),
+        (
+            "empty_trash",
+            HttpMethod::Put,
+            "/library/sections/{sectionId}/emptyTrash",
+        ),
+        (
+            "refresh_section",
+            HttpMethod::Post,
+            "/library/sections/{sectionId}/refresh",
+        ),
+    ] {
+        let op = find_operation(ServiceKind::Plex, name).unwrap();
+        assert_eq!(op.method, method);
+        assert_eq!(op.path, path);
+    }
+    let ops = operations_for_kind(ServiceKind::Plex);
+    for path in [
+        "/users",
+        "/pins",
+        "/resources",
+        "/auth/token",
+        "/webhooks",
+        "/home/users",
+        "/library/search",
+        "/myplex/claim",
+    ] {
+        assert!(!ops.iter().any(|op| op.path == path));
+    }
+    assert!(
+        !ops.iter()
+            .any(|op| op.method == HttpMethod::Get && op.path.ends_with("/emptyTrash"))
+    );
+}
+
+#[test]
+fn plex_effects_distinguish_method_from_action() {
+    let plex = |name| find_operation(ServiceKind::Plex, name).unwrap();
+    for name in [
+        "discover_devices",
+        "transcode_music",
+        "start_transcode_session",
+    ] {
+        assert_eq!(plex(name).method, HttpMethod::Get);
+        assert!(!plex(name).is_read());
+        assert!(!plex(name).is_destructive());
+    }
+    for name in [
+        "empty_trash",
+        "delete_collection_item",
+        "delete_metadata_item",
+    ] {
+        assert!(!plex(name).is_read());
+        assert!(plex(name).is_destructive());
+    }
+    assert!(plex("search_subtitles").is_read());
+    assert!(!plex("download_subtitles").is_destructive());
+    for kind in [
+        ServiceKind::Jellyfin,
+        ServiceKind::Sonarr,
+        ServiceKind::Radarr,
+        ServiceKind::Prowlarr,
+    ] {
+        for op in operations_for_kind(kind) {
+            if kind == ServiceKind::Seerr && op.path == "/api/v1/settings/discover/reset" {
+                assert!(!op.is_read() && op.is_destructive());
+            } else {
+                assert_eq!(op.is_read(), op.method.is_read());
+                assert_eq!(op.is_destructive(), op.method.is_delete());
             }
         }
     }

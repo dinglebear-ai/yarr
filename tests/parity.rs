@@ -55,6 +55,7 @@ fn minimal_flags(action: &str) -> &'static [&'static str] {
         "delete" => &["--id", "1"],
         // Indexer.
         "indexer_search" => &["--query", "foo"],
+        "subtitles_episodes" => &["--series-id", "1"],
         // DownloadClient.
         "download_add" => &["--url", "http://example/x.torrent"],
         "download_remove" => &["--id", "1"],
@@ -65,6 +66,111 @@ fn minimal_flags(action: &str) -> &'static [&'static str] {
         "request_approve" | "request_decline" => &["--id", "1"],
         "request_search" => &["--query", "foo"],
         // Tracearr.
+        "shelfmark_search" => &["--query", "foo"],
+        "shelfmark_add_request" => &[
+            "--title",
+            "Book",
+            "--author",
+            "Author",
+            "--provider",
+            "openlibrary",
+            "--provider-id",
+            "book-1",
+            "--content-type",
+            "ebook",
+        ],
+        "shelfmark_field_options" => &["--field", "lang"],
+        "shelfmark_book" => &["--provider", "openlibrary", "--book-id", "OL1W"],
+        "shelfmark_book_targets" => &["--provider", "openlibrary", "--book-id", "OL1W"],
+        "shelfmark_book_targets_batch" => {
+            &["--provider", "openlibrary", "--book-ids", "[\"OL1W\"]"]
+        }
+        "shelfmark_book_target_set" => &[
+            "--provider",
+            "openlibrary",
+            "--book-id",
+            "OL1W",
+            "--target",
+            "reading",
+            "--selected",
+            "true",
+        ],
+        "shelfmark_retry" => &["--id", "task-1"],
+        "shelfmark_priority" => &["--id", "task-1", "--priority", "1"],
+        "shelfmark_reorder" => &["--task-ids", "[\"task-1\"]", "--priorities", "[1]"],
+        "shelfmark_dismiss" => &["--item-key", "download:task-1"],
+        "shelfmark_dismiss_many" => &["--item-keys", "[\"download:task-1\"]"],
+        "shelfmark_cancel_request"
+        | "shelfmark_approve_request"
+        | "shelfmark_reject_request"
+        | "shelfmark_reopen_request" => &["--request-id", "1"],
+        "shelfmark_batch_requests" => &[
+            "--provider",
+            "hardcover",
+            "--provider-ids",
+            r#"["2"]"#,
+            "--titles",
+            r#"["Book"]"#,
+            "--authors",
+            r#"["Author"]"#,
+            "--content-type",
+            "ebook",
+        ],
+        "shelfmark_series_gap_requests" => &[
+            "--series-id",
+            "1",
+            "--provider-ids",
+            r#"["2"]"#,
+            "--content-type",
+            "ebook",
+        ],
+        "shelfmark_releases" => &["--provider", "openlibrary", "--book-id", "OL1W"],
+        "shelfmark_source_record" => &["--source", "direct_download", "--record-id", "record-1"],
+        "shelfmark_release_inspect" => &["--source", "direct_download", "--source-id", "abc123"],
+        "shelfmark_download_release" => &[
+            "--source",
+            "direct_download",
+            "--source-id",
+            "abc123",
+            "--title",
+            "Book",
+            "--content-type",
+            "ebook",
+        ],
+        "shelfmark_cancel" => &["--id", "task-1"],
+        "player_search" => &["--library-id", "lib-1", "--query", "foo"],
+        "player_item" | "player_progress" => &["--id", "item-1"],
+        "player_set_progress" => &[
+            "--id",
+            "item-1",
+            "--position-seconds",
+            "42",
+            "--duration-seconds",
+            "100",
+        ],
+        "abs_items" => &["--library-id", "lib-1"],
+        "abs_search" => &["--library-id", "lib-1", "--query", "foo"],
+        "abs_item" | "abs_progress" => &["--id", "item-1"],
+        "abs_set_progress" => &[
+            "--id",
+            "item-1",
+            "--position-seconds",
+            "42",
+            "--duration-seconds",
+            "100",
+        ],
+        "metube_add" => &["--url", "https://www.youtube.com/watch?v=abc123"],
+        "metube_start" | "metube_cancel" | "metube_clear" => &["--id", "abc123"],
+        "trace_v2_user"
+        | "trace_v2_user_stats"
+        | "trace_v2_user_history"
+        | "trace_v2_violation" => &["--id", "ee925359-5b35-4550-a154-b45f60c39603"],
+        "trace_v2_media"
+        | "trace_v2_media_history"
+        | "trace_v2_media_children"
+        | "trace_v2_media_watchers"
+        | "trace_v2_media_stats" => &["--ref", "movie:tmdb:584"],
+        "trace_v2_top_media" | "trace_v2_watched_media" => &["--media-type", "movie"],
         "trace_terminate_stream" => &["--id", "stream-1"],
         _ => &[],
     }
@@ -100,6 +206,11 @@ fn every_curated_command_is_reachable_from_the_cli() {
     for (cap, verbs) in capability_verb_tables() {
         let service = representative_service(*cap);
         for (verb, action) in *verbs {
+            let service = if *action == "player_set_progress" {
+                "jellyfin"
+            } else {
+                service
+            };
             let cmd = parse_cli(service, verb, minimal_flags(action));
             match cmd {
                 Command::Curated { action: got, .. } => assert_eq!(

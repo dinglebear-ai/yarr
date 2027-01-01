@@ -135,10 +135,15 @@ fn unknown_action_denies() {
 }
 
 #[test]
-fn no_read_only_curated_command_carries_write_scope() {
-    // Security S2: a non-mutating curated command must NEVER require write scope,
-    // so read-only tokens work for dashboards.
+fn dashboard_reads_do_not_require_write_scope() {
+    // Security S2: dashboard reads must remain available with read scope.
+    // Admin request listing is intentionally privileged even though non-mutating.
     for cmd in curated_commands() {
+        if cmd.name == "shelfmark_admin_requests" {
+            assert_eq!(cmd.required_scope, WRITE_SCOPE);
+            assert!(!cmd.mutates);
+            continue;
+        }
         if !cmd.mutates {
             assert_ne!(
                 cmd.required_scope, WRITE_SCOPE,
@@ -150,9 +155,18 @@ fn no_read_only_curated_command_carries_write_scope() {
 }
 
 #[test]
-fn action_allowed_for_kind_allows_infra_for_all_kinds() {
+fn action_allowed_for_kind_allows_supported_infra_for_all_kinds() {
     for kind in ServiceKind::ALL {
         for action in action_names() {
+            if matches!(kind, ServiceKind::Metube | ServiceKind::Audiobookshelf)
+                && matches!(
+                    action,
+                    "api_get" | "api_post" | "api_put" | "api_delete" | "op"
+                )
+            {
+                assert!(!action_allowed_for_kind(action, kind));
+                continue;
+            }
             assert!(
                 action_allowed_for_kind(action, kind),
                 "infra action {action} should be allowed for {}",
@@ -241,7 +255,9 @@ fn required_params_mirror_parser_contract() {
 #[test]
 fn allowed_kind_names_covers_all_kinds_for_infra() {
     let all = allowed_kind_names_for_action("api_get");
-    assert_eq!(all.len(), ServiceKind::ALL.len());
+    assert_eq!(all.len(), ServiceKind::ALL.len() - 2);
+    assert!(!all.contains(&"metube"));
+    assert!(!all.contains(&"audiobookshelf"));
     // Unknown action → no allowed kinds (fail closed).
     assert!(allowed_kind_names_for_action("unknown").is_empty());
 }

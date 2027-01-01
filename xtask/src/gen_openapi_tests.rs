@@ -1,4 +1,4 @@
-//! Tests for the OpenAPI → operation/type table generator.
+//! Tests for the `OpenAPI` → operation/type table generator.
 //!
 //! These exercise the parse/emit core on tiny inline specs so a regression in
 //! path-prefixing, param classification, the phantom-path-param skip, name
@@ -20,7 +20,7 @@ fn server_base_path_strips_host_and_keeps_api_prefix() {
         server_base_path(&json!({ "servers": [{ "url": "{protocol}://{host}" }] })),
         ""
     );
-    // Overseerr-style API prefix is preserved (trailing slash trimmed).
+    // Seerr-style API prefix is preserved (trailing slash trimmed).
     assert_eq!(
         server_base_path(&json!({ "servers": [{ "url": "{server}/api/v1/" }] })),
         "/api/v1"
@@ -377,4 +377,19 @@ fn plex_subtitles_correction_fails_loudly_when_path_is_gone() {
     let mut spec = json!({ "paths": {} });
     assert!(apply_spec_corrections("plex", &mut spec).is_err());
     assert!(apply_spec_corrections("sonarr", &mut spec).is_ok());
+}
+
+#[test]
+fn plex_does_not_expose_paths_or_methods_with_server_overrides() {
+    let root = json!({"paths":{
+        "/local":{"get":{"operationId":"local"}},
+        "/override":{"servers":[{"url":"https://plex.tv"}],"get":{"operationId":"cloud"}},
+        "/other":{"get":{"servers":[{"url":"https://plex.tv"}],"operationId":"cloud2"}},
+    }});
+    let mut operations = extract_operations(&root).unwrap();
+    restrict_plex_operations(&root, &mut operations);
+    assert_eq!(operations.len(), 3);
+    for op in operations {
+        assert_eq!(op.omission_reason.is_none(), op.path == "/local");
+    }
 }

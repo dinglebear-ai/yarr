@@ -83,7 +83,7 @@ fn transient_contract_errors_are_retryable() {
 fn upstream_validation_errors_and_wall_clock_timeouts_are_not_retryable() {
     for detail in [
         "sonarr returned HTTP 400 ({\"message\":\"seriesId must be provided\"})",
-        "overseerr returned HTTP 403 ({\"error\":\"You do not have permission\"})",
+        "seerr returned HTTP 403 ({\"error\":\"You do not have permission\"})",
         "plex returned HTTP 404 (<html>Not Found</html>)",
         "target/release/yarr sonarr op get_indexer_schema --args {} timed out after 120s",
     ] {

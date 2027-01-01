@@ -9,6 +9,24 @@ use crate::cli::command::Command;
 use crate::config::ServiceKind;
 
 pub const VERBS: &[(&str, &str)] = &[
+    ("v2-servers", "trace_v2_servers"),
+    ("v2-libraries", "trace_v2_libraries"),
+    ("v2-streams", "trace_v2_streams"),
+    ("v2-violations", "trace_v2_violations"),
+    ("v2-violation", "trace_v2_violation"),
+    ("v2-history", "trace_v2_history"),
+    ("v2-users", "trace_v2_users"),
+    ("v2-user", "trace_v2_user"),
+    ("v2-user-stats", "trace_v2_user_stats"),
+    ("v2-user-history", "trace_v2_user_history"),
+    ("v2-media", "trace_v2_media"),
+    ("v2-media-children", "trace_v2_media_children"),
+    ("v2-media-stats", "trace_v2_media_stats"),
+    ("v2-media-history", "trace_v2_media_history"),
+    ("v2-media-watchers", "trace_v2_media_watchers"),
+    ("v2-recently-added", "trace_v2_recently_added"),
+    ("v2-watched-media", "trace_v2_watched_media"),
+    ("v2-top-media", "trace_v2_top_media"),
     ("health", "trace_health"),
     ("stats", "trace_stats"),
     ("today", "trace_today"),
@@ -24,6 +42,9 @@ pub fn parse(kind: ServiceKind, verb: &str, rest: &[String]) -> Result<Option<Co
     let Some(action) = resolve(verb)? else {
         return Ok(None);
     };
+    if action.starts_with("trace_v2_") {
+        return parse_v2(kind, action, rest).map(Some);
+    }
     match verb {
         "today" => {
             parse_optional_string(kind, action, verb, rest, "--timezone", "timezone").map(Some)
@@ -175,6 +196,41 @@ fn resolve(verb: &str) -> Result<Option<&'static str>> {
         .filter(|cmd| cmd.capability == Capability::Trace)
         .map(|cmd| Some(cmd.name))
         .ok_or_else(|| anyhow!("internal: verb `{verb}` has no Trace descriptor"))
+}
+
+fn parse_v2(kind: ServiceKind, action: &'static str, rest: &[String]) -> Result<Command> {
+    use crate::actions::registry::ParamType;
+    let command = curated_command(action).ok_or_else(|| anyhow!("unknown action {action}"))?;
+    let mut params = base_params(kind);
+    let mut i = 0;
+    while i < rest.len() {
+        let flag = &rest[i];
+        let &(key, ty) = command
+            .typed_params
+            .iter()
+            .find(|(name, _)| flag == &format!("--{}", name.replace('_', "-")))
+            .ok_or_else(|| anyhow!("{action} does not accept argument {flag}"))?;
+        let value = take_value(rest, &mut i, flag)?;
+        let typed = match ty {
+            ParamType::String => json!(value),
+            ParamType::Integer => json!(value.parse::<i64>()?),
+            ParamType::Boolean => json!(value.parse::<bool>()?),
+            _ => return Err(anyhow!("unexpected type for {flag}")),
+        };
+        if params.insert(key.into(), typed).is_some() {
+            return Err(anyhow!("duplicate {flag}"));
+        }
+        i += 1;
+    }
+    for key in command.required_params {
+        if !params.contains_key(*key) {
+            return Err(anyhow!("{} requires --{}", action, key.replace('_', "-")));
+        }
+    }
+    Ok(Command::Curated {
+        action,
+        params: Value::Object(params),
+    })
 }
 
 #[cfg(test)]

@@ -23,7 +23,7 @@ const RESET_TARGETS: &[ResetTarget] = &[
     target("sonarr"),
     target("radarr"),
     target("prowlarr"),
-    target("overseerr"),
+    target("seerr"),
     target("plex"),
     target("tautulli"),
     target("sabnzbd"),

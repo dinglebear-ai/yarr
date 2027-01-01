@@ -1,6 +1,6 @@
 {
   "name": "yarr-mcp",
-  "description": "MCP server and CLI for self-hosted media fleets: Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, Overseerr, SABnzbd, qBittorrent, Plex, Jellyfin, and Tracearr.",
+  "description": "MCP server and CLI for self-hosted media fleets: Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, Seerr, SABnzbd, qBittorrent, Plex, Jellyfin, and Tracearr.",
   "author": "Jacob Magar",
   "repository": "https://github.com/dinglebear-ai/yarr",
   "license": "MIT",
@@ -22,7 +22,11 @@
   "mcpServers": {
     "yarr": {
       "command": "npx",
-      "args": ["-y", "@dinglebear/yarr@2.2.2", "mcp"],
+      "args": [
+        "-y",
+        "@dinglebear/yarr@2.2.2",
+        "mcp"
+      ],
       "env": {
         "YARR_SERVICES": "$YARR_SERVICES",
         "YARR_SONARR_URL": "$YARR_SONARR_URL",
@@ -31,8 +35,8 @@
         "YARR_RADARR_API_KEY": "$YARR_RADARR_API_KEY",
         "YARR_PROWLARR_URL": "$YARR_PROWLARR_URL",
         "YARR_PROWLARR_API_KEY": "$YARR_PROWLARR_API_KEY",
-        "YARR_OVERSEERR_URL": "$YARR_OVERSEERR_URL",
-        "YARR_OVERSEERR_API_KEY": "$YARR_OVERSEERR_API_KEY",
+        "YARR_SEERR_URL": "$YARR_SEERR_URL",
+        "YARR_SEERR_API_KEY": "$YARR_SEERR_API_KEY",
         "YARR_JELLYFIN_URL": "$YARR_JELLYFIN_URL",
         "YARR_JELLYFIN_API_KEY": "$YARR_JELLYFIN_API_KEY",
         "YARR_PLEX_URL": "$YARR_PLEX_URL",
@@ -47,14 +51,22 @@
         "YARR_TRACEARR_URL": "$YARR_TRACEARR_URL",
         "YARR_TRACEARR_API_KEY": "$YARR_TRACEARR_API_KEY",
         "YARR_BAZARR_URL": "$YARR_BAZARR_URL",
-        "YARR_BAZARR_API_KEY": "$YARR_BAZARR_API_KEY"
+        "YARR_BAZARR_API_KEY": "$YARR_BAZARR_API_KEY",
+        "YARR_SHELFMARK_URL": "$YARR_SHELFMARK_URL",
+        "YARR_SHELFMARK_API_KEY": "$YARR_SHELFMARK_API_KEY",
+        "YARR_METUBE_URL": "$YARR_METUBE_URL",
+        "YARR_METUBE_TOKEN": "$YARR_METUBE_TOKEN",
+        "YARR_AUDIOBOOKSHELF_URL": "$YARR_AUDIOBOOKSHELF_URL",
+        "YARR_AUDIOBOOKSHELF_TOKEN": "$YARR_AUDIOBOOKSHELF_TOKEN",
+        "YARR_SILO_URL": "$YARR_SILO_URL",
+        "YARR_SILO_TOKEN": "$YARR_SILO_TOKEN"
       }
     }
   },
   "settings": [
     {
       "name": "server_url",
-      "description": "Base URL of an optionally self-hosted MCP HTTP server, used only by the health monitor script — not by the MCP connection itself (mcpServers.yarr uses stdio through the pinned yarr-mcp npm launcher). Keep http://localhost:40070 for local use; set to https://yarr.example.internal for a remote server. Do NOT include a trailing /mcp.",
+      "description": "Base URL of an optionally self-hosted MCP HTTP server, used only by the health monitor script \u2014 not by the MCP connection itself (mcpServers.yarr uses stdio through the pinned yarr-mcp npm launcher). Keep http://localhost:40070 for local use; set to https://yarr.example.internal for a remote server. Do NOT include a trailing /mcp.",
       "required": true,
       "default": "http://localhost:40070"
     },
@@ -124,17 +136,17 @@
       "envVar": "YARR_PROWLARR_API_KEY"
     },
     {
-      "name": "overseerr_url",
-      "description": "Overseerr base URL. Maps to YARR_OVERSEERR_URL.",
+      "name": "seerr_url",
+      "description": "Seerr base URL. Maps to YARR_SEERR_URL.",
       "required": false,
-      "envVar": "YARR_OVERSEERR_URL"
+      "envVar": "YARR_SEERR_URL"
     },
     {
-      "name": "overseerr_api_key",
-      "description": "Overseerr API key. Maps to YARR_OVERSEERR_API_KEY.",
+      "name": "seerr_api_key",
+      "description": "Seerr API key. Maps to YARR_SEERR_API_KEY.",
       "required": false,
       "sensitive": true,
-      "envVar": "YARR_OVERSEERR_API_KEY"
+      "envVar": "YARR_SEERR_API_KEY"
     },
     {
       "name": "jellyfin_url",
@@ -227,7 +239,7 @@
     },
     {
       "name": "tracearr_api_key",
-      "description": "Bearer token for the Tracearr API. Optional — omit if your Tracearr exposes its public API unauthenticated.",
+      "description": "Bearer token for the Tracearr API. Optional \u2014 omit if your Tracearr exposes its public API unauthenticated.",
       "required": false,
       "sensitive": true,
       "envVar": "YARR_TRACEARR_API_KEY"
@@ -244,6 +256,58 @@
       "required": false,
       "sensitive": true,
       "envVar": "YARR_BAZARR_API_KEY"
+    },
+    {
+      "name": "shelfmark_url",
+      "description": "Shelfmark URL. Maps to YARR_SHELFMARK_URL.",
+      "required": false,
+      "envVar": "YARR_SHELFMARK_URL"
+    },
+    {
+      "name": "shelfmark_api_key",
+      "description": "Shelfmark API key. Maps to YARR_SHELFMARK_API_KEY.",
+      "required": false,
+      "sensitive": true,
+      "envVar": "YARR_SHELFMARK_API_KEY"
+    },
+    {
+      "name": "metube_url",
+      "description": "MeTube URL. Maps to YARR_METUBE_URL.",
+      "required": false,
+      "envVar": "YARR_METUBE_URL"
+    },
+    {
+      "name": "metube_token",
+      "description": "MeTube token. Maps to YARR_METUBE_TOKEN.",
+      "required": false,
+      "sensitive": true,
+      "envVar": "YARR_METUBE_TOKEN"
+    },
+    {
+      "name": "audiobookshelf_url",
+      "description": "Audiobookshelf URL. Maps to YARR_AUDIOBOOKSHELF_URL.",
+      "required": false,
+      "envVar": "YARR_AUDIOBOOKSHELF_URL"
+    },
+    {
+      "name": "audiobookshelf_token",
+      "description": "Audiobookshelf token. Maps to YARR_AUDIOBOOKSHELF_TOKEN.",
+      "required": false,
+      "sensitive": true,
+      "envVar": "YARR_AUDIOBOOKSHELF_TOKEN"
+    },
+    {
+      "name": "silo_url",
+      "description": "Silo compatibility listener URL. Maps to YARR_SILO_URL.",
+      "required": false,
+      "envVar": "YARR_SILO_URL"
+    },
+    {
+      "name": "silo_token",
+      "description": "Silo compatibility listener token. Maps to YARR_SILO_TOKEN.",
+      "required": false,
+      "sensitive": true,
+      "envVar": "YARR_SILO_TOKEN"
     }
   ]
 }

@@ -3,7 +3,11 @@
     "yarr": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@dinglebear/yarr@2.2.2", "mcp"],
+      "args": [
+        "-y",
+        "@dinglebear/yarr@2.2.2",
+        "mcp"
+      ],
       "env": {
         "YARR_SERVICES": "${user_config.yarr_services}",
         "YARR_SONARR_URL": "${user_config.sonarr_url}",
@@ -12,8 +16,8 @@
         "YARR_RADARR_API_KEY": "${user_config.radarr_api_key}",
         "YARR_PROWLARR_URL": "${user_config.prowlarr_url}",
         "YARR_PROWLARR_API_KEY": "${user_config.prowlarr_api_key}",
-        "YARR_OVERSEERR_URL": "${user_config.overseerr_url}",
-        "YARR_OVERSEERR_API_KEY": "${user_config.overseerr_api_key}",
+        "YARR_SEERR_URL": "${user_config.seerr_url}",
+        "YARR_SEERR_API_KEY": "${user_config.seerr_api_key}",
         "YARR_JELLYFIN_URL": "${user_config.jellyfin_url}",
         "YARR_JELLYFIN_API_KEY": "${user_config.jellyfin_api_key}",
         "YARR_PLEX_URL": "${user_config.plex_url}",
@@ -28,7 +32,15 @@
         "YARR_TRACEARR_URL": "${user_config.tracearr_url}",
         "YARR_TRACEARR_API_KEY": "${user_config.tracearr_api_key}",
         "YARR_BAZARR_URL": "${user_config.bazarr_url}",
-        "YARR_BAZARR_API_KEY": "${user_config.bazarr_api_key}"
+        "YARR_BAZARR_API_KEY": "${user_config.bazarr_api_key}",
+        "YARR_SHELFMARK_URL": "${user_config.shelfmark_url}",
+        "YARR_SHELFMARK_API_KEY": "${user_config.shelfmark_api_key}",
+        "YARR_METUBE_URL": "${user_config.metube_url}",
+        "YARR_METUBE_TOKEN": "${user_config.metube_token}",
+        "YARR_AUDIOBOOKSHELF_URL": "${user_config.audiobookshelf_url}",
+        "YARR_AUDIOBOOKSHELF_TOKEN": "${user_config.audiobookshelf_token}",
+        "YARR_SILO_URL": "${user_config.silo_url}",
+        "YARR_SILO_TOKEN": "${user_config.silo_token}"
       }
     }
   }

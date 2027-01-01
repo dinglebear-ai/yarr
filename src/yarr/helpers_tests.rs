@@ -60,6 +60,8 @@ fn allows_tracearr_health_status_path() {
 fn allows_tracearr_api_v1_paths() {
     let url = build_url(&svc(ServiceKind::Tracearr), "/api/v1/servers").unwrap();
     assert_eq!(url.as_str(), "http://localhost:8989/api/v1/servers");
+    assert!(build_url(&svc(ServiceKind::Tracearr), "/api/v2/public/servers").is_ok());
+    assert!(build_url(&svc(ServiceKind::Tracearr), "/api/v2/publicity").is_err());
     assert!(build_url(&svc(ServiceKind::Tracearr), "/api/v2/servers").is_err());
 }
 
@@ -357,4 +359,16 @@ fn build_operation_url_substitutes_in_segment_placeholders() {
         url2.path_segments().unwrap().next_back().unwrap(),
         "a%2Fb.json"
     );
+}
+
+#[test]
+fn seerr_discover_reset_requires_classified_operation() {
+    for path in [
+        "/api/v1/settings/discover/reset",
+        "/api/v1/settings/discover/reset/?foo=1",
+        "/api/v1/settings/discover/reset#fragment",
+    ] {
+        assert!(validate_read_passthrough(ServiceKind::Seerr, path).is_err());
+    }
+    assert!(validate_read_passthrough(ServiceKind::Seerr, "/api/v1/request").is_ok());
 }

@@ -84,7 +84,7 @@ pub(super) fn tool_result_from_json(value: Value) -> Result<CallToolResult, Erro
     Ok(CallToolResult::success(vec![ContentBlock::text(text)]))
 }
 
-/// Whether `arguments` dispatches a generated DELETE operation via the `op`
+/// Whether `arguments` dispatches a destructive generated operation via the `op`
 /// action (e.g. `{"action": "op", "op": "delete_series_by_id"}` against the
 /// `sonarr` tool in `flat` mode). `action_is_destructive` has no notion of
 /// `op`'s underlying HTTP method, so this is checked separately — otherwise a
@@ -97,7 +97,7 @@ pub(super) fn is_destructive_op_call(state: &AppState, tool_name: &str, argument
     let Ok(Some(kind)) = state.service.kind_of(tool_name) else {
         return false;
     };
-    crate::openapi::find_operation(kind, op_name).is_some_and(|spec| spec.method.is_delete())
+    crate::openapi::find_operation(kind, op_name).is_some_and(|spec| spec.is_destructive())
 }
 
 /// Result returned when a destructive action is declined at the elicitation

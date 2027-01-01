@@ -14,6 +14,23 @@ use std::path::PathBuf;
 /// When adding or renaming a `userConfig` field in `plugin.json`, update this
 /// table to match.
 const PLUGIN_OPTION_MAP: &[(&str, &str)] = &[
+    ("CLAUDE_PLUGIN_OPTION_SHELFMARK_URL", "YARR_SHELFMARK_URL"),
+    (
+        "CLAUDE_PLUGIN_OPTION_SHELFMARK_API_KEY",
+        "YARR_SHELFMARK_API_KEY",
+    ),
+    ("CLAUDE_PLUGIN_OPTION_METUBE_URL", "YARR_METUBE_URL"),
+    ("CLAUDE_PLUGIN_OPTION_METUBE_TOKEN", "YARR_METUBE_TOKEN"),
+    (
+        "CLAUDE_PLUGIN_OPTION_AUDIOBOOKSHELF_URL",
+        "YARR_AUDIOBOOKSHELF_URL",
+    ),
+    (
+        "CLAUDE_PLUGIN_OPTION_AUDIOBOOKSHELF_TOKEN",
+        "YARR_AUDIOBOOKSHELF_TOKEN",
+    ),
+    ("CLAUDE_PLUGIN_OPTION_SILO_URL", "YARR_SILO_URL"),
+    ("CLAUDE_PLUGIN_OPTION_SILO_TOKEN", "YARR_SILO_TOKEN"),
     ("CLAUDE_PLUGIN_OPTION_API_TOKEN", "YARR_MCP_TOKEN"),
     (
         "CLAUDE_PLUGIN_OPTION_STATIC_TOKEN_SCOPES",
@@ -31,11 +48,8 @@ const PLUGIN_OPTION_MAP: &[(&str, &str)] = &[
         "CLAUDE_PLUGIN_OPTION_PROWLARR_API_KEY",
         "YARR_PROWLARR_API_KEY",
     ),
-    ("CLAUDE_PLUGIN_OPTION_OVERSEERR_URL", "YARR_OVERSEERR_URL"),
-    (
-        "CLAUDE_PLUGIN_OPTION_OVERSEERR_API_KEY",
-        "YARR_OVERSEERR_API_KEY",
-    ),
+    ("CLAUDE_PLUGIN_OPTION_SEERR_URL", "YARR_SEERR_URL"),
+    ("CLAUDE_PLUGIN_OPTION_SEERR_API_KEY", "YARR_SEERR_API_KEY"),
     (
         "CLAUDE_PLUGIN_OPTION_QBITTORRENT_URL",
         "YARR_QBITTORRENT_URL",
@@ -110,7 +124,7 @@ const SKILL_SERVICES: &[&str] = &[
     "sonarr",
     "radarr",
     "prowlarr",
-    "overseerr",
+    "seerr",
     "sabnzbd",
     "qbittorrent",
     "plex",
@@ -134,7 +148,7 @@ fn skill_config_base() -> Option<PathBuf> {
 fn allowed_skill_keys(service: &str) -> &'static [&'static str] {
     match service {
         "sonarr" | "radarr" => &["URL", "API_KEY", "DEFAULT_QUALITY_PROFILE"],
-        "prowlarr" | "overseerr" | "sabnzbd" | "jellyfin" | "tautulli" | "bazarr" | "tracearr" => {
+        "prowlarr" | "seerr" | "sabnzbd" | "jellyfin" | "tautulli" | "bazarr" | "tracearr" => {
             &["URL", "API_KEY"]
         }
         "qbittorrent" => &["URL", "USERNAME", "PASSWORD"],

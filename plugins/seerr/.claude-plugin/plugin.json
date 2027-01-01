@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "seerr",
+  "description": "List, search, create, approve, decline, and delete media requests in Seerr via its REST API. Skills-only, no MCP server required.",
+  "author": {
+    "name": "Jacob Magar",
+    "email": "jmagar@users.noreply.github.com"
+  },
+  "repository": "https://github.com/dinglebear-ai/yarr",
+  "homepage": "https://github.com/dinglebear-ai/yarr",
+  "license": "MIT",
+  "keywords": [
+    "seerr",
+    "requests",
+    "media",
+    "plex",
+    "homelab"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "userConfig": {
+    "seerr_url": {
+      "type": "string",
+      "title": "Seerr URL",
+      "description": "Seerr base URL, e.g. http://localhost:5055 (no trailing slash).",
+      "required": false
+    },
+    "seerr_api_key": {
+      "type": "string",
+      "title": "Seerr API key",
+      "description": "Seerr API key (Settings -> General).",
+      "required": false,
+      "sensitive": true
+    }
+  }
+}

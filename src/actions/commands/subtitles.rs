@@ -4,7 +4,10 @@ use serde_json::Value;
 
 use crate::actions::model::READ_SCOPE;
 use crate::actions::parse::{optional_i64, string_arg};
-use crate::actions::registry::{CommandDescriptor, CommandFuture, ParamType::Integer};
+use crate::actions::registry::{
+    CommandDescriptor, CommandFuture,
+    ParamType::{Integer, IntegerArray},
+};
 use crate::app::YarrService;
 use crate::capability::Capability;
 
@@ -19,11 +22,15 @@ pub const SUBTITLES_COMMANDS: &[CommandDescriptor] = &[
         "Bazarr movie subtitle status rows.",
         handle_movies,
     ),
-    paged(
-        "subtitles_episodes",
-        "Bazarr episode subtitle status rows.",
-        handle_episodes,
-    ),
+    CommandDescriptor {
+        optional_params: &["series_ids", "episode_ids"],
+        typed_params: &[("series_ids", IntegerArray), ("episode_ids", IntegerArray)],
+        ..read(
+            "subtitles_episodes",
+            "Bazarr episode subtitles. Supply one nonempty Sonarr ID array: series_ids or episode_ids (CLI: repeat --series-id or --episode-id).",
+            handle_episodes,
+        )
+    },
     paged(
         "subtitles_wanted_episodes",
         "Bazarr wanted episode subtitles.",
@@ -101,10 +108,17 @@ fn handle_movies<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a>
 
 fn handle_episodes<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a> {
     Box::pin(async move {
+        let ids = |field: &str| -> anyhow::Result<Vec<i64>> {
+            match args.get(field) {
+                None => Ok(Vec::new()),
+                Some(value) => serde_json::from_value(value.clone())
+                    .map_err(|_| anyhow::anyhow!("{field} must be an integer array")),
+            }
+        };
         svc.subtitles_episodes(
             &string_arg(args, "service")?,
-            optional_i64(args, "start")?,
-            optional_i64(args, "length")?,
+            &ids("series_ids")?,
+            &ids("episode_ids")?,
         )
         .await
     })

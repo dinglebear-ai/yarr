@@ -1,0 +1,30 @@
+{
+  "name": "seerr",
+  "description": "List, search, create, approve, decline, and delete media requests in Seerr via its REST API. Skills-only, no MCP server required.",
+  "author": "Jacob Magar",
+  "repository": "https://github.com/dinglebear-ai/yarr",
+  "license": "MIT",
+  "keywords": [
+    "seerr",
+    "requests",
+    "media",
+    "plex",
+    "homelab"
+  ],
+  "skills": "./skills",
+  "hooks": "./hooks/hooks.json",
+  "settings": [
+    {
+      "name": "Seerr URL",
+      "description": "Seerr base URL, e.g. http://localhost:5055 (no trailing slash).",
+      "envVar": "SEERR_URL",
+      "sensitive": false
+    },
+    {
+      "name": "Seerr API key",
+      "description": "Seerr API key (Settings -> General).",
+      "envVar": "SEERR_API_KEY",
+      "sensitive": true
+    }
+  ]
+}

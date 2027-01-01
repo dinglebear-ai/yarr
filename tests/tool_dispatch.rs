@@ -312,3 +312,59 @@ async fn snippet_save_run_delete_follow_the_mcp_dispatch_lifecycle() {
     .expect("snippet_delete should dispatch");
     assert_eq!(deleted["deleted"], true);
 }
+
+#[tokio::test]
+async fn shelfmark_dispatch_rejects_wrong_kind_before_upstream() {
+    let state = loopback_state();
+    let error =
+        execute_tool_without_peer_for_test(&state, "sonarr", json!({"action":"shelfmark_stats"}))
+            .await
+            .unwrap_err();
+    assert!(error.to_string().contains("not valid"), "{error}");
+}
+
+#[test]
+fn shelfmark_and_metube_commands_have_explicit_read_write_scopes() {
+    use yarr::{action_is_destructive, required_scope_for_action};
+    assert_eq!(
+        required_scope_for_action("shelfmark_search"),
+        Some("yarr:read")
+    );
+    assert_eq!(
+        required_scope_for_action("shelfmark_cancel"),
+        Some("yarr:write")
+    );
+    assert!(action_is_destructive("shelfmark_cancel"));
+    assert_eq!(
+        required_scope_for_action("metube_history"),
+        Some("yarr:read")
+    );
+    assert_eq!(required_scope_for_action("metube_add"), Some("yarr:write"));
+    assert!(action_is_destructive("metube_cancel"));
+    assert!(action_is_destructive("metube_clear"));
+}
+
+#[test]
+fn audiobookshelf_actions_have_explicit_scopes() {
+    use yarr::{action_is_destructive, required_scope_for_action};
+    assert_eq!(
+        required_scope_for_action("abs_libraries"),
+        Some("yarr:read")
+    );
+    assert_eq!(required_scope_for_action("abs_progress"), Some("yarr:read"));
+    assert_eq!(
+        required_scope_for_action("abs_set_progress"),
+        Some("yarr:write")
+    );
+    assert!(!action_is_destructive("abs_set_progress"));
+}
+
+#[tokio::test]
+async fn portable_player_wrong_kind_is_rejected() {
+    let state = loopback_state();
+    let error =
+        execute_tool_without_peer_for_test(&state, "sonarr", json!({"action":"player_libraries"}))
+            .await
+            .unwrap_err();
+    assert!(error.to_string().contains("not valid"));
+}

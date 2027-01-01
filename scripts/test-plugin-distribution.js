@@ -8,7 +8,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
-const services = ["sonarr", "radarr", "prowlarr", "overseerr", "sabnzbd", "qbittorrent", "plex", "jellyfin", "tautulli", "tracearr", "bazarr"];
+const services = ["sonarr", "radarr", "prowlarr", "seerr", "sabnzbd", "qbittorrent", "plex", "jellyfin", "tautulli", "tracearr", "bazarr"];
 const malicious = `'; touch SHOULD_NOT_EXIST; # $() \\ "`;
 
 for (const service of services) {
@@ -36,7 +36,7 @@ for (const service of services) {
   assert.equal(Object.hasOwn(parsed, "NOT_DECLARED"), false, `${service}: unknown option rejected`);
   assert.equal(fs.existsSync(marker), false, `${service}: setup executed option value`);
 
-  if (service !== "overseerr") {
+  if (service !== "seerr") {
     const loader = path.join(root, "plugins", service, "skills", service, "scripts", "load-config.sh");
     const read = spawnSync("bash", ["-c", 'source "$1"; load_plugin_config "$2" "${@:3}"; printf "%s" "${!3}"', "bash", loader, config, ...keys], {
       encoding: "utf8",

@@ -1,10 +1,10 @@
-//! DownloadClient (SABnzbd, qBittorrent) curated command descriptors (C5).
+//! Shared downloader (SABnzbd, qBittorrent, MeTube) command descriptors.
 //!
 //! The per-capability const slice the registry concatenates at its single
 //! extension point (`build_curated_commands`). Each
 //! [`CommandDescriptor`] is the SSOT for one curated command — its scope, params,
-//! allowed kinds (via `capability` = [`Capability::DownloadClient`], so only
-//! SABnzbd + qBittorrent), schema fragment, help line, and handler.
+//! allowed kinds (including per-operation adapter support), schema fragment,
+//! help line, and handler.
 //!
 //! ACTION-NAME UNIQUENESS: registry action names are GLOBALLY unique across
 //! capabilities, and the ArrManager surface already owns a `queue` command (C1).
@@ -19,20 +19,20 @@
 use serde_json::Value;
 
 use crate::actions::model::{READ_SCOPE, WRITE_SCOPE};
-use crate::actions::parse::{bool_arg, optional_string, string_arg};
+use crate::actions::parse::{bool_arg, optional_i64, optional_string, string_arg};
 use crate::actions::registry::{
     CommandDescriptor, CommandFuture,
-    ParamType::{Boolean, String as StringParam},
+    ParamType::{Boolean, Integer, String as StringParam},
 };
 use crate::app::YarrService;
 use crate::capability::Capability;
 
-/// The DownloadClient (SABnzbd, qBittorrent) curated commands.
+/// Shared downloader commands; unsupported verbs are excluded per kind.
 pub const DOWNLOAD_COMMANDS: &[CommandDescriptor] = &[
     CommandDescriptor {
         name: "download_queue",
         capability: Capability::DownloadClient,
-        description: "list the active downloads (sab queue slots / qbit torrents), slimmed.",
+        description: "List active downloads on the explicit service (SAB slots, qBit torrents, or MeTube queue + pending), slimmed.",
         required_scope: READ_SCOPE,
         required_params: &["service"],
         optional_params: &[],
@@ -42,9 +42,25 @@ pub const DOWNLOAD_COMMANDS: &[CommandDescriptor] = &[
         handler: handle_queue,
     },
     CommandDescriptor {
+        name: "download_history",
+        capability: Capability::DownloadClient,
+        description: "SABnzbd history with completion paths and failure reasons. Optional --start, --limit (default 50, max 500), --failed-only.",
+        required_scope: READ_SCOPE,
+        required_params: &["service"],
+        optional_params: &["start", "limit", "failed_only"],
+        destructive: false,
+        mutates: false,
+        typed_params: &[
+            ("start", Integer),
+            ("limit", Integer),
+            ("failed_only", Boolean),
+        ],
+        handler: handle_history,
+    },
+    CommandDescriptor {
         name: "download_add",
         capability: Capability::DownloadClient,
-        description: "queue a new download from a --url/magnet (write). Non-destructive — \
+        description: "Queue a new download from a --url/magnet. MeTube takes authorized public HTTPS YouTube URLs only. Non-destructive — \
              runs immediately.",
         required_scope: WRITE_SCOPE,
         required_params: &["service", "url"],
@@ -57,7 +73,7 @@ pub const DOWNLOAD_COMMANDS: &[CommandDescriptor] = &[
     CommandDescriptor {
         name: "download_pause",
         capability: Capability::DownloadClient,
-        description: "pause a download by --id/--hash, or all when omitted (write). \
+        description: "Pause SAB/qBit download by --id/--hash, or all when omitted (write). MeTube does not support pause. \
              Non-destructive — runs immediately.",
         required_scope: WRITE_SCOPE,
         required_params: &["service"],
@@ -70,7 +86,7 @@ pub const DOWNLOAD_COMMANDS: &[CommandDescriptor] = &[
     CommandDescriptor {
         name: "download_resume",
         capability: Capability::DownloadClient,
-        description: "resume a download by --id/--hash, or all when omitted (write). \
+        description: "Resume a download by --id/--hash, or all when omitted (SAB/qBit only). MeTube requires one pending id. \
              Non-destructive — runs immediately.",
         required_scope: WRITE_SCOPE,
         required_params: &["service"],
@@ -83,8 +99,8 @@ pub const DOWNLOAD_COMMANDS: &[CommandDescriptor] = &[
     CommandDescriptor {
         name: "download_remove",
         capability: Capability::DownloadClient,
-        description: "remove a download by --id/--hash; --delete-files also deletes data \
-             (default off). DESTRUCTIVE — by default on MCP the connected client is elicited for \
+        description: "Remove a download by --id/--hash; SAB/qBit --delete-files also deletes data. MeTube cancels only active/pending items, never clears completed history. \
+             File deletion defaults off. DESTRUCTIVE — by default on MCP the connected client is elicited for \
              confirmation before this runs.",
         required_scope: WRITE_SCOPE,
         required_params: &["service"],
@@ -106,6 +122,18 @@ fn handle_queue<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a> 
     Box::pin(async move {
         let service = string_arg(args, "service")?;
         svc.download_queue(&service).await
+    })
+}
+
+fn handle_history<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a> {
+    Box::pin(async move {
+        svc.download_history(
+            &string_arg(args, "service")?,
+            optional_i64(args, "start")?.unwrap_or(0),
+            optional_i64(args, "limit")?.unwrap_or(50),
+            bool_arg(args, "failed_only")?,
+        )
+        .await
     })
 }
 
@@ -148,7 +176,22 @@ fn handle_remove<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a>
 /// are exposed via `--id` (canonical) and `--hash` (qbit-friendly alias); either
 /// param resolves to the same value here.
 fn download_id(args: &Value) -> anyhow::Result<Option<String>> {
-    Ok(optional_string(args, "id")?.or(optional_string(args, "hash")?))
+    // A supplied blank/null selector must not silently become an all-job
+    // pause/resume. Only omission of both keys means "all".
+    let read = |key| -> anyhow::Result<Option<String>> {
+        if args.get(key).is_none() {
+            return Ok(None);
+        }
+        optional_string(args, key)?
+            .map(Some)
+            .ok_or_else(|| anyhow::anyhow!("{key} must be non-empty when supplied"))
+    };
+    let id = read("id")?;
+    let hash = read("hash")?;
+    if id.as_ref().zip(hash.as_ref()).is_some_and(|(a, b)| a != b) {
+        anyhow::bail!("id and hash refer to different targets");
+    }
+    Ok(id.or(hash))
 }
 
 #[cfg(test)]

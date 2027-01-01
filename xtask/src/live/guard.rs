@@ -10,7 +10,7 @@ const REQUIRED_KINDS: &[&str] = &[
     "radarr",
     "prowlarr",
     "tautulli",
-    "overseerr",
+    "seerr",
     "bazarr",
     "tracearr",
     "sabnzbd",

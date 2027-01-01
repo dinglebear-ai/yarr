@@ -1,4 +1,4 @@
-//! Exhaustive contract harness for the generated OpenAPI surface.
+//! Exhaustive contract harness for the generated `OpenAPI` surface.
 //!
 //! backuphost is a disposable, dedicated test stack, so this drives **every generated
 //! operation** of every spec-backed service (all methods — reads, writes, and
@@ -41,7 +41,7 @@ pub(super) const SPECS: &[(&str, &str)] = &[
     ("sonarr", "specs/sonarr.openapi.json"),
     ("radarr", "specs/radarr.openapi.json"),
     ("prowlarr", "specs/prowlarr.openapi.json"),
-    ("overseerr", "specs/overseerr.openapi.yml"),
+    ("seerr", "specs/seerr.openapi.yml"),
     ("jellyfin", "specs/jellyfin.openapi.json"),
     ("plex", "specs/plex.openapi.yml"),
 ];
@@ -51,7 +51,7 @@ pub(super) fn kind_of(name: &str) -> Option<ServiceKind> {
         "sonarr" => ServiceKind::Sonarr,
         "radarr" => ServiceKind::Radarr,
         "prowlarr" => ServiceKind::Prowlarr,
-        "overseerr" => ServiceKind::Overseerr,
+        "seerr" => ServiceKind::Seerr,
         "jellyfin" => ServiceKind::Jellyfin,
         "plex" => ServiceKind::Plex,
         _ => return None,
@@ -252,6 +252,12 @@ pub(super) fn harvest_into(fixtures: &mut FixtureStore, outs: &[RunOut]) {
 /// (1) to seed more, then resource reads/updates (2) that consume ids, then deletes
 /// (3) last so reads/updates precede cleanup.
 pub(super) fn seed_phase(op: &OperationSpec) -> u8 {
+    if op.is_destructive() {
+        return 4;
+    }
+    if op.method.is_read() && !op.is_read() {
+        return 3;
+    }
     match op.method {
         HttpMethod::Get
             if op.path_params.is_empty()

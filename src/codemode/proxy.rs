@@ -84,7 +84,11 @@ pub fn build_preamble(services: &[(String, ServiceKind)]) -> String {
     let mut out = String::with_capacity(RUNTIME_JS.len() + 4096);
     out.push_str(RUNTIME_JS);
     out.push_str(&render_service_namespaces(services));
-    let service_names: Vec<String> = services.iter().map(|(name, _)| name.clone()).collect();
+    let service_names: Vec<String> = services
+        .iter()
+        .filter(|(_, kind)| !matches!(kind, ServiceKind::Metube | ServiceKind::Audiobookshelf))
+        .map(|(name, _)| name.clone())
+        .collect();
     out.push_str(&render_api_namespace(&service_names));
     // Discovery: inject the per-service ACTION catalog + the per-service TYPE
     // catalog (response-shape TS interfaces), then the pure-JS search/describe
@@ -132,9 +136,6 @@ fn render_service_namespaces(services: &[(String, ServiceKind)]) -> String {
             // Spec-backed kind: every callable is a generated OpenAPI operation,
             // dispatched through the `op` action. `args` carries path/query params
             // and (for body ops) `args.body`.
-            out.push_str(&format!(
-                "  [\"service_status\"]: (params) => callTool(\"service_status\", {{ service: {name:?} }}),\n"
-            ));
             for op in crate::openapi::operations_for_kind(*kind) {
                 let op_name = op.name;
                 out.push_str(&format!(
@@ -142,13 +143,12 @@ fn render_service_namespaces(services: &[(String, ServiceKind)]) -> String {
                      {{ service: {name:?}, op: {op_name:?}, args: params || {{}} }}),\n"
                 ));
             }
-        } else {
-            for action in service_action_names(*kind) {
-                out.push_str(&format!(
-                    "  [{action:?}]: (params) => callTool({action:?}, \
+        }
+        for action in service_action_names(*kind) {
+            out.push_str(&format!(
+                "  [{action:?}]: (params) => callTool({action:?}, \
                      Object.assign({{}}, params || {{}}, {{ service: {name:?} }})),\n"
-                ));
-            }
+            ));
         }
         out.push_str("};\n");
     }

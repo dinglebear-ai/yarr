@@ -23,11 +23,11 @@ pub enum Capability {
     ArrManager,
     /// Prowlarr — indexer manager.
     Indexer,
-    /// SABnzbd / qBittorrent — download clients.
+    /// Shared downloader actions (SABnzbd / qBittorrent / MeTube).
     DownloadClient,
     /// Plex / Jellyfin — media servers.
     MediaServer,
-    /// Overseerr — request manager.
+    /// Seerr — request manager.
     Requests,
     /// Tautulli — stats/analytics.
     Stats,
@@ -35,14 +35,29 @@ pub enum Capability {
     Subtitles,
     /// Tracearr — public stream/activity analytics.
     Trace,
+    /// Shelfmark — book metadata and download queue.
+    Shelfmark,
+    /// MeTube download manager.
+    Metube,
+    /// Audiobookshelf library and playback progress.
+    Audiobookshelf,
     /// Kinds with no curated command surface yet — generic passthrough only.
     GenericOnly,
+}
+
+/// Explicit adapter topology for shared downloader actions. A service's
+/// authentication mechanism never determines its business protocol.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DownloadAdapter {
+    Sabnzbd,
+    Qbittorrent,
+    Metube,
 }
 
 /// How a service authenticates an HTTP request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthStyle {
-    /// `X-Api-Key` header (the *arr family, Overseerr, Bazarr, …).
+    /// `X-Api-Key` header (the *arr family, Seerr, Bazarr, …).
     ApiKeyHeader,
     /// API key appended to the query string (SABnzbd, Tautulli).
     QueryApiKey,
@@ -99,6 +114,22 @@ impl ServiceKind {
         self.descriptor().capability
     }
 
+    /// The downloader protocol implemented by a configured service kind.
+    pub fn download_adapter(self) -> Option<DownloadAdapter> {
+        match self {
+            Self::Sabnzbd => Some(DownloadAdapter::Sabnzbd),
+            Self::Qbittorrent => Some(DownloadAdapter::Qbittorrent),
+            Self::Metube => Some(DownloadAdapter::Metube),
+            _ => None,
+        }
+    }
+
+    /// A kind retains its native capability and may implement shared actions.
+    pub fn supports_capability(self, capability: Capability) -> bool {
+        self.capability() == capability
+            || (capability == Capability::DownloadClient && self.download_adapter().is_some())
+    }
+
     /// Full static descriptor for this kind. Single lookup site for auth style,
     /// api prefix, resource noun, and query-api topology.
     pub fn descriptor(self) -> KindDescriptor {
@@ -127,7 +158,7 @@ impl ServiceKind {
                 path_allowlist: &["/api/v1"],
                 has_metadata_profiles: false,
             },
-            Self::Overseerr => KindDescriptor {
+            Self::Seerr => KindDescriptor {
                 capability: Capability::Requests,
                 api_prefix: "/api/v1",
                 auth_style: AuthStyle::ApiKeyHeader,
@@ -175,12 +206,53 @@ impl ServiceKind {
                 path_allowlist: &["/System", "/Items", "/Users", "/Library", "/Sessions"],
                 has_metadata_profiles: false,
             },
+            Self::Silo => KindDescriptor {
+                capability: Capability::MediaServer,
+                api_prefix: "",
+                auth_style: AuthStyle::JellyfinToken,
+                resource_noun: None,
+                path_allowlist: &[
+                    "/System/Info/Public",
+                    "/Items",
+                    "/UserViews",
+                    "/Search/Hints",
+                    "/UserItems/Resume",
+                    "/Shows",
+                    "/Sessions",
+                ],
+                has_metadata_profiles: false,
+            },
             Self::Tracearr => KindDescriptor {
                 capability: Capability::Trace,
                 api_prefix: "/api/v1",
                 auth_style: AuthStyle::BearerToken,
                 resource_noun: None,
-                path_allowlist: &["/health", "/api/v1"],
+                path_allowlist: &["/health", "/api/v1", "/api/v2/public"],
+                has_metadata_profiles: false,
+            },
+            Self::Metube => KindDescriptor {
+                capability: Capability::Metube,
+                api_prefix: "",
+                auth_style: AuthStyle::BearerToken,
+                resource_noun: None,
+                path_allowlist: &["/version"],
+                has_metadata_profiles: false,
+            },
+            Self::Audiobookshelf => KindDescriptor {
+                capability: Capability::Audiobookshelf,
+                api_prefix: "/api",
+                auth_style: AuthStyle::BearerToken,
+                resource_noun: None,
+                path_allowlist: &["/status"],
+                has_metadata_profiles: false,
+            },
+            Self::Shelfmark => KindDescriptor {
+                capability: Capability::Shelfmark,
+                api_prefix: "/api",
+                auth_style: AuthStyle::ApiKeyHeader,
+                resource_noun: None,
+                // No broad /api passthrough: upstream GET /api/restart mutates.
+                path_allowlist: &["/api/health", "/api/stats"],
                 has_metadata_profiles: false,
             },
             Self::Bazarr => KindDescriptor {

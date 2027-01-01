@@ -48,7 +48,32 @@ YARR_PLEX_URL=http://plex:32400
 YARR_PLEX_TOKEN=...
 ```
 
-Supported kinds: `sonarr`, `radarr`, `prowlarr`, `tautulli`, `overseerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`, and `jellyfin`.
+Supported kinds: `sonarr`, `radarr`, `prowlarr`, `tautulli`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`, `silo`, `shelfmark`, `metube`, and `audiobookshelf`.
+
+### Seerr
+
+For a new Seerr service, append `seerr` to your existing `YARR_SERVICES` list.
+Use the base URL without `/api/v1` and supply the API key privately:
+
+```dotenv
+YARR_SERVICES=seerr
+YARR_SEERR_URL=http://seerr:5055
+YARR_SEERR_API_KEY=...
+```
+
+Run `yarr seerr status`, then `yarr seerr get --path /api/v1/request` to verify
+authenticated access. Seerr uses `X-Api-Key` and `/api/v1/status`. If
+you migrated an existing server and need to keep a custom service name (including `overseerr`),
+set `YARR_OVERSEERR_KIND=seerr` and point the existing URL and
+key variables at the new instance. This selects the new operation catalog
+without renaming the service. It does **not** migrate the server or data.
+
+Seerr v3.5.2 adds request filters (`mediaType`, `sortDirection`), watchlists,
+blocklists and Jellyfin/Emby settings. Use `seasonNumber`, not `seasonId`,
+for TV season details (`seerr.get_tv_season_by_season_number_tv_id`). Plex library reads no longer take `sync` or `enable`:
+use POST `/api/v1/settings/plex/library/sync` or PUT
+`/api/v1/settings/plex/library/{libraryId}`. LunaSea settings are absent.
+The old Overseerr kind is no longer supported. Migrate the server first using the official Seerr migration guide (back up configuration and database before upgrading). Before upgrading Yarr (including the Unraid plugin), remove the old `overseerr` service name from `YARR_SERVICES` and configure `seerr` with the verified migrated endpoint and key, or explicitly retain the custom name with `YARR_OVERSEERR_KIND=seerr`. Do not point an unmigrated server at the new catalog. The settings UI does not automatically rename or migrate existing configured service identities.
 
 ## Auth Policy
 

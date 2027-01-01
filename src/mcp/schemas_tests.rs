@@ -26,14 +26,18 @@ fn service_named_tools_are_advertised() {
             "sonarr",
             "radarr",
             "prowlarr",
-            "overseerr",
+            "seerr",
             "tautulli",
             "plex",
             "tracearr",
             "sabnzbd",
             "qbittorrent",
             "jellyfin",
+            "silo",
             "bazarr",
+            "shelfmark",
+            "metube",
+            "audiobookshelf",
         ]
     );
 }
@@ -179,7 +183,7 @@ fn schema_exposes_service_metadata_and_agent_guidance() {
     assert_eq!(service["auth_style"], "BearerToken");
     assert_eq!(
         service["path_allowlist"],
-        serde_json::json!(["/health", "/api/v1"])
+        serde_json::json!(["/health", "/api/v1", "/api/v2/public"])
     );
 
     let guidance = &tracearr["inputSchema"]["x-yarr-agent-guidance"];

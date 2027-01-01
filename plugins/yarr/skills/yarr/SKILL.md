@@ -3,12 +3,12 @@ name: yarr
 description: >
   This skill should be used when the user wants to query or automate their media
   automation stack — Sonarr (TV shows), Radarr (movies), Prowlarr (indexers),
-  Tautulli (Plex stats), Overseerr (media requests), SABnzbd (Usenet downloads),
+  Tautulli (Plex stats), Seerr (media requests), SABnzbd (Usenet downloads),
   qBittorrent (torrents), Plex (media server), Jellyfin, Bazarr (subtitles), or
   Tracearr (stream monitoring). Trigger phrases include: "what's downloading",
   "add a movie to Radarr", "search for a TV show", "Sonarr queue", "Radarr
   library", "what's in my download queue", "Plex status", "Prowlarr indexers",
-  "check Overseerr requests", "qBittorrent torrents", "SABnzbd queue", "Tautulli
+  "check Seerr requests", "qBittorrent torrents", "SABnzbd queue", "Tautulli
   stats", "subtitle status", "is Sonarr healthy", "media stack status", "arr
   services", "show me what's being downloaded". Prefer this skill over the
   standalone per-service skills (sonarr, radarr, …) whenever the yarr MCP
@@ -49,8 +49,8 @@ The supporting actions (MCP-only; also on the CLI as `yarr codemode` /
 service actions remain: `service_status`, `api_get`, `api_post`, `api_put`,
 `api_delete`, `help`.
 
-The fleet kinds are `sonarr`, `radarr`, `prowlarr`, `overseerr`, `tautulli`,
-`plex`, `tracearr`, `sabnzbd`, `qbittorrent`, `jellyfin`, and `bazarr`.
+The fleet kinds are `sonarr`, `radarr`, `prowlarr`, `seerr`, `tautulli`,
+`plex`, `tracearr`, `sabnzbd`, `qbittorrent`, `jellyfin`, `bazarr`, `silo`, `shelfmark`, `metube`, and `audiobookshelf`.
 
 ---
 
@@ -70,10 +70,10 @@ async () => {
 ### Per-service callables (Tier 2)
 
 Every example below is a `yarr({ code })` call — `code` is one async arrow fn.
-For the 6 spec-backed services (sonarr/radarr/prowlarr/overseerr/jellyfin/plex)
-prefer the **generated callables** (full upstream API); fall back to
-`api.<service>.get/post/...(path, body)` for anything not covered and for the
-doc-based services (tautulli/sabnzbd/qbittorrent/bazarr/tracearr). Run
+For spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex and the
+Silo compatibility subset), prefer the **generated callables**. Other services
+provide reviewed curated operations. Raw passthrough is limited by each service's
+path allowlist; omitted operations are not implicitly safe to invoke directly. Run
 `codemode.search("...")` to find the exact callable + signature, and
 `codemode.describe("sonarr.SeriesResource")` for a response type.
 
@@ -91,12 +91,12 @@ async () => {
 }
 ```
 
-#### Prowlarr (indexers) / Overseerr (requests) / Plex
+#### Prowlarr (indexers) / Seerr (requests) / Plex
 
 ```js
 async () => {
   const indexers = await prowlarr.get_indexer();
-  const pending  = await overseerr.get_request({ filter: "pending" });
+  const pending  = await seerr.get_request({ filter: "pending" });
   const sessions = await plex.get_sessions();             // who's watching
   return { indexers: indexers.length, pending: pending.results?.length, sessions };
 }
@@ -182,21 +182,23 @@ async () => ({
 
 3. **There is no caller-supplied confirm parameter.** Direct trusted CLI writes
    run immediately. On MCP, every inner Code Mode call is independently
-   reauthorized, and destructive deletes (DELETE ops, `api_delete`, curated
-   deletes like `download_remove`) require a real interactive elicitation prompt.
-   Missing elicitation capability, cancellation, timeout, or refusal fails closed.
+   reauthorized, and destructive operations require confirmation by default (including classified
+   non-DELETE methods). Missing confirmation capability, cancellation, timeout, or
+   refusal fails closed. An operator may explicitly disable these prompts on a
+   trusted server; do not assume prompts are disabled.
 
 4. **Never include credentials in `path`.** Configured service credentials live in
    server environment variables; the server injects auth automatically. Do not
    append `?apikey=...` or `&X-Api-Key=...`.
 
 5. **`service` names are exact.** Use `sonarr`, `radarr`, `prowlarr`, `tautulli`,
-   `overseerr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`, `bazarr`, `tracearr`.
+   `seerr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`, `bazarr`, `tracearr`,
+   `silo`, `shelfmark`, `metube`, and `audiobookshelf`.
    An unknown name returns a structured `unknown_service` error listing the
    configured names.
 
 6. **API paths are service-version-specific.** Sonarr/Radarr use `/api/v3/`;
-   Prowlarr/Overseerr use `/api/v1/`; Tautulli uses query params (`/api/v2?cmd=...`).
+   Prowlarr/Seerr use `/api/v1/`; Tautulli uses query params (`/api/v2?cmd=...`).
    Generated callables already encode the right path — prefer them over raw `api_*`.
 
 7. **Discovery is the fastest diagnostic.** `codemode.search("queue")` lists every

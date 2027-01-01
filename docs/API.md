@@ -82,11 +82,7 @@ Operations are omitted when their declared transport cannot be represented
 losslessly. The generated, runtime-derived [supported/omitted capability
 matrix](TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services)
 is the public source of truth for current counts and exact omission reasons.
-The omitted set currently consists of the Sonarr, Radarr, and Prowlarr
-`get_by_path` operations whose declared path parameter has no path placeholder,
-plus Overseerr's `get_settings_plex_library` operation whose `enable` query
-parameter requires unsupported `allowReserved` serialization. Jellyfin and Plex
-have no omitted operations.
+The matrix records omission reasons for unsupported transport, server scope, browser identity flows, and unsafe operations. Silo is an explicitly bounded compatibility subset rather than the full native API. Seerr and Jellyfin have no omitted rows in their vendored contracts. Seerr's discover-reset GET is treated as a destructive operation, and cannot be invoked as raw GET passthrough.
 
 ## CLI Parity
 
@@ -104,6 +100,7 @@ yarr radarr delete --path /api/v3/movie/12
 
 # table-driven operations (the 6 spec-backed services)
 yarr sonarr op get_series
+yarr seerr op get_request --args '{"mediaType":"tv","sortDirection":"asc","take":5}'
 yarr radarr op post_command --args '{"body":{"name":"MoviesSearch","movieIds":[456]}}'
 
 # curated commands (download / stats only)

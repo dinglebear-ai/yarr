@@ -49,9 +49,11 @@ Commands:
   health                       Probe Tracearr base URL
   api-docs                     Fetch Swagger UI/API docs page
   get <path>                   GET an arbitrary API path
-  streams                      GET /api/streams
-  servers                      GET /api/servers
-  alerts                       GET /api/alerts
+  streams                      GET /api/v1/public/streams
+  servers                      GET /api/v2/public/servers
+  alerts | violations          GET /api/v2/public/violations
+  libraries                    GET /api/v2/public/libraries
+  v2-docs                      GET /api/v2/public/docs
 
 Environment:
   TRACEARR_URL from lab-tracearr config or ~/.lab/.env.
@@ -67,15 +69,17 @@ esac
 load_config
 
 case "$cmd" in
-  health) curl -sS -o /dev/null -w 'HTTP %{http_code}\n' "${TRACEARR_URL}/" ;;
+  health) curl -sS -o /dev/null -w 'HTTP %{http_code}\n' "${TRACEARR_URL}/health" ;;
   api-docs) curl -sS "${TRACEARR_URL}/api-docs" ;;
   get)
     path="${1:?API path required}"
     [[ "$path" == /* ]] || path="/$path"
     api GET "$path"
     ;;
-  streams) api GET "/api/streams" ;;
-  servers) api GET "/api/servers" ;;
-  alerts) api GET "/api/alerts" ;;
+  streams) api GET "/api/v1/public/streams" ;;
+  servers) api GET "/api/v2/public/servers" ;;
+  libraries) api GET "/api/v2/public/libraries" ;;
+  v2-docs) api GET "/api/v2/public/docs" ;;
+  alerts|violations) api GET "/api/v2/public/violations" ;;
   *) usage >&2; exit 2 ;;
 esac

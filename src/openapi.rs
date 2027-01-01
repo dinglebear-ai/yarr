@@ -1,7 +1,6 @@
 //! Generated OpenAPI operation surface (runtime side).
 //!
-//! For the 6 spec-backed services (Sonarr, Radarr, Prowlarr, Overseerr, Jellyfin,
-//! Plex) the entire upstream API — every operation and every component type — is
+//! For spec-backed services, the supported API subset is
 //! **generated from the vendored OpenAPI specs** under `specs/` by
 //! `cargo xtask gen-openapi`, not hand-written. This module holds the runtime
 //! shapes the generated tables fill in ([`OperationSpec`], [`TypeDef`]), the
@@ -100,6 +99,43 @@ pub struct OperationSpec {
     pub summary: &'static str,
 }
 
+impl OperationSpec {
+    /// GET can start work on Plex. Do not run those commands in read-only
+    /// preflight and then repeat them during execution.
+    pub fn is_read(&self) -> bool {
+        self.method.is_read()
+            && !matches!(
+                (self.name, self.path),
+                ("discover_devices", "/media/grabbers/devices/discover")
+                    | (
+                        "start_transcode_session",
+                        "/{transcodeType}/:/transcode/universal/start.{extension}"
+                    )
+                    | ("transcode_music", "/music/:/transcode")
+                    | (
+                        "get_settings_discover_reset",
+                        "/api/v1/settings/discover/reset"
+                    )
+            )
+    }
+
+    /// Plex uses PUT for two removals. Gate them exactly like DELETE on
+    /// both flat MCP and nested Code Mode calls.
+    pub fn is_destructive(&self) -> bool {
+        self.method.is_delete()
+            || (self.method == HttpMethod::Get && self.path == "/api/v1/settings/discover/reset")
+            || (self.method == HttpMethod::Put
+                && matches!(
+                    (self.name, self.path),
+                    ("empty_trash", "/library/sections/{sectionId}/emptyTrash")
+                        | (
+                            "delete_collection_item",
+                            "/library/collections/{collectionId}/items/{itemId}"
+                        )
+                ))
+    }
+}
+
 /// OpenAPI parameter location.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParameterLocation {
@@ -194,8 +230,9 @@ pub fn operations_for_kind(kind: ServiceKind) -> &'static [OperationSpec] {
         ServiceKind::Sonarr => generated::sonarr::OPERATIONS,
         ServiceKind::Radarr => generated::radarr::OPERATIONS,
         ServiceKind::Prowlarr => generated::prowlarr::OPERATIONS,
-        ServiceKind::Overseerr => generated::overseerr::OPERATIONS,
+        ServiceKind::Seerr => generated::seerr::OPERATIONS,
         ServiceKind::Jellyfin => generated::jellyfin::OPERATIONS,
+        ServiceKind::Silo => generated::silo::OPERATIONS,
         ServiceKind::Plex => generated::plex::OPERATIONS,
         _ => &[],
     }
@@ -208,8 +245,9 @@ pub fn omitted_operations_for_kind(kind: ServiceKind) -> &'static [OmittedOperat
         ServiceKind::Sonarr => generated::sonarr::OMITTED_OPERATIONS,
         ServiceKind::Radarr => generated::radarr::OMITTED_OPERATIONS,
         ServiceKind::Prowlarr => generated::prowlarr::OMITTED_OPERATIONS,
-        ServiceKind::Overseerr => generated::overseerr::OMITTED_OPERATIONS,
+        ServiceKind::Seerr => generated::seerr::OMITTED_OPERATIONS,
         ServiceKind::Jellyfin => generated::jellyfin::OMITTED_OPERATIONS,
+        ServiceKind::Silo => generated::silo::OMITTED_OPERATIONS,
         ServiceKind::Plex => generated::plex::OMITTED_OPERATIONS,
         _ => &[],
     }
@@ -221,8 +259,9 @@ pub fn types_for_kind(kind: ServiceKind) -> &'static [TypeDef] {
         ServiceKind::Sonarr => generated::sonarr::TYPES,
         ServiceKind::Radarr => generated::radarr::TYPES,
         ServiceKind::Prowlarr => generated::prowlarr::TYPES,
-        ServiceKind::Overseerr => generated::overseerr::TYPES,
+        ServiceKind::Seerr => generated::seerr::TYPES,
         ServiceKind::Jellyfin => generated::jellyfin::TYPES,
+        ServiceKind::Silo => generated::silo::TYPES,
         ServiceKind::Plex => generated::plex::TYPES,
         _ => &[],
     }

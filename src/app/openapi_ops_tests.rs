@@ -128,3 +128,45 @@ async fn production_runtime_rejects_repo_relative_multipart_fixture() {
         .unwrap_err();
     assert!(error.to_string().contains("multipartFixture"), "{error:#}");
 }
+
+#[tokio::test]
+async fn migrated_service_name_uses_seerr_query_and_api_key() {
+    use crate::config::{ServiceConfig, ServiceKind, YarrConfig};
+    use crate::yarr::YarrClient;
+
+    let app = axum::Router::new().route(
+        "/api/v1/request",
+        axum::routing::get(
+            |headers: axum::http::HeaderMap,
+             query: axum::extract::Query<std::collections::HashMap<String, String>>| async move {
+                assert_eq!(headers["x-api-key"], "fixture");
+                assert_eq!(query["mediaType"], "tv");
+                assert_eq!(query["sortDirection"], "asc");
+                assert_eq!(query.len(), 2);
+                axum::Json(json!({"results": [{"id": 123}]}))
+            },
+        ),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let config = YarrConfig {
+        services: vec![ServiceConfig {
+            name: "overseerr".into(),
+            kind: ServiceKind::Seerr,
+            base_url: format!("http://{address}"),
+            api_key: Some("fixture".into()),
+            ..Default::default()
+        }],
+    };
+    let service = super::YarrService::new(YarrClient::new(&config).unwrap(), config);
+    let result = service
+        .execute_operation(
+            "overseerr",
+            "get_request",
+            &json!({"mediaType":"tv", "sortDirection":"asc"}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(result["results"][0]["id"], 123);
+}

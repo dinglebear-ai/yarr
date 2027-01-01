@@ -1,4 +1,4 @@
-//! OpenAPI path/operation extraction and support classification.
+//! `OpenAPI` path/operation extraction and support classification.
 
 use std::collections::BTreeMap;
 

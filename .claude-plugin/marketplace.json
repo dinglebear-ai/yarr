@@ -64,12 +64,12 @@
       ]
     },
     {
-      "name": "overseerr",
-      "source": "./plugins/overseerr",
-      "description": "List, search, create, approve, and decline media requests in Overseerr via its REST API. Skills-only, no MCP server required.",
+      "name": "seerr",
+      "source": "./plugins/seerr",
+      "description": "List, search, create, approve, and decline media requests in Seerr via its REST API. Skills-only, no MCP server required.",
       "category": "Media",
       "keywords": [
-        "overseerr",
+        "seerr",
         "requests",
         "media",
         "plex",

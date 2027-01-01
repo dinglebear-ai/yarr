@@ -145,14 +145,16 @@ fn curated_param_description(param: &str) -> Option<&'static str> {
         "media_id" => "TMDB media id to request (action=request_create).",
         "seasons" => "TV season numbers to request (action=request_create; selector).",
         "take" | "skip" => "Pagination knob for action=requests (take=page size, skip=offset).",
-        "limit" => "Maximum number of item rows to return for action=list. Use 0 for summary only.",
+        "limit" => "Maximum history rows (SABnzbd: 1–500, default 50).",
+        "failed_only" => "Only failed jobs from SABnzbd history.",
+        "series_ids" => "Positive Sonarr series IDs. Do not combine with episode_ids.",
+        "episode_ids" => "Positive Sonarr episode IDs. Do not combine with series_ids.",
         "offset" => "Number of item rows to skip before returning the action=list page.",
         "fields" => {
             "Item field names to include for action=list. Summary counts always use the full upstream rows."
         }
-        "start" | "length" => {
-            "Pagination knob for action=stats_history (start=offset, length=page size)."
-        }
+        "start" => "Zero-based offset into history or paged subtitle results.",
+        "length" => "Page size for Tautulli history or paged subtitle results.",
         _ => return None,
     })
 }

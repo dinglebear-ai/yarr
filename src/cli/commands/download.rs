@@ -23,6 +23,7 @@ use crate::config::ServiceKind;
 /// (`tests/parity.rs`). One entry per DownloadClient curated descriptor.
 pub const VERBS: &[(&str, &str)] = &[
     ("queue", "download_queue"),
+    ("history", "download_history"),
     ("add", "download_add"),
     ("pause", "download_pause"),
     ("resume", "download_resume"),
@@ -42,6 +43,18 @@ pub fn parse(kind: ServiceKind, verb: &str, rest: &[String]) -> Result<Option<Co
         return Ok(None);
     };
 
+    if !crate::actions::action_allowed_for_kind(action, kind) {
+        if kind == ServiceKind::Metube && action == "download_pause" {
+            return Err(anyhow!(
+                "MeTube does not support pausing; use native pending enqueue, or inspect the queue"
+            ));
+        }
+        if action == "download_history" {
+            return Err(anyhow!("download history requires SABnzbd"));
+        }
+        return Err(anyhow!("{} does not support {verb}", kind.as_str()));
+    }
+
     // Branch on the PARSING SHAPE only — keyed by the friendly verb, not a second
     // verb→action mapping.
     match verb {
@@ -50,6 +63,30 @@ pub fn parse(kind: ServiceKind, verb: &str, rest: &[String]) -> Result<Option<Co
             Ok(Some(Command::Curated {
                 action,
                 params: json!({ "service": kind.as_str() }),
+            }))
+        }
+        "history" => {
+            anyhow::ensure!(
+                crate::actions::action_allowed_for_kind(action, kind),
+                "download history requires SABnzbd"
+            );
+            let mut params = base_params(kind);
+            let mut i = 0;
+            while i < rest.len() {
+                let flag = rest[i].as_str();
+                let value = match flag {
+                    "--start" | "--limit" => json!(take_value(rest, &mut i, flag)?.parse::<i64>()?),
+                    "--failed-only" => json!(true),
+                    _ => return Err(anyhow!("history does not accept argument `{flag}`")),
+                };
+                if params.insert(flag[2..].replace('-', "_"), value).is_some() {
+                    return Err(anyhow!("history received duplicate {flag}"));
+                }
+                i += 1;
+            }
+            Ok(Some(Command::Curated {
+                action,
+                params: Value::Object(params),
             }))
         }
         "add" => parse_add(kind, action, rest).map(Some),
