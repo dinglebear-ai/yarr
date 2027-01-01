@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0](https://github.com/dinglebear-ai/yarr/compare/v3.0.0...v3.1.0) (2027-01-01)
+
+
+### Added
+
+* refresh Rust and MCP dependencies, pinned Codex launcher and hosted release configuration ([#162](https://github.com/dinglebear-ai/yarr/issues/162)) ([0e40df0](https://github.com/dinglebear-ai/yarr/commit/0e40df017b1dc4b1ef1c34a07e0d978e4c5dba0f))
+* ship native Yarr for Apple Silicon Macs ([#160](https://github.com/dinglebear-ai/yarr/issues/160)) ([09d106c](https://github.com/dinglebear-ai/yarr/commit/09d106cdf8532e2c1e636a1b5d8e6c11e5c40af5))
+
 ## [3.0.0](https://github.com/dinglebear-ai/yarr/compare/v2.2.2...v3.0.0) (2027-01-01)
 
 
