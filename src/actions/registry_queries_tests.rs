@@ -24,3 +24,21 @@ fn curated_parameter_queries_are_consistent() {
         );
     }
 }
+
+#[test]
+fn sab_history_is_not_exposed_to_torrent_clients() {
+    assert_eq!(
+        allowed_kind_names_for_action("download_history"),
+        vec!["sabnzbd"]
+    );
+    for (kind, allowed) in [
+        (ServiceKind::Sabnzbd, true),
+        (ServiceKind::Qbittorrent, false),
+    ] {
+        assert_eq!(action_allowed_for_kind("download_history", kind), allowed);
+        assert_eq!(
+            valid_actions_for_kind(kind).contains(&"download_history"),
+            allowed
+        );
+    }
+}

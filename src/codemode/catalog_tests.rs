@@ -105,3 +105,9 @@ fn empty_services_yields_only_raw_api_docs() {
     assert_eq!(cat.len(), 4);
     assert!(cat.iter().all(|e| e.service().is_none()));
 }
+
+#[test]
+fn sab_history_is_not_a_qbit_callable() {
+    assert!(super::service_action_names(ServiceKind::Sabnzbd).contains(&"download_history"));
+    assert!(!super::service_action_names(ServiceKind::Qbittorrent).contains(&"download_history"));
+}

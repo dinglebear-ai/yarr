@@ -182,12 +182,11 @@ impl CatalogScope {
 /// kind. Generic passthroughs (`api_*`) are NOT here — they live under the separate
 /// `api.<service>` client. `help`/`codemode`/`snippet_*` are not service-scoped.
 pub fn service_action_names(kind: ServiceKind) -> Vec<&'static str> {
-    let cap = kind.capability();
     let mut names = vec!["service_status"];
     names.extend(
         curated_commands()
             .iter()
-            .filter(|cmd| cmd.capability == cap)
+            .filter(|cmd| cmd.supports_kind(kind))
             .map(|cmd| cmd.name),
     );
     names

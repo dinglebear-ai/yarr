@@ -19,10 +19,10 @@
 use serde_json::Value;
 
 use crate::actions::model::{READ_SCOPE, WRITE_SCOPE};
-use crate::actions::parse::{bool_arg, optional_string, string_arg};
+use crate::actions::parse::{bool_arg, optional_i64, optional_string, string_arg};
 use crate::actions::registry::{
     CommandDescriptor, CommandFuture,
-    ParamType::{Boolean, String as StringParam},
+    ParamType::{Boolean, Integer, String as StringParam},
 };
 use crate::app::YarrService;
 use crate::capability::Capability;
@@ -40,6 +40,22 @@ pub const DOWNLOAD_COMMANDS: &[CommandDescriptor] = &[
         mutates: false,
         typed_params: &[],
         handler: handle_queue,
+    },
+    CommandDescriptor {
+        name: "download_history",
+        capability: Capability::DownloadClient,
+        description: "SABnzbd history with completion paths and failure reasons. Optional --start, --limit (default 50, max 500), --failed-only.",
+        required_scope: READ_SCOPE,
+        required_params: &["service"],
+        optional_params: &["start", "limit", "failed_only"],
+        destructive: false,
+        mutates: false,
+        typed_params: &[
+            ("start", Integer),
+            ("limit", Integer),
+            ("failed_only", Boolean),
+        ],
+        handler: handle_history,
     },
     CommandDescriptor {
         name: "download_add",
@@ -106,6 +122,18 @@ fn handle_queue<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a> 
     Box::pin(async move {
         let service = string_arg(args, "service")?;
         svc.download_queue(&service).await
+    })
+}
+
+fn handle_history<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a> {
+    Box::pin(async move {
+        svc.download_history(
+            &string_arg(args, "service")?,
+            optional_i64(args, "start")?.unwrap_or(0),
+            optional_i64(args, "limit")?.unwrap_or(50),
+            bool_arg(args, "failed_only")?,
+        )
+        .await
     })
 }
 

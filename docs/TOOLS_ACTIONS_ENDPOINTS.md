@@ -1,11 +1,5 @@
 ---
 title: "Tools, Actions, Params, and Endpoints"
-created: 2026-06-18
-updated: 2026-07-30
----
-
----
-title: "Tools, Actions, Params, and Endpoints"
 doc_type: "reference"
 status: "active"
 owner: "yarr"
@@ -104,7 +98,7 @@ client elicitation for DELETEs; clients without elicitation support fail closed.
 | `radarr` | 236 | `get_by_path` (`GET /`): path parameter `path` has no matching placeholder |
 | `prowlarr` | 127 | `get_by_path` (`GET /`): path parameter `path` has no matching placeholder |
 | `overseerr` | 169 | `get_settings_plex_library` (`GET /api/v1/settings/plex/library`): parameter `enable` requires allowReserved serialization |
-| `plex` | 241 | none |
+| `plex` | 242 | none |
 | `jellyfin` | 346 | none |
 
 The generator omits an operation only when its OpenAPI serialization cannot be represented losslessly. Omitted rows are not callable through `op`; use a reviewed generic passthrough only when the service path allowlist permits it.
@@ -118,8 +112,8 @@ Tools: tautulli.
 |---|---|---|---:|---|---|
 | `stats_activity` | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_activity` |  |
 | `stats_history` | optional `start`, optional `length`, optional `user` | yarr:read | no | tautulli: `GET /api/v2?cmd=get_history[&start=&length=&user=]` |  |
-| `stats_users` | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_users` |  |
-| `stats_libraries` | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_library_names` |  |
+| `stats_users` | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_users` | Returns ID, username and active/archive flags, not play counts. |
+| `stats_libraries` | none | yarr:read | no | tautulli: `GET /api/v2?cmd=get_library_names` | Returns section ID, name, type and archive flag, not analytics. |
 | `stats_refresh_libraries` | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=refresh_libraries_list` | Runs immediately (not destructive). |
 | `stats_refresh_users` | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=refresh_users_list` | Runs immediately (not destructive). |
 | `stats_delete_image_cache` | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=delete_image_cache` | Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch. |
@@ -131,10 +125,11 @@ Tools: sabnzbd, qbittorrent.
 | Action | Params | Scope | Mutates | Upstream call | Notes |
 |---|---|---|---:|---|---|
 | `download_queue` | none | yarr:read | no | sabnzbd: `GET /api?mode=queue&output=json` | qBittorrent uses `GET /api/v2/torrents/info`. |
+| `download_history` | optional `start`, optional `limit`, optional `failed_only` | yarr:read | no | sabnzbd: `GET /api?mode=history&output=json` | SABnzbd only. `yarr sabnzbd history --start 0 --limit 50 --failed-only`. Returns slim slots including storage and failure reason; limit 1–500. |
 | `download_add` | `url` | yarr:write | yes | sabnzbd: `GET /api?mode=addurl&name=<url>&output=json` | qBittorrent uses form `POST /api/v2/torrents/add` with `urls=<url>`. Runs immediately. |
 | `download_pause` | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=pause&value=<id>&output=json`; all: `GET /api?mode=pause&output=json` | qBittorrent uses form `POST /api/v2/torrents/stop` with `hashes=<hash-or-all>`. Runs immediately. |
 | `download_resume` | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=resume&value=<id>&output=json`; all: `GET /api?mode=resume&output=json` | qBittorrent uses form `POST /api/v2/torrents/start` with `hashes=<hash-or-all>`. Runs immediately. |
-| `download_remove` | optional `id`, optional `hash`, optional `delete_files` | yarr:write | yes | sabnzbd: `GET /api?mode=queue&name=delete&value=<id>[&del_files=1]&output=json` | qBittorrent uses form `POST /api/v2/torrents/delete` with `hashes=<hash>` and `deleteFiles={true|false}`. Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch. |
+| `download_remove` | optional `id`, optional `hash`, optional `delete_files` | yarr:write | yes | sabnzbd: `GET /api?mode=queue&name=delete&value=<id>[&del_files=1]&output=json` | SABnzbd requires explicit IDs, not `all`. If not all requested IDs are confirmed, inspect the queue before retrying. qBittorrent uses form `POST /api/v2/torrents/delete` with `hashes=<hash>` and `deleteFiles={true|false}`. Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch. |
 
 ## Bazarr Subtitle Actions
 
@@ -144,7 +139,7 @@ Tools: bazarr.
 |---|---|---|---:|---|---|
 | `subtitles_status` | none | yarr:read | no | bazarr: `GET /api/system/status` |  |
 | `subtitles_movies` | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/movies[?start=&length=]` |  |
-| `subtitles_episodes` | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/episodes[?start=&length=]` |  |
+| `subtitles_episodes` | optional `series_ids`, optional `episode_ids` | yarr:read | no | bazarr: `GET /api/episodes` with repeated `seriesid[]` or `episodeid[]` | Exactly one selector. Positive Sonarr IDs, not pagination. CLI: `yarr bazarr episodes --series-id 42` or repeat `--episode-id`. Code Mode: `bazarr.subtitles_episodes({episode_ids:[3,4]})`. |
 | `subtitles_wanted_episodes` | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/episodes/wanted[?start=&length=]` |  |
 | `subtitles_wanted_movies` | optional `start`, optional `length` | yarr:read | no | bazarr: `GET /api/movies/wanted[?start=&length=]` |  |
 | `subtitles_providers` | none | yarr:read | no | bazarr: `GET /api/providers` |  |
@@ -255,7 +250,7 @@ capabilities below have friendly verbs; the spec-backed services use
 
 | Capability | CLI verbs |
 |---|---|
-| DownloadClient | `queue`, `add`, `pause`, `resume`, `remove` |
+| DownloadClient | `queue`, `history`, `add`, `pause`, `resume`, `remove` |
 | Stats | `activity`, `history`, `users`, `libraries`, `refresh-libraries`, `refresh-users`, `delete-image-cache` |
 | Subtitles | `status-info`, `movies`, `episodes`, `wanted-episodes`, `wanted-movies`, `providers`, `languages` |
 | Trace | `health`, `stats`, `today`, `activity`, `streams`, `users`, `violations`, `history`, `terminate-stream` |

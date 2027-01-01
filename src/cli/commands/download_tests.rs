@@ -128,3 +128,27 @@ fn plex_queue_is_rejected_wrong_kind() {
         "plex queue should be rejected, got: {msg}"
     );
 }
+
+#[test]
+fn history_is_sab_only_and_typed() {
+    let cmd = parse_args_from([
+        "sabnzbd",
+        "history",
+        "--failed-only",
+        "--start",
+        "3",
+        "--limit",
+        "5",
+    ])
+    .unwrap()
+    .unwrap();
+    assert_eq!(
+        cmd,
+        Command::Curated {
+            action: "download_history",
+            params: json!({"service":"sabnzbd","failed_only":true,"start":3,"limit":5}),
+        }
+    );
+    assert!(parse_args_from(["qbittorrent", "history"]).is_err());
+    assert!(parse_args_from(["sabnzbd", "history", "--limit", "4", "--limit", "4"]).is_err());
+}

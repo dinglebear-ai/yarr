@@ -55,6 +55,7 @@ fn minimal_flags(action: &str) -> &'static [&'static str] {
         "delete" => &["--id", "1"],
         // Indexer.
         "indexer_search" => &["--query", "foo"],
+        "subtitles_episodes" => &["--series-id", "1"],
         // DownloadClient.
         "download_add" => &["--url", "http://example/x.torrent"],
         "download_remove" => &["--id", "1"],

@@ -66,7 +66,7 @@ pub const STATS_COMMANDS: &[CommandDescriptor] = &[
     CommandDescriptor {
         name: "stats_users",
         capability: Capability::Stats,
-        description: "Tautulli users, slimmed to user_id, username, plays.",
+        description: "Tautulli users, slimmed to user_id, username, active and archived flags.",
         required_scope: READ_SCOPE,
         required_params: &["service"],
         optional_params: &[],
@@ -78,7 +78,7 @@ pub const STATS_COMMANDS: &[CommandDescriptor] = &[
     CommandDescriptor {
         name: "stats_libraries",
         capability: Capability::Stats,
-        description: "Tautulli libraries, slimmed to section id/name/type and counts.",
+        description: "Tautulli libraries, slimmed to section id/name/type and archive status.",
         required_scope: READ_SCOPE,
         required_params: &["service"],
         optional_params: &[],

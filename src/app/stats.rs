@@ -58,18 +58,10 @@ const HISTORY_FIELDS: &[&str] = &[
 ];
 
 /// Fields kept for a slimmed `user` row (from `get_users`).
-const USER_FIELDS: &[&str] = &["user_id", "username", "plays"];
+const USER_FIELDS: &[&str] = &["user_id", "username", "is_active", "is_archived"];
 
 /// Fields kept for a slimmed `library` row (from `get_library_names`).
-const LIBRARY_FIELDS: &[&str] = &[
-    "section_id",
-    "section_name",
-    "section_type",
-    "agent",
-    "count",
-    "parent_count",
-    "child_count",
-];
+const LIBRARY_FIELDS: &[&str] = &["section_id", "section_name", "section_type", "is_archived"];
 
 /// Unwrap Tautulli's `{response:{result, data, message}}` envelope.
 ///

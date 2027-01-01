@@ -53,6 +53,26 @@ impl YarrService {
         }
     }
 
+    /// Read completion and failure history (SABnzbd only).
+    pub async fn download_history(
+        &self,
+        service: &str,
+        start: i64,
+        limit: i64,
+        failed_only: bool,
+    ) -> Result<Value> {
+        let config = self.download_context(service)?;
+        anyhow::ensure!(
+            config.kind.descriptor().query_api(),
+            "download history requires SABnzbd"
+        );
+        anyhow::ensure!(
+            start >= 0 && (1..=500).contains(&limit),
+            "start must be nonnegative and limit must be 1..=500"
+        );
+        sab::history(self, config, start, limit, failed_only).await
+    }
+
     /// Add a download by URL/magnet. Mutating but not destructive — runs
     /// immediately, no confirm gate.
     pub async fn download_add(&self, service: &str, url: &str) -> Result<Value> {

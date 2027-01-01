@@ -79,7 +79,7 @@ pub fn allowed_kind_names_for_action(action: &str) -> Vec<&'static str> {
     curated_command(action).map_or_else(Vec::new, |command| {
         ServiceKind::ALL
             .iter()
-            .filter(|kind| kind.capability() == command.capability)
+            .filter(|kind| command.supports_kind(**kind))
             .map(|kind| kind.as_str())
             .collect()
     })
@@ -104,7 +104,14 @@ pub fn capability_digest() -> Option<String> {
             let commands = curated_commands()
                 .iter()
                 .filter(|command| command.capability == *capability)
-                .map(|command| command.name)
+                .map(|command| {
+                    let kinds = allowed_kind_names_for_action(command.name);
+                    if kinds.len() == 1 && *capability == Capability::DownloadClient {
+                        format!("{} ({} only)", command.name, kinds[0])
+                    } else {
+                        command.name.to_string()
+                    }
+                })
                 .collect::<Vec<_>>();
             if commands.is_empty() {
                 return None;
@@ -124,6 +131,14 @@ pub fn capability_digest() -> Option<String> {
     (!segments.is_empty()).then(|| segments.join(" | "))
 }
 
+impl super::CommandDescriptor {
+    /// Complete per-kind availability for validation, schemas, CLI help and Code Mode.
+    pub fn supports_kind(&self, kind: ServiceKind) -> bool {
+        self.capability == kind.capability()
+            && (self.name != "download_history" || kind == ServiceKind::Sabnzbd)
+    }
+}
+
 pub fn action_allowed_for_kind(action: &str, kind: ServiceKind) -> bool {
     if matches!(kind, ServiceKind::Metube | ServiceKind::Audiobookshelf)
         && matches!(
@@ -134,7 +149,7 @@ pub fn action_allowed_for_kind(action: &str, kind: ServiceKind) -> bool {
         return false;
     }
     is_infra_action(action)
-        || curated_command(action).is_some_and(|command| command.capability == kind.capability())
+        || curated_command(action).is_some_and(|command| command.supports_kind(kind))
 }
 
 pub fn valid_actions_for_kind(kind: ServiceKind) -> Vec<&'static str> {
@@ -143,7 +158,7 @@ pub fn valid_actions_for_kind(kind: ServiceKind) -> Vec<&'static str> {
     names.extend(
         curated_commands()
             .iter()
-            .filter(|command| command.capability == kind.capability())
+            .filter(|command| command.supports_kind(kind))
             .map(|command| command.name),
     );
     names

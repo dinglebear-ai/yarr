@@ -110,7 +110,7 @@ fn add_uses_addurl_mode_with_percent_encoded_name() {
 #[tokio::test]
 async fn remove_with_delete_files_sends_del_files_on_the_wire() {
     // Call the REAL remove() against a stub and assert del_files=1 is on the wire.
-    let (base, rx) = stub_get("{\"status\":true}");
+    let (base, rx) = stub_get(r#"{"status":true,"nzo_ids":["SABnzbd_nzo_x"]}"#);
     let config = sab_config_at(&base);
     let svc = sab_service(config.clone());
     let _ = super::remove(&svc, &config, "SABnzbd_nzo_x", true)
@@ -129,7 +129,7 @@ async fn remove_with_delete_files_sends_del_files_on_the_wire() {
 
 #[tokio::test]
 async fn remove_without_delete_files_omits_del_files_on_the_wire() {
-    let (base, rx) = stub_get("{\"status\":true}");
+    let (base, rx) = stub_get(r#"{"status":true,"nzo_ids":["SABnzbd_nzo_x"]}"#);
     let config = sab_config_at(&base);
     let svc = sab_service(config.clone());
     let _ = super::remove(&svc, &config, "SABnzbd_nzo_x", false)
@@ -162,4 +162,74 @@ fn queue_slim_keeps_expected_fields() {
     assert_eq!(row["filename"], "Ubuntu.iso");
     assert_eq!(row["percentage"], "42");
     assert!(row.get("internal").is_none(), "bulky fields dropped");
+}
+
+#[tokio::test]
+async fn history_sends_filters_and_keeps_completion_diagnostics() {
+    let (base, rx) = stub_get(
+        r#"{"history":{"slots":[{"nzo_id":"x","name":"Example","storage":"/data/example","fail_message":"not enough space","stage_log":[{}]}],"ppslots":0,"noofslots":9}}"#,
+    );
+    let svc = sab_service(sab_config_at(&base));
+    let data = svc.download_history("sabnzbd", 2, 7, true).await.unwrap();
+    let line = rx.recv().unwrap();
+    for q in [
+        "mode=history",
+        "start=2",
+        "limit=7",
+        "failed_only=1",
+        "output=json",
+    ] {
+        assert!(line.contains(q), "{line}");
+    }
+    assert_eq!(data["noofslots"], 9);
+    assert_eq!(data["slots"][0]["storage"], "/data/example");
+    assert_eq!(data["slots"][0]["fail_message"], "not enough space");
+    assert!(data["slots"][0].get("stage_log").is_none());
+}
+
+#[tokio::test]
+async fn history_validates_paging_and_rejects_error_envelopes() {
+    let (base, rx) = stub_get(r#"{"status":false}"#);
+    let svc = sab_service(sab_config_at(&base));
+    for (start, limit) in [(-1, 1), (0, 0), (0, 501)] {
+        let e = svc
+            .download_history("sabnzbd", start, limit, false)
+            .await
+            .unwrap_err();
+        assert!(e.to_string().contains("limit"));
+    }
+    let e = svc
+        .download_history("sabnzbd", 0, 1, false)
+        .await
+        .unwrap_err();
+    assert!(rx.recv().unwrap().contains("failed_only=0"));
+    assert!(e.to_string().contains("history.slots"));
+}
+
+#[tokio::test]
+async fn remove_rejects_partial_missing_or_inconsistent_receipts() {
+    for body in [
+        r#"{"status":true,"nzo_ids":["x"]}"#,
+        r#"{"status":true}"#,
+        r#"{"status":false,"nzo_ids":["x","y"]}"#,
+        r#"{"status":true,"nzo_ids":["x","z"]}"#,
+    ] {
+        let (base, _rx) = stub_get(body);
+        let svc = sab_service(sab_config_at(&base));
+        let err = svc
+            .download_remove("sabnzbd", "x,y", false)
+            .await
+            .unwrap_err();
+        assert!(err.to_string().contains("check the queue"));
+    }
+    let (base, _rx) = stub_get(r#"{"status":true,"nzo_ids":["y","x"]}"#);
+    let svc = sab_service(sab_config_at(&base));
+    assert!(
+        svc.download_remove("sabnzbd", "ALL", false)
+            .await
+            .unwrap_err()
+            .to_string()
+            .contains("explicit")
+    );
+    assert!(svc.download_remove("sabnzbd", "x,y", false).await.is_ok());
 }

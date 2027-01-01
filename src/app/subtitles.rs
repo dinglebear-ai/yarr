@@ -33,11 +33,15 @@ impl YarrService {
     pub async fn subtitles_episodes(
         &self,
         service: &str,
-        start: Option<i64>,
-        length: Option<i64>,
+        series_ids: &[i64],
+        episode_ids: &[i64],
     ) -> Result<Value> {
-        self.subtitles_get(service, "/api/episodes", paging_query(start, length))
-            .await
+        self.subtitles_get(
+            service,
+            "/api/episodes",
+            episode_query(series_ids, episode_ids)?,
+        )
+        .await
     }
 
     pub async fn subtitles_wanted_episodes(
@@ -80,6 +84,19 @@ impl YarrService {
         let url = build_operation_url(config, path, &[], &query)?;
         self.client_ref().send_get(config, url, None).await
     }
+}
+
+// Bazarr 1.6.3 requires repeated bracketed Sonarr IDs, not pagination.
+// Reject mixed selectors: otherwise Bazarr silently ignores all series IDs.
+fn episode_query(series: &[i64], episodes: &[i64]) -> Result<Vec<(&'static str, String)>> {
+    let (key, ids) = match (series, episodes) {
+        ([], []) => anyhow::bail!("provide series_ids or episode_ids (Sonarr IDs)"),
+        ([], ids) => ("episodeid[]", ids),
+        (ids, []) => ("seriesid[]", ids),
+        _ => anyhow::bail!("choose only one of series_ids or episode_ids"),
+    };
+    anyhow::ensure!(ids.iter().all(|id| *id > 0), "Sonarr IDs must be positive");
+    Ok(ids.iter().map(|id| (key, id.to_string())).collect())
 }
 
 fn paging_query(start: Option<i64>, length: Option<i64>) -> Vec<(&'static str, String)> {
