@@ -11,5 +11,5 @@ dependencies:
     - name: yarr
       registry: false
       transport: stdio
-      command: yarr
-      args: ["mcp"]
+      command: npx
+      args: ["-y", "@dinglebear/yarr@3.0.0", "mcp"]

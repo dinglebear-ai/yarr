@@ -33,6 +33,7 @@ const spec = `${name}@${version}`; // e.g. @dinglebear/yarr@2.0.0
 const pinnedLauncherFiles = [
   "plugins/yarr/.mcp.json",
   "plugins/yarr/mcp.json",
+  "plugins/yarr/apm.yml",
   "plugins/yarr/gemini-extension.json",
   "server.json",
   "docs/PLUGINS.md",

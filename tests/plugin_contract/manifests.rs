@@ -128,7 +128,12 @@ fn plugin_manifests_share_identity_and_connection_settings() {
     }
 
     assert!(claude.get("mcpServers").is_none());
-    assert!(codex.get("mcpServers").is_none());
+    assert_eq!(codex["mcpServers"], "./mcp.json");
+    let config = json("plugins/yarr/mcp.json");
+    let server = &config["mcpServers"]["yarr"];
+    assert_eq!(server["command"], "npx");
+    assert_eq!(server["args"], expected_npx_args());
+    assert!(server.get("env").is_none());
 }
 
 #[test]
