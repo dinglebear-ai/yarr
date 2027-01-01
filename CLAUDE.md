@@ -2,7 +2,7 @@
 
 ## What this project is
 
-Rust MCP and CLI server for a media automation fleet. It wraps **11 service kinds**: Sonarr, Radarr, Prowlarr, Seerr, Jellyfin, Plex (spec-backed, generated) plus SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr (doc-backed, curated).
+Rust MCP and CLI server for a media automation fleet. It wraps **15 service kinds**: Sonarr, Radarr, Prowlarr, Seerr, Jellyfin, Plex (spec-backed, generated) plus SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr (doc-backed, curated), plus Shelfmark, MeTube, Audiobookshelf, and Silo (reviewed compatibility subset).
 
 | Fact | Value |
 |------|-------|

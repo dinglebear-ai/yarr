@@ -328,8 +328,12 @@ fn plex_effects_distinguish_method_from_action() {
         ServiceKind::Prowlarr,
     ] {
         for op in operations_for_kind(kind) {
-            assert_eq!(op.is_read(), op.method.is_read());
-            assert_eq!(op.is_destructive(), op.method.is_delete());
+            if kind == ServiceKind::Seerr && op.path == "/api/v1/settings/discover/reset" {
+                assert!(!op.is_read() && op.is_destructive());
+            } else {
+                assert_eq!(op.is_read(), op.method.is_read());
+                assert_eq!(op.is_destructive(), op.method.is_delete());
+            }
         }
     }
 }

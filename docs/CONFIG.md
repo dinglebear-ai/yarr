@@ -48,7 +48,7 @@ YARR_PLEX_URL=http://plex:32400
 YARR_PLEX_TOKEN=...
 ```
 
-Supported kinds: `sonarr`, `radarr`, `prowlarr`, `tautulli`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`, and `jellyfin`.
+Supported kinds: `sonarr`, `radarr`, `prowlarr`, `tautulli`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`, `silo`, `shelfmark`, `metube`, and `audiobookshelf`.
 
 ### Seerr
 
@@ -63,7 +63,7 @@ YARR_SEERR_API_KEY=...
 
 Run `yarr seerr status`, then `yarr seerr get --path /api/v1/request` to verify
 authenticated access. Seerr uses `X-Api-Key` and `/api/v1/status`. If
-you migrated an existing server and need to keep the service name
+you migrated an existing server and need to keep a custom service name (including `overseerr`),
 set `YARR_OVERSEERR_KIND=seerr` and point the existing URL and
 key variables at the new instance. This selects the new operation catalog
 without renaming the service. It does **not** migrate the server or data.
