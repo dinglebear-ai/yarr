@@ -27,7 +27,10 @@ fn sonarr_only_state() -> AppState {
     };
     let client = YarrClient::new(&config).expect("client builds");
     AppState {
-        config: McpConfig::default(),
+        config: McpConfig {
+            tool_mode: ToolMode::Codemode,
+            ..McpConfig::default()
+        },
         auth_policy: AuthPolicy::LoopbackDev,
         service: YarrService::new(client, config),
     }

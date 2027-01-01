@@ -184,9 +184,10 @@ impl Config {
             config.mcp.tool_mode = match v.to_lowercase().as_str() {
                 "codemode" => ToolMode::Codemode,
                 "flat" => ToolMode::Flat,
+                "atomic" => ToolMode::Atomic,
                 other => {
                     return Err(anyhow::anyhow!(
-                        "invalid YARR_MCP_TOOL_MODE {:?}: must be \"codemode\" or \"flat\"",
+                        "invalid YARR_MCP_TOOL_MODE {:?}: must be \"atomic\", \"codemode\", or \"flat\"",
                         other
                     ));
                 }

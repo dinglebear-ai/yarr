@@ -47,10 +47,10 @@ The safe default is read-only:
 
 ```bash
 YARR_MCP_STATIC_TOKEN_SCOPES=yarr:read
-YARR_MCP_TOOL_MODE=flat
+YARR_MCP_TOOL_MODE=atomic
 ```
 
-To use the default single-tool Code Mode surface with a static token, grant write explicitly:
+To use the optional single-tool Code Mode surface with a static token, grant write explicitly:
 
 ```bash
 YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write

@@ -3,6 +3,7 @@
 //! This module is strictly MCP concerns: the `ServerHandler` impl, tool schemas,
 //! prompt templates, and dispatch shims. Application state lives in `crate::server`.
 
+mod atomic;
 mod elicit;
 mod mrtr;
 mod prompts;

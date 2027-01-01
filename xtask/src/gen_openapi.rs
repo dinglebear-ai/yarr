@@ -79,6 +79,7 @@ struct OperationOut {
 struct TypeOut {
     name: String,
     ts: String,
+    schema: String,
 }
 
 pub fn run(_args: &[String]) -> Result<()> {

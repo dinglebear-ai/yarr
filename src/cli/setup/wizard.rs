@@ -326,6 +326,7 @@ fn write_env(data_dir: &Path, config: &Config) -> Result<()> {
             match config.mcp.tool_mode {
                 crate::config::ToolMode::Codemode => "codemode",
                 crate::config::ToolMode::Flat => "flat",
+                crate::config::ToolMode::Atomic => "atomic",
             },
         )?,
     ];

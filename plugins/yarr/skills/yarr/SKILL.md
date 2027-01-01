@@ -19,13 +19,15 @@ description: >
 
 # yarr — Media Automation Stack
 
-Rust MCP bridge to the `*arr` media stack and related services. The MCP surface is
-**one tool, `yarr`**: it runs a JavaScript async arrow function (`code`) in a
-sandbox (Code Mode) that reaches the whole fleet. Credentials are handled
-server-side. Inside the script the fleet is reached through per-service callables
-with the service baked in — generated OpenAPI operations for the 6 spec-backed
-services, curated commands for download/stats, plus `api.<service>` raw passthrough
-and `callTool`. Discover what's available with `codemode.search`/`codemode.describe`.
+Check the connected server's tool list first. In atomic mode, follow all
+pages and select the configured instance's named tool. For example, call
+`sonarr__service_status` without arguments or inspect the input schema of
+`sonarr__op__get_series` before passing filters. Do not wrap these calls in
+`action`, `service` or `args`. Credentials stay on the server.
+
+Older releases and explicit settings may expose one dispatcher per service
+(`flat`) or a single `yarr` script tool (`codemode`). The script examples below
+apply only to Code Mode. Never infer write access from a listing.
 
 For downloaders and players, check the configured provider and supported operations first.
 MeTube handles video downloads directly and does not support pause. Use Shelfmark
@@ -38,7 +40,7 @@ and Audiobookshelf support progress writes. Progress values are in seconds.
 
 - **Per-service callables** with the service baked in (no `service` param):
   `sonarr.get_series()`, `radarr.post_movie({ body })`, `prowlarr.get_indexer()`,
-  `plex.get_sessions()`, … For the 6 spec-backed services these are generated from
+  `plex.get_sessions()`, … For the 7 spec-backed services these are generated from
   the upstream OpenAPI spec (the full API surface), including DELETE ops — see
   Gotcha 3 below for the MCP confirmation boundary.
 - **Raw passthrough**: `api.<service>.get/post/put/delete(path, body)`.
@@ -177,9 +179,8 @@ async () => ({
 
 ## Gotchas
 
-1. **The MCP surface is one tool, `yarr`.** There are no `mcp__yarr__<service>`
-   tools — pass a `code` script to `yarr` and reach services via per-service
-   callables, `api.<service>`, or `callTool`.
+1. **Use the names and input schemas advertised by this connection.** Configured
+   instance names vary. Do not send a Code Mode script to a named operation.
 
 2. **`api_get`/`api_post`/`api_put` require write scope.** The generic passthrough
    dispatches arbitrary upstream requests, so all of it is write-gated to prevent

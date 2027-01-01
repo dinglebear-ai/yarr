@@ -255,20 +255,28 @@ calls; a raw one-shot `tools/call` is not a complete MCP session.
 
 | Surface | Status | Purpose |
 |---|---:|---|
-| MCP | Required | One default `yarr` Code Mode tool over the whole fleet |
+| MCP | Required | One typed tool per configured operation by default |
 | CLI | Required | Scriptable parity surface for debugging and automation |
 | REST | Not shipped | Upstream-client servers do not expose a local REST action API |
 | Web | Core: not shipped | The core server has no embedded UI; the classic Unraid distribution ships a separate settings/dashboard web surface |
 
-Set `YARR_MCP_TOOL_MODE=flat` to advertise one action-dispatched MCP tool per
-configured service instead of the single Code Mode tool. That mode is useful
-behind a gateway such as Labby that already provides its own discovery and
-sandbox layer. `codemode` is the default and the right choice for standalone
-MCP clients.
-
 ## MCP Tool Reference
 
-By default, MCP exposes one tool named `yarr`.
+New installs default to `YARR_MCP_TOOL_MODE=atomic`. Follow each `tools/list`
+cursor to discover the entire catalog. Choose a configured instance, then
+use the named operation directly. For example, a Sonarr instance called
+`sonarr` exposes `sonarr__service_status` and generated operations such as
+`sonarr__op__get_series`. Inspect the input schema before calling. Do not
+add a service, action or operation selector to the arguments.
+
+An explicit setting is preserved. To migrate an existing gateway, select
+`atomic`, restart just Yarr and refresh its tool catalog. Scope checks and
+confirmation rules still apply. For compatibility, `flat` advertises a
+dispatcher per service and `codemode` advertises one script tool.
+
+### Code Mode input
+
+In `codemode`, the tool named `yarr` accepts:
 
 | Field | Type | Required | Notes |
 |---|---|---:|---|
@@ -494,16 +502,12 @@ and `yarr abs in-progress` are read operations. `yarr abs set-progress --id ID
 least-privileged user token; no raw HTTP passthrough or account administration.
 See [all actions](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#audiobookshelf-actions).
 
-`YARR_MCP_TOOL_MODE=codemode` is the default. Use
-`YARR_MCP_TOOL_MODE=flat` only when a gateway should see separate per-service
-tools.
-
 ## Authentication
 
 `YARR_MCP_TOKEN` authenticates `/mcp` on any HTTP bind, including loopback.
 It receives the scopes in `YARR_MCP_STATIC_TOKEN_SCOPES`, which defaults to
-read-only `yarr:read`. A read-only bearer deployment must use
-`YARR_MCP_TOOL_MODE=flat`; using the default Code Mode surface requires an
+read-only `yarr:read`. Read-only bearer deployments can use
+`atomic` or `flat`; the optional Code Mode surface requires an
 explicit `yarr:write` scope. On `127.0.0.1` or `localhost` with no explicit
 bearer/OAuth configuration, auth is bypassed for local development.
 

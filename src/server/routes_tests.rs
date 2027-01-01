@@ -136,3 +136,6 @@ mod metrics;
 mod mrtr;
 #[path = "routes_tests/protocol_versions.rs"]
 mod protocol_versions;
+
+#[path = "routes_tests/atomic_tests.rs"]
+mod atomic;

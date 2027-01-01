@@ -24,7 +24,10 @@ fn mcp_advertises_exactly_one_yarr_tool() {
     let client = YarrClient::new(&config).expect("client builds");
     let service = YarrService::new(client, config);
     let state = AppState {
-        config: McpConfig::default(),
+        config: McpConfig {
+            tool_mode: ToolMode::Codemode,
+            ..McpConfig::default()
+        },
         auth_policy: AuthPolicy::LoopbackDev,
         service,
     };

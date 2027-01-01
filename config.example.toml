@@ -67,11 +67,9 @@ codemode_timeout_secs = 30
 # A bearer-only Code Mode server must explicitly include yarr:write.
 static_token_scopes = ["yarr:read"]
 
-# Tool registration mode. `codemode` advertises one powerful `yarr` tool;
-# `flat` advertises one typed tool per configured service. Read-only static
-# bearer deployments must use flat mode.
-# YARR_MCP_TOOL_MODE env var overrides this.
-tool_mode = "codemode"
+# YARR_MCP_TOOL_MODE overrides this. Use atomic for named operations,
+# flat for service dispatchers, or codemode for the script tool.
+tool_mode = "atomic"
 
 # Extra Host header values allowed by the RMCP host-validation middleware.
 # YARR_MCP_ALLOWED_HOSTS env var (comma-separated) overrides this.

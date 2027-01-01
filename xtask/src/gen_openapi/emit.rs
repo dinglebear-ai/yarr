@@ -56,9 +56,10 @@ pub(super) fn emit_rust(service: &str, operations: &[OperationOut], types: &[Typ
     for output_type in types {
         let _ = writeln!(
             output,
-            "    TypeDef {{ name: \"{}\", ts: \"{}\" }},",
+            "    TypeDef {{ name: \"{}\", ts: \"{}\", schema: \"{}\" }},",
             esc(&output_type.name),
-            esc(&output_type.ts)
+            esc(&output_type.ts),
+            esc(&output_type.schema)
         );
     }
     let _ = writeln!(output, "];");

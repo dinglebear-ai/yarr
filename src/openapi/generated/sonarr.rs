@@ -8158,569 +8158,711 @@ pub static TYPES: &[TypeDef] = &[
     TypeDef {
         name: "AddSeriesOptions",
         ts: "export interface AddSeriesOptions {\n  ignoreEpisodesWithFiles?: boolean;\n  ignoreEpisodesWithoutFiles?: boolean;\n  monitor?: MonitorTypes;\n  searchForCutoffUnmetEpisodes?: boolean;\n  searchForMissingEpisodes?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ignoreEpisodesWithFiles\":{\"type\":\"boolean\"},\"ignoreEpisodesWithoutFiles\":{\"type\":\"boolean\"},\"monitor\":{\"$ref\":\"#/components/schemas/MonitorTypes\"},\"searchForCutoffUnmetEpisodes\":{\"type\":\"boolean\"},\"searchForMissingEpisodes\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "AlternateTitleResource",
         ts: "export interface AlternateTitleResource {\n  comment?: string | null;\n  sceneOrigin?: string | null;\n  sceneSeasonNumber?: number | null;\n  seasonNumber?: number | null;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"comment\":{\"nullable\":true,\"type\":\"string\"},\"sceneOrigin\":{\"nullable\":true,\"type\":\"string\"},\"sceneSeasonNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"seasonNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ApiInfoResource",
         ts: "export interface ApiInfoResource {\n  current?: string | null;\n  deprecated?: string[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"current\":{\"nullable\":true,\"type\":\"string\"},\"deprecated\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ApplyTags",
         ts: "export type ApplyTags = \"add\" | \"remove\" | \"replace\";",
+        schema: "{\"enum\":[\"add\",\"remove\",\"replace\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AuthenticationRequiredType",
         ts: "export type AuthenticationRequiredType = \"enabled\" | \"disabledForLocalAddresses\" | \"disabledForLocalhost\";",
+        schema: "{\"enum\":[\"enabled\",\"disabledForLocalAddresses\",\"disabledForLocalhost\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AuthenticationType",
         ts: "export type AuthenticationType = \"none\" | \"basic\" | \"forms\" | \"external\" | \"oidc\";",
+        schema: "{\"enum\":[\"none\",\"basic\",\"forms\",\"external\",\"oidc\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AutoTaggingResource",
         ts: "export interface AutoTaggingResource {\n  id?: number;\n  name?: string | null;\n  removeTagsAutomatically?: boolean;\n  specifications?: AutoTaggingSpecificationSchema[] | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"removeTagsAutomatically\":{\"type\":\"boolean\"},\"specifications\":{\"items\":{\"$ref\":\"#/components/schemas/AutoTaggingSpecificationSchema\"},\"nullable\":true,\"type\":\"array\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "AutoTaggingSpecificationSchema",
         ts: "export interface AutoTaggingSpecificationSchema {\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  name?: string | null;\n  negate?: boolean;\n  required?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"negate\":{\"type\":\"boolean\"},\"required\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BackupResource",
         ts: "export interface BackupResource {\n  id?: number;\n  name?: string | null;\n  path?: string | null;\n  size?: number;\n  time?: string;\n  type?: BackupType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"},\"time\":{\"format\":\"date-time\",\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/BackupType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BackupType",
         ts: "export type BackupType = \"scheduled\" | \"manual\" | \"update\";",
+        schema: "{\"enum\":[\"scheduled\",\"manual\",\"update\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "BlocklistBulkResource",
         ts: "export interface BlocklistBulkResource {\n  ids?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BlocklistResource",
         ts: "export interface BlocklistResource {\n  customFormats?: CustomFormatResource[] | null;\n  date?: string;\n  episodeIds?: number[] | null;\n  id?: number;\n  indexer?: string | null;\n  languages?: Language[] | null;\n  message?: string | null;\n  protocol?: DownloadProtocol;\n  quality?: QualityModel;\n  series?: SeriesResource;\n  seriesId?: number;\n  sourceTitle?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"date\":{\"format\":\"date-time\",\"type\":\"string\"},\"episodeIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexer\":{\"nullable\":true,\"type\":\"string\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"series\":{\"$ref\":\"#/components/schemas/SeriesResource\"},\"seriesId\":{\"format\":\"int32\",\"type\":\"integer\"},\"sourceTitle\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BlocklistResourcePagingResource",
         ts: "export interface BlocklistResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: BlocklistResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/BlocklistResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CertificateValidationType",
         ts: "export type CertificateValidationType = \"enabled\" | \"disabledForLocalAddresses\" | \"disabled\";",
+        schema: "{\"enum\":[\"enabled\",\"disabledForLocalAddresses\",\"disabled\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Command",
         ts: "export interface Command {\n  clientUserAgent?: string | null;\n  completionMessage?: string | null;\n  isExclusive?: boolean;\n  isLongRunning?: boolean;\n  lastExecutionTime?: string | null;\n  lastStartTime?: string | null;\n  name?: string | null;\n  requiresDiskAccess?: boolean;\n  sendUpdatesToClient?: boolean;\n  suppressMessages?: boolean;\n  trigger?: CommandTrigger;\n  updateScheduledTask?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"clientUserAgent\":{\"nullable\":true,\"type\":\"string\"},\"completionMessage\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"isExclusive\":{\"readOnly\":true,\"type\":\"boolean\"},\"isLongRunning\":{\"readOnly\":true,\"type\":\"boolean\"},\"lastExecutionTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"lastStartTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"requiresDiskAccess\":{\"readOnly\":true,\"type\":\"boolean\"},\"sendUpdatesToClient\":{\"type\":\"boolean\"},\"suppressMessages\":{\"type\":\"boolean\"},\"trigger\":{\"$ref\":\"#/components/schemas/CommandTrigger\"},\"updateScheduledTask\":{\"readOnly\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CommandPriority",
         ts: "export type CommandPriority = \"normal\" | \"high\" | \"low\";",
+        schema: "{\"enum\":[\"normal\",\"high\",\"low\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CommandResource",
         ts: "export interface CommandResource {\n  body?: Command;\n  clientUserAgent?: string | null;\n  commandName?: string | null;\n  duration?: string | null;\n  ended?: string | null;\n  exception?: string | null;\n  id?: number;\n  lastExecutionTime?: string | null;\n  message?: string | null;\n  name?: string | null;\n  priority?: CommandPriority;\n  queued?: string;\n  result?: CommandResult;\n  sendUpdatesToClient?: boolean;\n  started?: string | null;\n  stateChangeTime?: string | null;\n  status?: CommandStatus;\n  trigger?: CommandTrigger;\n  updateScheduledTask?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"body\":{\"$ref\":\"#/components/schemas/Command\"},\"clientUserAgent\":{\"nullable\":true,\"type\":\"string\"},\"commandName\":{\"nullable\":true,\"type\":\"string\"},\"duration\":{\"format\":\"date-span\",\"nullable\":true,\"type\":\"string\"},\"ended\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"exception\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastExecutionTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"priority\":{\"$ref\":\"#/components/schemas/CommandPriority\"},\"queued\":{\"format\":\"date-time\",\"type\":\"string\"},\"result\":{\"$ref\":\"#/components/schemas/CommandResult\"},\"sendUpdatesToClient\":{\"type\":\"boolean\"},\"started\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"stateChangeTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"status\":{\"$ref\":\"#/components/schemas/CommandStatus\"},\"trigger\":{\"$ref\":\"#/components/schemas/CommandTrigger\"},\"updateScheduledTask\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CommandResult",
         ts: "export type CommandResult = \"unknown\" | \"successful\" | \"unsuccessful\" | \"indeterminate\";",
+        schema: "{\"enum\":[\"unknown\",\"successful\",\"unsuccessful\",\"indeterminate\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CommandStatus",
         ts: "export type CommandStatus = \"queued\" | \"started\" | \"completed\" | \"failed\" | \"aborted\" | \"cancelled\" | \"orphaned\";",
+        schema: "{\"enum\":[\"queued\",\"started\",\"completed\",\"failed\",\"aborted\",\"cancelled\",\"orphaned\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CommandTrigger",
         ts: "export type CommandTrigger = \"unspecified\" | \"manual\" | \"scheduled\";",
+        schema: "{\"enum\":[\"unspecified\",\"manual\",\"scheduled\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CustomFilterResource",
         ts: "export interface CustomFilterResource {\n  filters?: Record<string, unknown>[] | null;\n  id?: number;\n  label?: string | null;\n  type?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"filters\":{\"items\":{\"additionalProperties\":{},\"type\":\"object\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CustomFormatBulkResource",
         ts: "export interface CustomFormatBulkResource {\n  ids?: number[] | null;\n  includeCustomFormatWhenRenaming?: boolean | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"includeCustomFormatWhenRenaming\":{\"nullable\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CustomFormatResource",
         ts: "export interface CustomFormatResource {\n  id?: number;\n  includeCustomFormatWhenRenaming?: boolean | null;\n  name?: string | null;\n  specifications?: CustomFormatSpecificationSchema[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"includeCustomFormatWhenRenaming\":{\"nullable\":true,\"type\":\"boolean\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"specifications\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatSpecificationSchema\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CustomFormatSpecificationSchema",
         ts: "export interface CustomFormatSpecificationSchema {\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  name?: string | null;\n  negate?: boolean;\n  presets?: CustomFormatSpecificationSchema[] | null;\n  required?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"negate\":{\"type\":\"boolean\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatSpecificationSchema\"},\"nullable\":true,\"type\":\"array\"},\"required\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DatabaseType",
         ts: "export type DatabaseType = \"sqLite\" | \"postgreSQL\";",
+        schema: "{\"enum\":[\"sqLite\",\"postgreSQL\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "DelayProfileResource",
         ts: "export interface DelayProfileResource {\n  bypassIfAboveCustomFormatScore?: boolean;\n  bypassIfHighestQuality?: boolean;\n  enableTorrent?: boolean;\n  enableUsenet?: boolean;\n  id?: number;\n  minimumCustomFormatScore?: number;\n  order?: number;\n  preferredProtocol?: DownloadProtocol;\n  tags?: number[] | null;\n  torrentDelay?: number;\n  usenetDelay?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"bypassIfAboveCustomFormatScore\":{\"type\":\"boolean\"},\"bypassIfHighestQuality\":{\"type\":\"boolean\"},\"enableTorrent\":{\"type\":\"boolean\"},\"enableUsenet\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"minimumCustomFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"preferredProtocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"torrentDelay\":{\"format\":\"int32\",\"type\":\"integer\"},\"usenetDelay\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DiskSpaceResource",
         ts: "export interface DiskSpaceResource {\n  freeSpace?: number;\n  id?: number;\n  label?: string | null;\n  path?: string | null;\n  totalSpace?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"freeSpace\":{\"format\":\"int64\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"totalSpace\":{\"format\":\"int64\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientBulkResource",
         ts: "export interface DownloadClientBulkResource {\n  applyTags?: ApplyTags;\n  enable?: boolean | null;\n  ids?: number[] | null;\n  priority?: number | null;\n  removeCompletedDownloads?: boolean | null;\n  removeFailedDownloads?: boolean | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"enable\":{\"nullable\":true,\"type\":\"boolean\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"removeCompletedDownloads\":{\"nullable\":true,\"type\":\"boolean\"},\"removeFailedDownloads\":{\"nullable\":true,\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientConfigResource",
         ts: "export interface DownloadClientConfigResource {\n  autoRedownloadFailed?: boolean;\n  autoRedownloadFailedFromInteractiveSearch?: boolean;\n  downloadClientWorkingFolders?: string | null;\n  enableCompletedDownloadHandling?: boolean;\n  id?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"autoRedownloadFailed\":{\"type\":\"boolean\"},\"autoRedownloadFailedFromInteractiveSearch\":{\"type\":\"boolean\"},\"downloadClientWorkingFolders\":{\"nullable\":true,\"type\":\"string\"},\"enableCompletedDownloadHandling\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientResource",
         ts: "export interface DownloadClientResource {\n  configContract?: string | null;\n  enable?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: DownloadClientResource[] | null;\n  priority?: number;\n  protocol?: DownloadProtocol;\n  removeCompletedDownloads?: boolean;\n  removeFailedDownloads?: boolean;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"enable\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/DownloadClientResource\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"type\":\"integer\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"removeCompletedDownloads\":{\"type\":\"boolean\"},\"removeFailedDownloads\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadProtocol",
         ts: "export type DownloadProtocol = \"unknown\" | \"usenet\" | \"torrent\";",
+        schema: "{\"enum\":[\"unknown\",\"usenet\",\"torrent\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "EpisodeFileListResource",
         ts: "export interface EpisodeFileListResource {\n  episodeFileIds?: number[] | null;\n  languages?: Language[] | null;\n  quality?: QualityModel;\n  releaseGroup?: string | null;\n  sceneName?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"episodeFileIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"sceneName\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "EpisodeFileResource",
         ts: "export interface EpisodeFileResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  dateAdded?: string;\n  id?: number;\n  indexerFlags?: number | null;\n  languages?: Language[] | null;\n  mediaInfo?: MediaInfoResource;\n  path?: string | null;\n  quality?: QualityModel;\n  qualityCutoffNotMet?: boolean;\n  relativePath?: string | null;\n  releaseGroup?: string | null;\n  releaseType?: ReleaseType;\n  sceneName?: string | null;\n  seasonNumber?: number;\n  seriesId?: number;\n  size?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"dateAdded\":{\"format\":\"date-time\",\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerFlags\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"mediaInfo\":{\"$ref\":\"#/components/schemas/MediaInfoResource\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"qualityCutoffNotMet\":{\"type\":\"boolean\"},\"relativePath\":{\"nullable\":true,\"type\":\"string\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"releaseType\":{\"$ref\":\"#/components/schemas/ReleaseType\"},\"sceneName\":{\"nullable\":true,\"type\":\"string\"},\"seasonNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"seriesId\":{\"format\":\"int32\",\"type\":\"integer\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "EpisodeHistoryEventType",
         ts: "export type EpisodeHistoryEventType = \"unknown\" | \"grabbed\" | \"seriesFolderImported\" | \"downloadFolderImported\" | \"downloadFailed\" | \"episodeFileDeleted\" | \"episodeFileRenamed\" | \"downloadIgnored\";",
+        schema: "{\"enum\":[\"unknown\",\"grabbed\",\"seriesFolderImported\",\"downloadFolderImported\",\"downloadFailed\",\"episodeFileDeleted\",\"episodeFileRenamed\",\"downloadIgnored\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "EpisodeResource",
         ts: "export interface EpisodeResource {\n  absoluteEpisodeNumber?: number | null;\n  airDate?: string | null;\n  airDateUtc?: string | null;\n  episodeFile?: EpisodeFileResource;\n  episodeFileId?: number;\n  episodeNumber?: number;\n  finaleType?: string | null;\n  hasFile?: boolean;\n  id?: number;\n  images?: MediaCover[] | null;\n  lastSearchTime?: string | null;\n  monitored?: boolean;\n  overview?: string | null;\n  runtime?: number;\n  sceneAbsoluteEpisodeNumber?: number | null;\n  sceneEpisodeNumber?: number | null;\n  sceneSeasonNumber?: number | null;\n  seasonNumber?: number;\n  series?: SeriesResource;\n  seriesId?: number;\n  title?: string | null;\n  tvdbId?: number;\n  unverifiedSceneNumbering?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"absoluteEpisodeNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"airDate\":{\"nullable\":true,\"type\":\"string\"},\"airDateUtc\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"episodeFile\":{\"$ref\":\"#/components/schemas/EpisodeFileResource\"},\"episodeFileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"episodeNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"finaleType\":{\"nullable\":true,\"type\":\"string\"},\"hasFile\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"lastSearchTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"monitored\":{\"type\":\"boolean\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"runtime\":{\"format\":\"int32\",\"type\":\"integer\"},\"sceneAbsoluteEpisodeNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"sceneEpisodeNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"sceneSeasonNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"seasonNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"series\":{\"$ref\":\"#/components/schemas/SeriesResource\"},\"seriesId\":{\"format\":\"int32\",\"type\":\"integer\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tvdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"unverifiedSceneNumbering\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "EpisodeResourcePagingResource",
         ts: "export interface EpisodeResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: EpisodeResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/EpisodeResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "EpisodeTitleRequiredType",
         ts: "export type EpisodeTitleRequiredType = \"always\" | \"bulkSeasonReleases\" | \"never\";",
+        schema: "{\"enum\":[\"always\",\"bulkSeasonReleases\",\"never\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "EpisodesMonitoredResource",
         ts: "export interface EpisodesMonitoredResource {\n  episodeIds?: number[] | null;\n  monitored?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"episodeIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"monitored\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Field",
         ts: "export interface Field {\n  advanced?: boolean;\n  helpLink?: string | null;\n  helpText?: string | null;\n  helpTextWarning?: string | null;\n  hidden?: string | null;\n  isFloat?: boolean;\n  label?: string | null;\n  name?: string | null;\n  order?: number;\n  placeholder?: string | null;\n  privacy?: PrivacyLevel;\n  section?: string | null;\n  selectOptions?: SelectOption[] | null;\n  selectOptionsProviderAction?: string | null;\n  type?: string | null;\n  unit?: string | null;\n  value?: unknown;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"advanced\":{\"type\":\"boolean\"},\"helpLink\":{\"nullable\":true,\"type\":\"string\"},\"helpText\":{\"nullable\":true,\"type\":\"string\"},\"helpTextWarning\":{\"nullable\":true,\"type\":\"string\"},\"hidden\":{\"nullable\":true,\"type\":\"string\"},\"isFloat\":{\"type\":\"boolean\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"placeholder\":{\"nullable\":true,\"type\":\"string\"},\"privacy\":{\"$ref\":\"#/components/schemas/PrivacyLevel\"},\"section\":{\"nullable\":true,\"type\":\"string\"},\"selectOptions\":{\"items\":{\"$ref\":\"#/components/schemas/SelectOption\"},\"nullable\":true,\"type\":\"array\"},\"selectOptionsProviderAction\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"nullable\":true,\"type\":\"string\"},\"unit\":{\"nullable\":true,\"type\":\"string\"},\"value\":{}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "FileDateType",
         ts: "export type FileDateType = \"none\" | \"localAirDate\" | \"utcAirDate\";",
+        schema: "{\"enum\":[\"none\",\"localAirDate\",\"utcAirDate\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "HealthCheckResult",
         ts: "export type HealthCheckResult = \"ok\" | \"notice\" | \"warning\" | \"error\";",
+        schema: "{\"enum\":[\"ok\",\"notice\",\"warning\",\"error\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "HealthResource",
         ts: "export interface HealthResource {\n  id?: number;\n  message?: string | null;\n  source?: string | null;\n  type?: HealthCheckResult;\n  wikiUrl?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"source\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/HealthCheckResult\"},\"wikiUrl\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HistoryResource",
         ts: "export interface HistoryResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  data?: Record<string, string | null> | null;\n  date?: string;\n  downloadId?: string | null;\n  episode?: EpisodeResource;\n  episodeId?: number;\n  eventType?: EpisodeHistoryEventType;\n  id?: number;\n  languages?: Language[] | null;\n  quality?: QualityModel;\n  qualityCutoffNotMet?: boolean;\n  series?: SeriesResource;\n  seriesId?: number;\n  sourceTitle?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"data\":{\"additionalProperties\":{\"nullable\":true,\"type\":\"string\"},\"nullable\":true,\"type\":\"object\"},\"date\":{\"format\":\"date-time\",\"type\":\"string\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"episode\":{\"$ref\":\"#/components/schemas/EpisodeResource\"},\"episodeId\":{\"format\":\"int32\",\"type\":\"integer\"},\"eventType\":{\"$ref\":\"#/components/schemas/EpisodeHistoryEventType\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"qualityCutoffNotMet\":{\"type\":\"boolean\"},\"series\":{\"$ref\":\"#/components/schemas/SeriesResource\"},\"seriesId\":{\"format\":\"int32\",\"type\":\"integer\"},\"sourceTitle\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HistoryResourcePagingResource",
         ts: "export interface HistoryResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: HistoryResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/HistoryResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HostConfigResource",
         ts: "export interface HostConfigResource {\n  allowedHosts?: string | null;\n  analyticsEnabled?: boolean;\n  apiKey?: string | null;\n  applicationUrl?: string | null;\n  authenticationMethod?: AuthenticationType;\n  authenticationRequired?: AuthenticationRequiredType;\n  backupFolder?: string | null;\n  backupInterval?: number;\n  backupRetention?: number;\n  bindAddress?: string | null;\n  branch?: string | null;\n  certificateValidation?: CertificateValidationType;\n  consoleLogLevel?: string | null;\n  enableSsl?: boolean;\n  id?: number;\n  instanceName?: string | null;\n  launchBrowser?: boolean;\n  logLevel?: string | null;\n  logSizeLimit?: number;\n  oidcAuthority?: string | null;\n  oidcClientId?: string | null;\n  oidcClientSecret?: string | null;\n  oidcProviderName?: string | null;\n  oidcScopes?: string | null;\n  oidcUserIdentifier?: string | null;\n  password?: string | null;\n  passwordConfirmation?: string | null;\n  port?: number;\n  proxyBypassFilter?: string | null;\n  proxyBypassLocalAddresses?: boolean;\n  proxyEnabled?: boolean;\n  proxyHostname?: string | null;\n  proxyPassword?: string | null;\n  proxyPort?: number;\n  proxyType?: ProxyType;\n  proxyUsername?: string | null;\n  sslCertPassword?: string | null;\n  sslCertPath?: string | null;\n  sslKeyPath?: string | null;\n  sslPort?: number;\n  trustCgnatIpAddresses?: boolean;\n  trustedNetworks?: string | null;\n  updateAutomatically?: boolean;\n  updateMechanism?: UpdateMechanism;\n  updateScriptPath?: string | null;\n  urlBase?: string | null;\n  username?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"allowedHosts\":{\"nullable\":true,\"type\":\"string\"},\"analyticsEnabled\":{\"type\":\"boolean\"},\"apiKey\":{\"nullable\":true,\"type\":\"string\"},\"applicationUrl\":{\"nullable\":true,\"type\":\"string\"},\"authenticationMethod\":{\"$ref\":\"#/components/schemas/AuthenticationType\"},\"authenticationRequired\":{\"$ref\":\"#/components/schemas/AuthenticationRequiredType\"},\"backupFolder\":{\"nullable\":true,\"type\":\"string\"},\"backupInterval\":{\"format\":\"int32\",\"type\":\"integer\"},\"backupRetention\":{\"format\":\"int32\",\"type\":\"integer\"},\"bindAddress\":{\"nullable\":true,\"type\":\"string\"},\"branch\":{\"nullable\":true,\"type\":\"string\"},\"certificateValidation\":{\"$ref\":\"#/components/schemas/CertificateValidationType\"},\"consoleLogLevel\":{\"nullable\":true,\"type\":\"string\"},\"enableSsl\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"instanceName\":{\"nullable\":true,\"type\":\"string\"},\"launchBrowser\":{\"type\":\"boolean\"},\"logLevel\":{\"nullable\":true,\"type\":\"string\"},\"logSizeLimit\":{\"format\":\"int32\",\"type\":\"integer\"},\"oidcAuthority\":{\"nullable\":true,\"type\":\"string\"},\"oidcClientId\":{\"nullable\":true,\"type\":\"string\"},\"oidcClientSecret\":{\"nullable\":true,\"type\":\"string\"},\"oidcProviderName\":{\"nullable\":true,\"type\":\"string\"},\"oidcScopes\":{\"nullable\":true,\"type\":\"string\"},\"oidcUserIdentifier\":{\"nullable\":true,\"type\":\"string\"},\"password\":{\"nullable\":true,\"type\":\"string\"},\"passwordConfirmation\":{\"nullable\":true,\"type\":\"string\"},\"port\":{\"format\":\"int32\",\"type\":\"integer\"},\"proxyBypassFilter\":{\"nullable\":true,\"type\":\"string\"},\"proxyBypassLocalAddresses\":{\"type\":\"boolean\"},\"proxyEnabled\":{\"type\":\"boolean\"},\"proxyHostname\":{\"nullable\":true,\"type\":\"string\"},\"proxyPassword\":{\"nullable\":true,\"type\":\"string\"},\"proxyPort\":{\"format\":\"int32\",\"type\":\"integer\"},\"proxyType\":{\"$ref\":\"#/components/schemas/ProxyType\"},\"proxyUsername\":{\"nullable\":true,\"type\":\"string\"},\"sslCertPassword\":{\"nullable\":true,\"type\":\"string\"},\"sslCertPath\":{\"nullable\":true,\"type\":\"string\"},\"sslKeyPath\":{\"nullable\":true,\"type\":\"string\"},\"sslPort\":{\"format\":\"int32\",\"type\":\"integer\"},\"trustCgnatIpAddresses\":{\"type\":\"boolean\"},\"trustedNetworks\":{\"nullable\":true,\"type\":\"string\"},\"updateAutomatically\":{\"type\":\"boolean\"},\"updateMechanism\":{\"$ref\":\"#/components/schemas/UpdateMechanism\"},\"updateScriptPath\":{\"nullable\":true,\"type\":\"string\"},\"urlBase\":{\"nullable\":true,\"type\":\"string\"},\"username\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListBulkResource",
         ts: "export interface ImportListBulkResource {\n  applyTags?: ApplyTags;\n  enableAutomaticAdd?: boolean | null;\n  ids?: number[] | null;\n  qualityProfileId?: number | null;\n  rootFolderPath?: string | null;\n  tagExisting?: TagExistingType;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"enableAutomaticAdd\":{\"nullable\":true,\"type\":\"boolean\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"qualityProfileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"tagExisting\":{\"$ref\":\"#/components/schemas/TagExistingType\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListConfigResource",
         ts: "export interface ImportListConfigResource {\n  id?: number;\n  listSyncLevel?: ListSyncLevelType;\n  listSyncTag?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"listSyncLevel\":{\"$ref\":\"#/components/schemas/ListSyncLevelType\"},\"listSyncTag\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListExclusionBulkResource",
         ts: "export interface ImportListExclusionBulkResource {\n  ids?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListExclusionResource",
         ts: "export interface ImportListExclusionResource {\n  id?: number;\n  title?: string | null;\n  tvdbId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tvdbId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListExclusionResourcePagingResource",
         ts: "export interface ImportListExclusionResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: ImportListExclusionResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/ImportListExclusionResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListResource",
         ts: "export interface ImportListResource {\n  configContract?: string | null;\n  enableAutomaticAdd?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  language?: Language;\n  listOrder?: number;\n  listType?: ImportListType;\n  message?: ProviderMessage;\n  minRefreshInterval?: string;\n  monitorNewItems?: NewItemMonitorTypes;\n  name?: string | null;\n  presets?: ImportListResource[] | null;\n  qualityProfileId?: number;\n  rootFolderPath?: string | null;\n  searchForMissingEpisodes?: boolean;\n  seasonFolder?: boolean;\n  seriesType?: SeriesTypes;\n  shouldMonitor?: MonitorTypes;\n  tagExisting?: TagExistingType;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"enableAutomaticAdd\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"language\":{\"$ref\":\"#/components/schemas/Language\"},\"listOrder\":{\"format\":\"int32\",\"type\":\"integer\"},\"listType\":{\"$ref\":\"#/components/schemas/ImportListType\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"minRefreshInterval\":{\"format\":\"date-span\",\"type\":\"string\"},\"monitorNewItems\":{\"$ref\":\"#/components/schemas/NewItemMonitorTypes\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/ImportListResource\"},\"nullable\":true,\"type\":\"array\"},\"qualityProfileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"searchForMissingEpisodes\":{\"type\":\"boolean\"},\"seasonFolder\":{\"type\":\"boolean\"},\"seriesType\":{\"$ref\":\"#/components/schemas/SeriesTypes\"},\"shouldMonitor\":{\"$ref\":\"#/components/schemas/MonitorTypes\"},\"tagExisting\":{\"$ref\":\"#/components/schemas/TagExistingType\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListType",
         ts: "export type ImportListType = \"program\" | \"plex\" | \"trakt\" | \"simkl\" | \"tmdb\" | \"other\" | \"advanced\";",
+        schema: "{\"enum\":[\"program\",\"plex\",\"trakt\",\"simkl\",\"tmdb\",\"other\",\"advanced\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ImportRejectionResource",
         ts: "export interface ImportRejectionResource {\n  reason?: string | null;\n  type?: RejectionType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"reason\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/RejectionType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerBulkResource",
         ts: "export interface IndexerBulkResource {\n  applyTags?: ApplyTags;\n  enableAutomaticSearch?: boolean | null;\n  enableInteractiveSearch?: boolean | null;\n  enableRss?: boolean | null;\n  ids?: number[] | null;\n  priority?: number | null;\n  seasonSearchMaximumSingleEpisodeAge?: number | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"enableAutomaticSearch\":{\"nullable\":true,\"type\":\"boolean\"},\"enableInteractiveSearch\":{\"nullable\":true,\"type\":\"boolean\"},\"enableRss\":{\"nullable\":true,\"type\":\"boolean\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"seasonSearchMaximumSingleEpisodeAge\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerConfigResource",
         ts: "export interface IndexerConfigResource {\n  id?: number;\n  maximumSize?: number;\n  minimumAge?: number;\n  retention?: number;\n  rssSyncInterval?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"maximumSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"minimumAge\":{\"format\":\"int32\",\"type\":\"integer\"},\"retention\":{\"format\":\"int32\",\"type\":\"integer\"},\"rssSyncInterval\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerFlagResource",
         ts: "export interface IndexerFlagResource {\n  id?: number;\n  name?: string | null;\n  nameLower?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"nameLower\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerResource",
         ts: "export interface IndexerResource {\n  configContract?: string | null;\n  downloadClientId?: number;\n  enableAutomaticSearch?: boolean;\n  enableInteractiveSearch?: boolean;\n  enableRss?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: IndexerResource[] | null;\n  priority?: number;\n  protocol?: DownloadProtocol;\n  seasonSearchMaximumSingleEpisodeAge?: number;\n  supportsRss?: boolean;\n  supportsSearch?: boolean;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"downloadClientId\":{\"format\":\"int32\",\"type\":\"integer\"},\"enableAutomaticSearch\":{\"type\":\"boolean\"},\"enableInteractiveSearch\":{\"type\":\"boolean\"},\"enableRss\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/IndexerResource\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"type\":\"integer\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"seasonSearchMaximumSingleEpisodeAge\":{\"format\":\"int32\",\"type\":\"integer\"},\"supportsRss\":{\"type\":\"boolean\"},\"supportsSearch\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Language",
         ts: "export interface Language {\n  id?: number;\n  name?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LanguageProfileItemResource",
         ts: "export interface LanguageProfileItemResource {\n  allowed?: boolean;\n  id?: number;\n  language?: Language;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"allowed\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"language\":{\"$ref\":\"#/components/schemas/Language\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LanguageProfileResource",
         ts: "export interface LanguageProfileResource {\n  cutoff?: Language;\n  id?: number;\n  languages?: LanguageProfileItemResource[] | null;\n  name?: string | null;\n  upgradeAllowed?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"cutoff\":{\"$ref\":\"#/components/schemas/Language\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/LanguageProfileItemResource\"},\"nullable\":true,\"type\":\"array\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"upgradeAllowed\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LanguageResource",
         ts: "export interface LanguageResource {\n  id?: number;\n  name?: string | null;\n  nameLower?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"nameLower\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ListSyncLevelType",
         ts: "export type ListSyncLevelType = \"disabled\" | \"logOnly\" | \"keepAndUnmonitor\" | \"keepAndTag\";",
+        schema: "{\"enum\":[\"disabled\",\"logOnly\",\"keepAndUnmonitor\",\"keepAndTag\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "LocalizationLanguageResource",
         ts: "export interface LocalizationLanguageResource {\n  identifier?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"identifier\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LocalizationResource",
         ts: "export interface LocalizationResource {\n  id?: number;\n  strings?: Record<string, string | null> | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"strings\":{\"additionalProperties\":{\"nullable\":true,\"type\":\"string\"},\"nullable\":true,\"type\":\"object\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogFileResource",
         ts: "export interface LogFileResource {\n  contentsUrl?: string | null;\n  downloadUrl?: string | null;\n  filename?: string | null;\n  id?: number;\n  lastWriteTime?: string;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"contentsUrl\":{\"nullable\":true,\"type\":\"string\"},\"downloadUrl\":{\"nullable\":true,\"type\":\"string\"},\"filename\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastWriteTime\":{\"format\":\"date-time\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogResource",
         ts: "export interface LogResource {\n  exception?: string | null;\n  exceptionType?: string | null;\n  id?: number;\n  level?: string | null;\n  logger?: string | null;\n  message?: string | null;\n  method?: string | null;\n  time?: string;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"exception\":{\"nullable\":true,\"type\":\"string\"},\"exceptionType\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"level\":{\"nullable\":true,\"type\":\"string\"},\"logger\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"method\":{\"nullable\":true,\"type\":\"string\"},\"time\":{\"format\":\"date-time\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogResourcePagingResource",
         ts: "export interface LogResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: LogResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/LogResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ManualImportReprocessResource",
         ts: "export interface ManualImportReprocessResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  downloadId?: string | null;\n  episodeIds?: number[] | null;\n  episodes?: EpisodeResource[] | null;\n  id?: number;\n  indexerFlags?: number;\n  languages?: Language[] | null;\n  path?: string | null;\n  quality?: QualityModel;\n  rejections?: ImportRejectionResource[] | null;\n  releaseGroup?: string | null;\n  releaseType?: ReleaseType;\n  seasonNumber?: number | null;\n  seriesId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"episodeIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"episodes\":{\"items\":{\"$ref\":\"#/components/schemas/EpisodeResource\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerFlags\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"rejections\":{\"items\":{\"$ref\":\"#/components/schemas/ImportRejectionResource\"},\"nullable\":true,\"type\":\"array\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"releaseType\":{\"$ref\":\"#/components/schemas/ReleaseType\"},\"seasonNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"seriesId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ManualImportResource",
         ts: "export interface ManualImportResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  downloadId?: string | null;\n  episodeFileId?: number | null;\n  episodes?: EpisodeResource[] | null;\n  folderName?: string | null;\n  id?: number;\n  indexerFlags?: number;\n  languages?: Language[] | null;\n  name?: string | null;\n  path?: string | null;\n  quality?: QualityModel;\n  qualityWeight?: number;\n  rejections?: ImportRejectionResource[] | null;\n  relativePath?: string | null;\n  releaseGroup?: string | null;\n  releaseType?: ReleaseType;\n  seasonNumber?: number | null;\n  series?: SeriesResource;\n  size?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"episodeFileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"episodes\":{\"items\":{\"$ref\":\"#/components/schemas/EpisodeResource\"},\"nullable\":true,\"type\":\"array\"},\"folderName\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerFlags\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"qualityWeight\":{\"format\":\"int32\",\"type\":\"integer\"},\"rejections\":{\"items\":{\"$ref\":\"#/components/schemas/ImportRejectionResource\"},\"nullable\":true,\"type\":\"array\"},\"relativePath\":{\"nullable\":true,\"type\":\"string\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"releaseType\":{\"$ref\":\"#/components/schemas/ReleaseType\"},\"seasonNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"series\":{\"$ref\":\"#/components/schemas/SeriesResource\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaCover",
         ts: "export interface MediaCover {\n  coverType?: MediaCoverTypes;\n  remoteUrl?: string | null;\n  url?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"coverType\":{\"$ref\":\"#/components/schemas/MediaCoverTypes\"},\"remoteUrl\":{\"nullable\":true,\"type\":\"string\"},\"url\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaCoverTypes",
         ts: "export type MediaCoverTypes = \"unknown\" | \"poster\" | \"banner\" | \"fanart\" | \"screenshot\" | \"headshot\" | \"clearlogo\";",
+        schema: "{\"enum\":[\"unknown\",\"poster\",\"banner\",\"fanart\",\"screenshot\",\"headshot\",\"clearlogo\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MediaInfoResource",
         ts: "export interface MediaInfoResource {\n  audioBitrate?: number;\n  audioChannels?: number;\n  audioCodec?: string | null;\n  audioLanguages?: string | null;\n  audioStreamCount?: number;\n  id?: number;\n  resolution?: string | null;\n  runTime?: string | null;\n  scanType?: string | null;\n  subtitles?: string | null;\n  videoBitDepth?: number;\n  videoBitrate?: number;\n  videoCodec?: string | null;\n  videoDynamicRange?: string | null;\n  videoDynamicRangeType?: string | null;\n  videoFps?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"audioBitrate\":{\"format\":\"int64\",\"type\":\"integer\"},\"audioChannels\":{\"format\":\"double\",\"type\":\"number\"},\"audioCodec\":{\"nullable\":true,\"type\":\"string\"},\"audioLanguages\":{\"nullable\":true,\"type\":\"string\"},\"audioStreamCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"resolution\":{\"nullable\":true,\"type\":\"string\"},\"runTime\":{\"nullable\":true,\"type\":\"string\"},\"scanType\":{\"nullable\":true,\"type\":\"string\"},\"subtitles\":{\"nullable\":true,\"type\":\"string\"},\"videoBitDepth\":{\"format\":\"int32\",\"type\":\"integer\"},\"videoBitrate\":{\"format\":\"int64\",\"type\":\"integer\"},\"videoCodec\":{\"nullable\":true,\"type\":\"string\"},\"videoDynamicRange\":{\"nullable\":true,\"type\":\"string\"},\"videoDynamicRangeType\":{\"nullable\":true,\"type\":\"string\"},\"videoFps\":{\"format\":\"double\",\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaManagementConfigResource",
         ts: "export interface MediaManagementConfigResource {\n  autoUnmonitorPreviouslyDownloadedEpisodes?: boolean;\n  chmodFolder?: string | null;\n  chownGroup?: string | null;\n  copyUsingHardlinks?: boolean;\n  createEmptySeriesFolders?: boolean;\n  deleteEmptyFolders?: boolean;\n  downloadPropersAndRepacks?: ProperDownloadTypes;\n  enableMediaInfo?: boolean;\n  episodeTitleRequired?: EpisodeTitleRequiredType;\n  extraFileExtensions?: string | null;\n  fileDate?: FileDateType;\n  id?: number;\n  importExtraFiles?: boolean;\n  minimumFreeSpaceWhenImporting?: number;\n  recycleBin?: string | null;\n  recycleBinCleanupDays?: number;\n  rescanAfterRefresh?: RescanAfterRefreshType;\n  scriptImportPath?: string | null;\n  seasonPackUpgrade?: SeasonPackUpgradeType;\n  seasonPackUpgradeThreshold?: number;\n  setPermissionsLinux?: boolean;\n  skipFreeSpaceCheckWhenGrabbing?: boolean;\n  skipFreeSpaceCheckWhenImporting?: boolean;\n  useScriptImport?: boolean;\n  userRejectedExtensions?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"autoUnmonitorPreviouslyDownloadedEpisodes\":{\"type\":\"boolean\"},\"chmodFolder\":{\"nullable\":true,\"type\":\"string\"},\"chownGroup\":{\"nullable\":true,\"type\":\"string\"},\"copyUsingHardlinks\":{\"type\":\"boolean\"},\"createEmptySeriesFolders\":{\"type\":\"boolean\"},\"deleteEmptyFolders\":{\"type\":\"boolean\"},\"downloadPropersAndRepacks\":{\"$ref\":\"#/components/schemas/ProperDownloadTypes\"},\"enableMediaInfo\":{\"type\":\"boolean\"},\"episodeTitleRequired\":{\"$ref\":\"#/components/schemas/EpisodeTitleRequiredType\"},\"extraFileExtensions\":{\"nullable\":true,\"type\":\"string\"},\"fileDate\":{\"$ref\":\"#/components/schemas/FileDateType\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"importExtraFiles\":{\"type\":\"boolean\"},\"minimumFreeSpaceWhenImporting\":{\"format\":\"int32\",\"type\":\"integer\"},\"recycleBin\":{\"nullable\":true,\"type\":\"string\"},\"recycleBinCleanupDays\":{\"format\":\"int32\",\"type\":\"integer\"},\"rescanAfterRefresh\":{\"$ref\":\"#/components/schemas/RescanAfterRefreshType\"},\"scriptImportPath\":{\"nullable\":true,\"type\":\"string\"},\"seasonPackUpgrade\":{\"$ref\":\"#/components/schemas/SeasonPackUpgradeType\"},\"seasonPackUpgradeThreshold\":{\"format\":\"double\",\"type\":\"number\"},\"setPermissionsLinux\":{\"type\":\"boolean\"},\"skipFreeSpaceCheckWhenGrabbing\":{\"type\":\"boolean\"},\"skipFreeSpaceCheckWhenImporting\":{\"type\":\"boolean\"},\"useScriptImport\":{\"type\":\"boolean\"},\"userRejectedExtensions\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MetadataResource",
         ts: "export interface MetadataResource {\n  configContract?: string | null;\n  enable?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: MetadataResource[] | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"enable\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/MetadataResource\"},\"nullable\":true,\"type\":\"array\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MonitorTypes",
         ts: "export type MonitorTypes = \"unknown\" | \"all\" | \"future\" | \"missing\" | \"existing\" | \"firstSeason\" | \"lastSeason\" | \"latestSeason\" | \"pilot\" | \"recent\" | \"monitorSpecials\" | \"unmonitorSpecials\" | \"none\" | \"skip\";",
+        schema: "{\"enum\":[\"unknown\",\"all\",\"future\",\"missing\",\"existing\",\"firstSeason\",\"lastSeason\",\"latestSeason\",\"pilot\",\"recent\",\"monitorSpecials\",\"unmonitorSpecials\",\"none\",\"skip\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MonitoringOptions",
         ts: "export interface MonitoringOptions {\n  ignoreEpisodesWithFiles?: boolean;\n  ignoreEpisodesWithoutFiles?: boolean;\n  monitor?: MonitorTypes;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ignoreEpisodesWithFiles\":{\"type\":\"boolean\"},\"ignoreEpisodesWithoutFiles\":{\"type\":\"boolean\"},\"monitor\":{\"$ref\":\"#/components/schemas/MonitorTypes\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NamingConfigResource",
         ts: "export interface NamingConfigResource {\n  animeEpisodeFormat?: string | null;\n  colonReplacementFormat?: number;\n  customColonReplacementFormat?: string | null;\n  dailyEpisodeFormat?: string | null;\n  id?: number;\n  multiEpisodeStyle?: number;\n  renameEpisodes?: boolean;\n  replaceIllegalCharacters?: boolean;\n  seasonFolderFormat?: string | null;\n  seriesFolderFormat?: string | null;\n  specialsFolderFormat?: string | null;\n  standardEpisodeFormat?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"animeEpisodeFormat\":{\"nullable\":true,\"type\":\"string\"},\"colonReplacementFormat\":{\"format\":\"int32\",\"type\":\"integer\"},\"customColonReplacementFormat\":{\"nullable\":true,\"type\":\"string\"},\"dailyEpisodeFormat\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"multiEpisodeStyle\":{\"format\":\"int32\",\"type\":\"integer\"},\"renameEpisodes\":{\"type\":\"boolean\"},\"replaceIllegalCharacters\":{\"type\":\"boolean\"},\"seasonFolderFormat\":{\"nullable\":true,\"type\":\"string\"},\"seriesFolderFormat\":{\"nullable\":true,\"type\":\"string\"},\"specialsFolderFormat\":{\"nullable\":true,\"type\":\"string\"},\"standardEpisodeFormat\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NewItemMonitorTypes",
         ts: "export type NewItemMonitorTypes = \"all\" | \"none\";",
+        schema: "{\"enum\":[\"all\",\"none\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "NotificationResource",
         ts: "export interface NotificationResource {\n  configContract?: string | null;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  includeHealthWarnings?: boolean;\n  infoLink?: string | null;\n  link?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  onApplicationUpdate?: boolean;\n  onDownload?: boolean;\n  onEpisodeFileDelete?: boolean;\n  onEpisodeFileDeleteForUpgrade?: boolean;\n  onGrab?: boolean;\n  onHealthIssue?: boolean;\n  onHealthRestored?: boolean;\n  onImportComplete?: boolean;\n  onManualInteractionRequired?: boolean;\n  onRename?: boolean;\n  onSeriesAdd?: boolean;\n  onSeriesDelete?: boolean;\n  onUpgrade?: boolean;\n  presets?: NotificationResource[] | null;\n  supportsOnApplicationUpdate?: boolean;\n  supportsOnDownload?: boolean;\n  supportsOnEpisodeFileDelete?: boolean;\n  supportsOnEpisodeFileDeleteForUpgrade?: boolean;\n  supportsOnGrab?: boolean;\n  supportsOnHealthIssue?: boolean;\n  supportsOnHealthRestored?: boolean;\n  supportsOnImportComplete?: boolean;\n  supportsOnManualInteractionRequired?: boolean;\n  supportsOnRename?: boolean;\n  supportsOnSeriesAdd?: boolean;\n  supportsOnSeriesDelete?: boolean;\n  supportsOnUpgrade?: boolean;\n  tags?: number[] | null;\n  testCommand?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"includeHealthWarnings\":{\"type\":\"boolean\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"link\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"onApplicationUpdate\":{\"type\":\"boolean\"},\"onDownload\":{\"type\":\"boolean\"},\"onEpisodeFileDelete\":{\"type\":\"boolean\"},\"onEpisodeFileDeleteForUpgrade\":{\"type\":\"boolean\"},\"onGrab\":{\"type\":\"boolean\"},\"onHealthIssue\":{\"type\":\"boolean\"},\"onHealthRestored\":{\"type\":\"boolean\"},\"onImportComplete\":{\"type\":\"boolean\"},\"onManualInteractionRequired\":{\"type\":\"boolean\"},\"onRename\":{\"type\":\"boolean\"},\"onSeriesAdd\":{\"type\":\"boolean\"},\"onSeriesDelete\":{\"type\":\"boolean\"},\"onUpgrade\":{\"type\":\"boolean\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/NotificationResource\"},\"nullable\":true,\"type\":\"array\"},\"supportsOnApplicationUpdate\":{\"type\":\"boolean\"},\"supportsOnDownload\":{\"type\":\"boolean\"},\"supportsOnEpisodeFileDelete\":{\"type\":\"boolean\"},\"supportsOnEpisodeFileDeleteForUpgrade\":{\"type\":\"boolean\"},\"supportsOnGrab\":{\"type\":\"boolean\"},\"supportsOnHealthIssue\":{\"type\":\"boolean\"},\"supportsOnHealthRestored\":{\"type\":\"boolean\"},\"supportsOnImportComplete\":{\"type\":\"boolean\"},\"supportsOnManualInteractionRequired\":{\"type\":\"boolean\"},\"supportsOnRename\":{\"type\":\"boolean\"},\"supportsOnSeriesAdd\":{\"type\":\"boolean\"},\"supportsOnSeriesDelete\":{\"type\":\"boolean\"},\"supportsOnUpgrade\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"testCommand\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ParseResource",
         ts: "export interface ParseResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  episodes?: EpisodeResource[] | null;\n  id?: number;\n  languages?: Language[] | null;\n  parsedEpisodeInfo?: ParsedEpisodeInfoResource;\n  series?: SeriesResource;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"episodes\":{\"items\":{\"$ref\":\"#/components/schemas/EpisodeResource\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"parsedEpisodeInfo\":{\"$ref\":\"#/components/schemas/ParsedEpisodeInfoResource\"},\"series\":{\"$ref\":\"#/components/schemas/SeriesResource\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ParsedEpisodeInfoResource",
         ts: "export interface ParsedEpisodeInfoResource {\n  absoluteEpisodeNumbers?: number[] | null;\n  airDate?: string | null;\n  dailyPart?: number | null;\n  episodeNumbers?: number[] | null;\n  fullSeason?: boolean;\n  isAbsoluteNumbering?: boolean;\n  isDaily?: boolean;\n  isMiniSeries?: boolean;\n  isMultiSeason?: boolean;\n  isPartialSeason?: boolean;\n  isPossibleSceneSeasonSpecial?: boolean;\n  isPossibleSpecialEpisode?: boolean;\n  isSeasonExtra?: boolean;\n  isSplitEpisode?: boolean;\n  languages?: Language[] | null;\n  quality?: QualityModel;\n  releaseGroup?: string | null;\n  releaseHash?: string | null;\n  releaseTitle?: string | null;\n  releaseTokens?: string | null;\n  releaseType?: ReleaseType;\n  seasonNumber?: number;\n  seasonNumbers?: number[] | null;\n  seasonPart?: number;\n  seriesTitle?: string | null;\n  seriesTitleInfo?: SeriesTitleInfo;\n  special?: boolean;\n  specialAbsoluteEpisodeNumbers?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"absoluteEpisodeNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"airDate\":{\"nullable\":true,\"type\":\"string\"},\"dailyPart\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"episodeNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"fullSeason\":{\"type\":\"boolean\"},\"isAbsoluteNumbering\":{\"type\":\"boolean\"},\"isDaily\":{\"type\":\"boolean\"},\"isMiniSeries\":{\"type\":\"boolean\"},\"isMultiSeason\":{\"type\":\"boolean\"},\"isPartialSeason\":{\"type\":\"boolean\"},\"isPossibleSceneSeasonSpecial\":{\"type\":\"boolean\"},\"isPossibleSpecialEpisode\":{\"type\":\"boolean\"},\"isSeasonExtra\":{\"type\":\"boolean\"},\"isSplitEpisode\":{\"type\":\"boolean\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"releaseHash\":{\"nullable\":true,\"type\":\"string\"},\"releaseTitle\":{\"nullable\":true,\"type\":\"string\"},\"releaseTokens\":{\"nullable\":true,\"type\":\"string\"},\"releaseType\":{\"$ref\":\"#/components/schemas/ReleaseType\"},\"seasonNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"seasonNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"seasonPart\":{\"format\":\"int32\",\"type\":\"integer\"},\"seriesTitle\":{\"nullable\":true,\"type\":\"string\"},\"seriesTitleInfo\":{\"$ref\":\"#/components/schemas/SeriesTitleInfo\"},\"special\":{\"type\":\"boolean\"},\"specialAbsoluteEpisodeNumbers\":{\"items\":{\"format\":\"double\",\"type\":\"number\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PingResource",
         ts: "export interface PingResource {\n  status?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"status\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PrivacyLevel",
         ts: "export type PrivacyLevel = \"normal\" | \"password\" | \"apiKey\" | \"userName\";",
+        schema: "{\"enum\":[\"normal\",\"password\",\"apiKey\",\"userName\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ProblemDetails",
         ts: "export interface ProblemDetails {\n  detail?: string | null;\n  instance?: string | null;\n  status?: number | null;\n  title?: string | null;\n  type?: string | null;\n  [key: string]: unknown;\n}",
+        schema: "{\"additionalProperties\":{},\"properties\":{\"detail\":{\"nullable\":true,\"type\":\"string\"},\"instance\":{\"nullable\":true,\"type\":\"string\"},\"status\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProfileFormatItemResource",
         ts: "export interface ProfileFormatItemResource {\n  format?: number;\n  id?: number;\n  name?: string | null;\n  score?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"format\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"score\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProperDownloadTypes",
         ts: "export type ProperDownloadTypes = \"preferAndUpgrade\" | \"doNotUpgrade\" | \"doNotPrefer\";",
+        schema: "{\"enum\":[\"preferAndUpgrade\",\"doNotUpgrade\",\"doNotPrefer\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ProviderMessage",
         ts: "export interface ProviderMessage {\n  message?: string | null;\n  type?: ProviderMessageType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"message\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/ProviderMessageType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProviderMessageType",
         ts: "export type ProviderMessageType = \"info\" | \"warning\" | \"error\";",
+        schema: "{\"enum\":[\"info\",\"warning\",\"error\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ProxyType",
         ts: "export type ProxyType = \"http\" | \"socks4\" | \"socks5\";",
+        schema: "{\"enum\":[\"http\",\"socks4\",\"socks5\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Quality",
         ts: "export interface Quality {\n  id?: number;\n  name?: string | null;\n  resolution?: number;\n  source?: QualitySource;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"resolution\":{\"format\":\"int32\",\"type\":\"integer\"},\"source\":{\"$ref\":\"#/components/schemas/QualitySource\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityDefinitionLimitsResource",
         ts: "export interface QualityDefinitionLimitsResource {\n  max?: number;\n  min?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"max\":{\"format\":\"int32\",\"type\":\"integer\"},\"min\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityDefinitionResource",
         ts: "export interface QualityDefinitionResource {\n  id?: number;\n  maxSize?: number | null;\n  minSize?: number | null;\n  preferredSize?: number | null;\n  quality?: Quality;\n  title?: string | null;\n  weight?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"maxSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"minSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"preferredSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"quality\":{\"$ref\":\"#/components/schemas/Quality\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"weight\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityModel",
         ts: "export interface QualityModel {\n  quality?: Quality;\n  revision?: Revision;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"quality\":{\"$ref\":\"#/components/schemas/Quality\"},\"revision\":{\"$ref\":\"#/components/schemas/Revision\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityProfileQualityItemResource",
         ts: "export interface QualityProfileQualityItemResource {\n  allowed?: boolean;\n  id?: number;\n  items?: QualityProfileQualityItemResource[] | null;\n  maxSize?: number | null;\n  minSize?: number | null;\n  name?: string | null;\n  preferredSize?: number | null;\n  quality?: Quality;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"allowed\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"items\":{\"items\":{\"$ref\":\"#/components/schemas/QualityProfileQualityItemResource\"},\"nullable\":true,\"type\":\"array\"},\"maxSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"minSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"preferredSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"quality\":{\"$ref\":\"#/components/schemas/Quality\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityProfileResource",
         ts: "export interface QualityProfileResource {\n  cutoff?: number;\n  cutoffFormatScore?: number;\n  formatItems?: ProfileFormatItemResource[] | null;\n  id?: number;\n  items?: QualityProfileQualityItemResource[] | null;\n  minFormatScore?: number;\n  minUpgradeFormatScore?: number;\n  name?: string | null;\n  upgradeAllowed?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"cutoff\":{\"format\":\"int32\",\"type\":\"integer\"},\"cutoffFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"formatItems\":{\"items\":{\"$ref\":\"#/components/schemas/ProfileFormatItemResource\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"items\":{\"items\":{\"$ref\":\"#/components/schemas/QualityProfileQualityItemResource\"},\"nullable\":true,\"type\":\"array\"},\"minFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"minUpgradeFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"upgradeAllowed\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualitySource",
         ts: "export type QualitySource = \"unknown\" | \"television\" | \"televisionRaw\" | \"web\" | \"webRip\" | \"dvd\" | \"bluray\" | \"blurayRaw\";",
+        schema: "{\"enum\":[\"unknown\",\"television\",\"televisionRaw\",\"web\",\"webRip\",\"dvd\",\"bluray\",\"blurayRaw\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "QueueBulkResource",
         ts: "export interface QueueBulkResource {\n  ids?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QueueResource",
         ts: "export interface QueueResource {\n  added?: string | null;\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  downloadClient?: string | null;\n  downloadClientHasPostImportCategory?: boolean;\n  downloadId?: string | null;\n  episode?: EpisodeResource;\n  episodeHasFile?: boolean;\n  episodeId?: number | null;\n  errorMessage?: string | null;\n  estimatedCompletionTime?: string | null;\n  id?: number;\n  indexer?: string | null;\n  languages?: Language[] | null;\n  outputPath?: string | null;\n  protocol?: DownloadProtocol;\n  quality?: QualityModel;\n  seasonNumber?: number | null;\n  series?: SeriesResource;\n  seriesId?: number | null;\n  size?: number;\n  sizeleft?: number;\n  status?: QueueStatus;\n  statusMessages?: TrackedDownloadStatusMessage[] | null;\n  timeleft?: string | null;\n  title?: string | null;\n  trackedDownloadState?: TrackedDownloadState;\n  trackedDownloadStatus?: TrackedDownloadStatus;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"added\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"downloadClient\":{\"nullable\":true,\"type\":\"string\"},\"downloadClientHasPostImportCategory\":{\"type\":\"boolean\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"episode\":{\"$ref\":\"#/components/schemas/EpisodeResource\"},\"episodeHasFile\":{\"type\":\"boolean\"},\"episodeId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"errorMessage\":{\"nullable\":true,\"type\":\"string\"},\"estimatedCompletionTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexer\":{\"nullable\":true,\"type\":\"string\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"outputPath\":{\"nullable\":true,\"type\":\"string\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"seasonNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"series\":{\"$ref\":\"#/components/schemas/SeriesResource\"},\"seriesId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"size\":{\"format\":\"double\",\"type\":\"number\"},\"sizeleft\":{\"deprecated\":true,\"format\":\"double\",\"type\":\"number\"},\"status\":{\"$ref\":\"#/components/schemas/QueueStatus\"},\"statusMessages\":{\"items\":{\"$ref\":\"#/components/schemas/TrackedDownloadStatusMessage\"},\"nullable\":true,\"type\":\"array\"},\"timeleft\":{\"deprecated\":true,\"format\":\"date-span\",\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"trackedDownloadState\":{\"$ref\":\"#/components/schemas/TrackedDownloadState\"},\"trackedDownloadStatus\":{\"$ref\":\"#/components/schemas/TrackedDownloadStatus\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QueueResourcePagingResource",
         ts: "export interface QueueResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: QueueResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/QueueResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QueueStatus",
         ts: "export type QueueStatus = \"unknown\" | \"queued\" | \"paused\" | \"downloading\" | \"completed\" | \"failed\" | \"warning\" | \"delay\" | \"downloadClientUnavailable\" | \"fallback\";",
+        schema: "{\"enum\":[\"unknown\",\"queued\",\"paused\",\"downloading\",\"completed\",\"failed\",\"warning\",\"delay\",\"downloadClientUnavailable\",\"fallback\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "QueueStatusResource",
         ts: "export interface QueueStatusResource {\n  count?: number;\n  errors?: boolean;\n  id?: number;\n  totalCount?: number;\n  unknownCount?: number;\n  unknownErrors?: boolean;\n  unknownWarnings?: boolean;\n  warnings?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"count\":{\"format\":\"int32\",\"type\":\"integer\"},\"errors\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"totalCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"unknownCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"unknownErrors\":{\"type\":\"boolean\"},\"unknownWarnings\":{\"type\":\"boolean\"},\"warnings\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Ratings",
         ts: "export interface Ratings {\n  value?: number;\n  votes?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"value\":{\"format\":\"double\",\"type\":\"number\"},\"votes\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RejectionType",
         ts: "export type RejectionType = \"permanent\" | \"temporary\";",
+        schema: "{\"enum\":[\"permanent\",\"temporary\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ReleaseEpisodeResource",
         ts: "export interface ReleaseEpisodeResource {\n  absoluteEpisodeNumber?: number | null;\n  episodeNumber?: number;\n  id?: number;\n  seasonNumber?: number;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"absoluteEpisodeNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"episodeNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"seasonNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ReleaseProfileResource",
         ts: "export interface ReleaseProfileResource {\n  airDateGracePeriod?: number;\n  airDateRestriction?: boolean;\n  allowSeasonPackWithoutAllEpisodesAired?: boolean;\n  enabled?: boolean;\n  excludedTags?: number[] | null;\n  id?: number;\n  ignored?: unknown;\n  indexerId?: number;\n  name?: string | null;\n  required?: unknown;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"airDateGracePeriod\":{\"format\":\"int32\",\"type\":\"integer\"},\"airDateRestriction\":{\"type\":\"boolean\"},\"allowSeasonPackWithoutAllEpisodesAired\":{\"type\":\"boolean\"},\"enabled\":{\"type\":\"boolean\"},\"excludedTags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"ignored\":{},\"indexerId\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"required\":{},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ReleaseResource",
         ts: "export interface ReleaseResource {\n  absoluteEpisodeNumbers?: number[] | null;\n  age?: number;\n  ageHours?: number;\n  ageMinutes?: number;\n  airDate?: string | null;\n  approved?: boolean;\n  commentUrl?: string | null;\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  downloadAllowed?: boolean;\n  downloadClient?: string | null;\n  downloadClientId?: number | null;\n  downloadUrl?: string | null;\n  episodeId?: number | null;\n  episodeIds?: number[] | null;\n  episodeNumbers?: number[] | null;\n  episodeRequested?: boolean;\n  fullSeason?: boolean;\n  guid?: string | null;\n  id?: number;\n  imdbId?: string | null;\n  indexer?: string | null;\n  indexerFlags?: number;\n  indexerId?: number;\n  infoHash?: string | null;\n  infoUrl?: string | null;\n  isAbsoluteNumbering?: boolean;\n  isDaily?: boolean;\n  isPossibleSpecialEpisode?: boolean;\n  languageWeight?: number;\n  languages?: Language[] | null;\n  leechers?: number | null;\n  magnetUrl?: string | null;\n  mappedAbsoluteEpisodeNumbers?: number[] | null;\n  mappedEpisodeInfo?: ReleaseEpisodeResource[] | null;\n  mappedEpisodeNumbers?: number[] | null;\n  mappedSeasonNumber?: number | null;\n  mappedSeriesId?: number | null;\n  protocol?: DownloadProtocol;\n  publishDate?: string;\n  quality?: QualityModel;\n  qualityWeight?: number;\n  rejected?: boolean;\n  rejections?: string[] | null;\n  releaseGroup?: string | null;\n  releaseHash?: string | null;\n  releaseWeight?: number;\n  sceneMapping?: AlternateTitleResource;\n  sceneSource?: boolean;\n  seasonNumber?: number;\n  seasonNumbers?: number[] | null;\n  seeders?: number | null;\n  seriesId?: number | null;\n  seriesTitle?: string | null;\n  shouldOverride?: boolean | null;\n  size?: number;\n  special?: boolean;\n  subGroup?: string | null;\n  temporarilyRejected?: boolean;\n  title?: string | null;\n  tmdbId?: number;\n  tvRageId?: number;\n  tvdbId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"absoluteEpisodeNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"age\":{\"format\":\"int32\",\"type\":\"integer\"},\"ageHours\":{\"format\":\"double\",\"type\":\"number\"},\"ageMinutes\":{\"format\":\"double\",\"type\":\"number\"},\"airDate\":{\"nullable\":true,\"type\":\"string\"},\"approved\":{\"type\":\"boolean\"},\"commentUrl\":{\"nullable\":true,\"type\":\"string\"},\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"downloadAllowed\":{\"type\":\"boolean\"},\"downloadClient\":{\"nullable\":true,\"type\":\"string\"},\"downloadClientId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"downloadUrl\":{\"nullable\":true,\"type\":\"string\"},\"episodeId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"episodeIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"episodeNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"episodeRequested\":{\"type\":\"boolean\"},\"fullSeason\":{\"type\":\"boolean\"},\"guid\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"imdbId\":{\"nullable\":true,\"type\":\"string\"},\"indexer\":{\"nullable\":true,\"type\":\"string\"},\"indexerFlags\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerId\":{\"format\":\"int32\",\"type\":\"integer\"},\"infoHash\":{\"nullable\":true,\"type\":\"string\"},\"infoUrl\":{\"nullable\":true,\"type\":\"string\"},\"isAbsoluteNumbering\":{\"type\":\"boolean\"},\"isDaily\":{\"type\":\"boolean\"},\"isPossibleSpecialEpisode\":{\"type\":\"boolean\"},\"languageWeight\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"leechers\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"magnetUrl\":{\"nullable\":true,\"type\":\"string\"},\"mappedAbsoluteEpisodeNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"mappedEpisodeInfo\":{\"items\":{\"$ref\":\"#/components/schemas/ReleaseEpisodeResource\"},\"nullable\":true,\"type\":\"array\"},\"mappedEpisodeNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"mappedSeasonNumber\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"mappedSeriesId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"publishDate\":{\"format\":\"date-time\",\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"qualityWeight\":{\"format\":\"int32\",\"type\":\"integer\"},\"rejected\":{\"type\":\"boolean\"},\"rejections\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"releaseHash\":{\"nullable\":true,\"type\":\"string\"},\"releaseWeight\":{\"format\":\"int32\",\"type\":\"integer\"},\"sceneMapping\":{\"$ref\":\"#/components/schemas/AlternateTitleResource\"},\"sceneSource\":{\"type\":\"boolean\"},\"seasonNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"seasonNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"seeders\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"seriesId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"seriesTitle\":{\"nullable\":true,\"type\":\"string\"},\"shouldOverride\":{\"nullable\":true,\"type\":\"boolean\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"},\"special\":{\"type\":\"boolean\"},\"subGroup\":{\"nullable\":true,\"type\":\"string\"},\"temporarilyRejected\":{\"type\":\"boolean\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"tvRageId\":{\"format\":\"int32\",\"type\":\"integer\"},\"tvdbId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ReleaseType",
         ts: "export type ReleaseType = \"unknown\" | \"singleEpisode\" | \"multiEpisode\" | \"seasonPack\" | \"multiSeasonPack\";",
+        schema: "{\"enum\":[\"unknown\",\"singleEpisode\",\"multiEpisode\",\"seasonPack\",\"multiSeasonPack\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "RemotePathMappingResource",
         ts: "export interface RemotePathMappingResource {\n  host?: string | null;\n  id?: number;\n  localPath?: string | null;\n  remotePath?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"host\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"localPath\":{\"nullable\":true,\"type\":\"string\"},\"remotePath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RenameEpisodeResource",
         ts: "export interface RenameEpisodeResource {\n  episodeFileId?: number;\n  episodeNumbers?: number[] | null;\n  existingPath?: string | null;\n  id?: number;\n  newPath?: string | null;\n  seasonNumber?: number;\n  seriesId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"episodeFileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"episodeNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"existingPath\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"newPath\":{\"nullable\":true,\"type\":\"string\"},\"seasonNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"seriesId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RescanAfterRefreshType",
         ts: "export type RescanAfterRefreshType = \"always\" | \"afterManual\" | \"never\";",
+        schema: "{\"enum\":[\"always\",\"afterManual\",\"never\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Revision",
         ts: "export interface Revision {\n  isRepack?: boolean;\n  real?: number;\n  version?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"isRepack\":{\"type\":\"boolean\"},\"real\":{\"format\":\"int32\",\"type\":\"integer\"},\"version\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RootFolderResource",
         ts: "export interface RootFolderResource {\n  accessible?: boolean;\n  freeSpace?: number | null;\n  id?: number;\n  path?: string | null;\n  totalSpace?: number | null;\n  unmappedFolders?: UnmappedFolder[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"accessible\":{\"type\":\"boolean\"},\"freeSpace\":{\"format\":\"int64\",\"nullable\":true,\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"totalSpace\":{\"format\":\"int64\",\"nullable\":true,\"type\":\"integer\"},\"unmappedFolders\":{\"items\":{\"$ref\":\"#/components/schemas/UnmappedFolder\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RuntimeMode",
         ts: "export type RuntimeMode = \"console\" | \"service\" | \"tray\";",
+        schema: "{\"enum\":[\"console\",\"service\",\"tray\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SeasonPackUpgradeType",
         ts: "export type SeasonPackUpgradeType = \"all\" | \"threshold\" | \"any\";",
+        schema: "{\"enum\":[\"all\",\"threshold\",\"any\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SeasonPassResource",
         ts: "export interface SeasonPassResource {\n  monitoringOptions?: MonitoringOptions;\n  series?: SeasonPassSeriesResource[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"monitoringOptions\":{\"$ref\":\"#/components/schemas/MonitoringOptions\"},\"series\":{\"items\":{\"$ref\":\"#/components/schemas/SeasonPassSeriesResource\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeasonPassSeriesResource",
         ts: "export interface SeasonPassSeriesResource {\n  id?: number;\n  monitored?: boolean | null;\n  seasons?: SeasonResource[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"monitored\":{\"nullable\":true,\"type\":\"boolean\"},\"seasons\":{\"items\":{\"$ref\":\"#/components/schemas/SeasonResource\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeasonResource",
         ts: "export interface SeasonResource {\n  images?: MediaCover[] | null;\n  monitored?: boolean;\n  seasonNumber?: number;\n  statistics?: SeasonStatisticsResource;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"monitored\":{\"type\":\"boolean\"},\"seasonNumber\":{\"format\":\"int32\",\"type\":\"integer\"},\"statistics\":{\"$ref\":\"#/components/schemas/SeasonStatisticsResource\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeasonStatisticsResource",
         ts: "export interface SeasonStatisticsResource {\n  episodeCount?: number;\n  episodeFileCount?: number;\n  nextAiring?: string | null;\n  percentOfEpisodes?: number;\n  previousAiring?: string | null;\n  releaseGroups?: string[] | null;\n  sizeOnDisk?: number;\n  totalEpisodeCount?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"episodeCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"episodeFileCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"nextAiring\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"percentOfEpisodes\":{\"format\":\"double\",\"readOnly\":true,\"type\":\"number\"},\"previousAiring\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"releaseGroups\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"sizeOnDisk\":{\"format\":\"int64\",\"type\":\"integer\"},\"totalEpisodeCount\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeasonTypeResource",
         ts: "export interface SeasonTypeResource {\n  episodeCount?: number;\n  name?: string | null;\n  seasonNumbers?: number[] | null;\n  type?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"episodeCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"seasonNumbers\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"type\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SelectOption",
         ts: "export interface SelectOption {\n  hint?: string | null;\n  name?: string | null;\n  order?: number;\n  value?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"hint\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"value\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeriesEditorResource",
         ts: "export interface SeriesEditorResource {\n  addImportListExclusion?: boolean;\n  applyTags?: ApplyTags;\n  deleteFiles?: boolean;\n  language?: Language;\n  monitorNewItems?: NewItemMonitorTypes;\n  monitored?: boolean | null;\n  moveFiles?: boolean;\n  qualityProfileId?: number | null;\n  rootFolderPath?: string | null;\n  seasonFolder?: boolean | null;\n  seriesIds?: number[] | null;\n  seriesType?: SeriesTypes;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"addImportListExclusion\":{\"type\":\"boolean\"},\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"deleteFiles\":{\"type\":\"boolean\"},\"language\":{\"$ref\":\"#/components/schemas/Language\"},\"monitorNewItems\":{\"$ref\":\"#/components/schemas/NewItemMonitorTypes\"},\"monitored\":{\"nullable\":true,\"type\":\"boolean\"},\"moveFiles\":{\"type\":\"boolean\"},\"qualityProfileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"seasonFolder\":{\"nullable\":true,\"type\":\"boolean\"},\"seriesIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"seriesType\":{\"$ref\":\"#/components/schemas/SeriesTypes\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeriesFolderResource",
         ts: "export interface SeriesFolderResource {\n  folder?: string | null;\n  language?: Language;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"folder\":{\"nullable\":true,\"type\":\"string\"},\"language\":{\"$ref\":\"#/components/schemas/Language\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeriesResource",
         ts: "export interface SeriesResource {\n  addOptions?: AddSeriesOptions;\n  added?: string;\n  airTime?: string | null;\n  alternateTitles?: AlternateTitleResource[] | null;\n  certification?: string | null;\n  cleanOriginalTitle?: string | null;\n  cleanTitle?: string | null;\n  ended?: boolean;\n  episodesChanged?: boolean | null;\n  firstAired?: string | null;\n  folder?: string | null;\n  folders?: SeriesFolderResource[] | null;\n  genres?: string[] | null;\n  id?: number;\n  images?: MediaCover[] | null;\n  imdbId?: string | null;\n  language?: Language;\n  languageProfileId?: number;\n  lastAired?: string | null;\n  monitorNewItems?: NewItemMonitorTypes;\n  monitored?: boolean;\n  network?: string | null;\n  nextAiring?: string | null;\n  originalLanguage?: Language;\n  originalTitle?: string | null;\n  overview?: string | null;\n  path?: string | null;\n  pendingPath?: string | null;\n  previousAiring?: string | null;\n  profileName?: string | null;\n  qualityProfileId?: number;\n  ratings?: Ratings;\n  remotePoster?: string | null;\n  rootFolderPath?: string | null;\n  runtime?: number;\n  seasonFolder?: boolean;\n  seasonType?: string | null;\n  seasonTypes?: SeasonTypeResource[] | null;\n  seasons?: SeasonResource[] | null;\n  seriesType?: SeriesTypes;\n  sortTitle?: string | null;\n  statistics?: SeriesStatisticsResource;\n  status?: SeriesStatusType;\n  tags?: number[] | null;\n  title?: string | null;\n  titleSlug?: string | null;\n  tmdbId?: number;\n  translations?: SeriesTranslationResource[] | null;\n  tvMazeId?: number;\n  tvRageId?: number;\n  tvdbId?: number;\n  useSceneNumbering?: boolean;\n  year?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"addOptions\":{\"$ref\":\"#/components/schemas/AddSeriesOptions\"},\"added\":{\"format\":\"date-time\",\"type\":\"string\"},\"airTime\":{\"nullable\":true,\"type\":\"string\"},\"alternateTitles\":{\"items\":{\"$ref\":\"#/components/schemas/AlternateTitleResource\"},\"nullable\":true,\"type\":\"array\"},\"certification\":{\"nullable\":true,\"type\":\"string\"},\"cleanOriginalTitle\":{\"nullable\":true,\"type\":\"string\"},\"cleanTitle\":{\"nullable\":true,\"type\":\"string\"},\"ended\":{\"readOnly\":true,\"type\":\"boolean\"},\"episodesChanged\":{\"nullable\":true,\"type\":\"boolean\"},\"firstAired\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"folder\":{\"nullable\":true,\"type\":\"string\"},\"folders\":{\"items\":{\"$ref\":\"#/components/schemas/SeriesFolderResource\"},\"nullable\":true,\"type\":\"array\"},\"genres\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"imdbId\":{\"nullable\":true,\"type\":\"string\"},\"language\":{\"$ref\":\"#/components/schemas/Language\"},\"languageProfileId\":{\"deprecated\":true,\"format\":\"int32\",\"readOnly\":true,\"type\":\"integer\"},\"lastAired\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"monitorNewItems\":{\"$ref\":\"#/components/schemas/NewItemMonitorTypes\"},\"monitored\":{\"type\":\"boolean\"},\"network\":{\"nullable\":true,\"type\":\"string\"},\"nextAiring\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"originalLanguage\":{\"$ref\":\"#/components/schemas/Language\"},\"originalTitle\":{\"nullable\":true,\"type\":\"string\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"pendingPath\":{\"nullable\":true,\"type\":\"string\"},\"previousAiring\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"profileName\":{\"nullable\":true,\"type\":\"string\"},\"qualityProfileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"ratings\":{\"$ref\":\"#/components/schemas/Ratings\"},\"remotePoster\":{\"nullable\":true,\"type\":\"string\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"runtime\":{\"format\":\"int32\",\"type\":\"integer\"},\"seasonFolder\":{\"type\":\"boolean\"},\"seasonType\":{\"nullable\":true,\"type\":\"string\"},\"seasonTypes\":{\"items\":{\"$ref\":\"#/components/schemas/SeasonTypeResource\"},\"nullable\":true,\"type\":\"array\"},\"seasons\":{\"items\":{\"$ref\":\"#/components/schemas/SeasonResource\"},\"nullable\":true,\"type\":\"array\"},\"seriesType\":{\"$ref\":\"#/components/schemas/SeriesTypes\"},\"sortTitle\":{\"nullable\":true,\"type\":\"string\"},\"statistics\":{\"$ref\":\"#/components/schemas/SeriesStatisticsResource\"},\"status\":{\"$ref\":\"#/components/schemas/SeriesStatusType\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"title\":{\"nullable\":true,\"type\":\"string\"},\"titleSlug\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"translations\":{\"items\":{\"$ref\":\"#/components/schemas/SeriesTranslationResource\"},\"nullable\":true,\"type\":\"array\"},\"tvMazeId\":{\"format\":\"int32\",\"type\":\"integer\"},\"tvRageId\":{\"format\":\"int32\",\"type\":\"integer\"},\"tvdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"useSceneNumbering\":{\"type\":\"boolean\"},\"year\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeriesStatisticsResource",
         ts: "export interface SeriesStatisticsResource {\n  episodeCount?: number;\n  episodeFileCount?: number;\n  percentOfEpisodes?: number;\n  releaseGroups?: string[] | null;\n  seasonCount?: number;\n  sizeOnDisk?: number;\n  totalEpisodeCount?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"episodeCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"episodeFileCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"percentOfEpisodes\":{\"format\":\"double\",\"readOnly\":true,\"type\":\"number\"},\"releaseGroups\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"seasonCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"sizeOnDisk\":{\"format\":\"int64\",\"type\":\"integer\"},\"totalEpisodeCount\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeriesStatusType",
         ts: "export type SeriesStatusType = \"continuing\" | \"ended\" | \"upcoming\" | \"deleted\";",
+        schema: "{\"enum\":[\"continuing\",\"ended\",\"upcoming\",\"deleted\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SeriesTitleInfo",
         ts: "export interface SeriesTitleInfo {\n  allTitles?: string[] | null;\n  title?: string | null;\n  titleWithoutYear?: string | null;\n  year?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"allTitles\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"titleWithoutYear\":{\"nullable\":true,\"type\":\"string\"},\"year\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeriesTranslationResource",
         ts: "export interface SeriesTranslationResource {\n  language?: Language;\n  overview?: string | null;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"language\":{\"$ref\":\"#/components/schemas/Language\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SeriesTypes",
         ts: "export type SeriesTypes = \"standard\" | \"daily\" | \"anime\";",
+        schema: "{\"enum\":[\"standard\",\"daily\",\"anime\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SortDirection",
         ts: "export type SortDirection = \"default\" | \"ascending\" | \"descending\";",
+        schema: "{\"enum\":[\"default\",\"ascending\",\"descending\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SystemResource",
         ts: "export interface SystemResource {\n  appData?: string | null;\n  appName?: string | null;\n  authentication?: AuthenticationType;\n  branch?: string | null;\n  buildTime?: string;\n  databaseType?: DatabaseType;\n  databaseVersion?: string | null;\n  instanceName?: string | null;\n  isAdmin?: boolean;\n  isContainerized?: boolean;\n  isDebug?: boolean;\n  isDocker?: boolean;\n  isLinux?: boolean;\n  isNetCore?: boolean;\n  isOsx?: boolean;\n  isProduction?: boolean;\n  isUserInteractive?: boolean;\n  isWindows?: boolean;\n  migrationVersion?: number;\n  mode?: RuntimeMode;\n  osName?: string | null;\n  osVersion?: string | null;\n  packageAuthor?: string | null;\n  packageUpdateMechanism?: UpdateMechanism;\n  packageUpdateMechanismMessage?: string | null;\n  packageVersion?: string | null;\n  runtimeName?: string | null;\n  runtimeVersion?: string | null;\n  sqliteVersion?: string | null;\n  startTime?: string;\n  startupPath?: string | null;\n  urlBase?: string | null;\n  version?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"appData\":{\"nullable\":true,\"type\":\"string\"},\"appName\":{\"nullable\":true,\"type\":\"string\"},\"authentication\":{\"$ref\":\"#/components/schemas/AuthenticationType\"},\"branch\":{\"nullable\":true,\"type\":\"string\"},\"buildTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"databaseType\":{\"$ref\":\"#/components/schemas/DatabaseType\"},\"databaseVersion\":{\"nullable\":true,\"type\":\"string\"},\"instanceName\":{\"nullable\":true,\"type\":\"string\"},\"isAdmin\":{\"type\":\"boolean\"},\"isContainerized\":{\"type\":\"boolean\"},\"isDebug\":{\"type\":\"boolean\"},\"isDocker\":{\"type\":\"boolean\"},\"isLinux\":{\"type\":\"boolean\"},\"isNetCore\":{\"type\":\"boolean\"},\"isOsx\":{\"type\":\"boolean\"},\"isProduction\":{\"type\":\"boolean\"},\"isUserInteractive\":{\"type\":\"boolean\"},\"isWindows\":{\"type\":\"boolean\"},\"migrationVersion\":{\"format\":\"int32\",\"type\":\"integer\"},\"mode\":{\"$ref\":\"#/components/schemas/RuntimeMode\"},\"osName\":{\"nullable\":true,\"type\":\"string\"},\"osVersion\":{\"nullable\":true,\"type\":\"string\"},\"packageAuthor\":{\"nullable\":true,\"type\":\"string\"},\"packageUpdateMechanism\":{\"$ref\":\"#/components/schemas/UpdateMechanism\"},\"packageUpdateMechanismMessage\":{\"nullable\":true,\"type\":\"string\"},\"packageVersion\":{\"nullable\":true,\"type\":\"string\"},\"runtimeName\":{\"nullable\":true,\"type\":\"string\"},\"runtimeVersion\":{\"nullable\":true,\"type\":\"string\"},\"sqliteVersion\":{\"nullable\":true,\"type\":\"string\"},\"startTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"startupPath\":{\"nullable\":true,\"type\":\"string\"},\"urlBase\":{\"nullable\":true,\"type\":\"string\"},\"version\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TagDetailsResource",
         ts: "export interface TagDetailsResource {\n  autoTagIds?: number[] | null;\n  delayProfileIds?: number[] | null;\n  downloadClientIds?: number[] | null;\n  excludedReleaseProfileIds?: number[] | null;\n  id?: number;\n  importListIds?: number[] | null;\n  indexerIds?: number[] | null;\n  label?: string | null;\n  notificationIds?: number[] | null;\n  restrictionIds?: number[] | null;\n  seriesIds?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"autoTagIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"delayProfileIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"downloadClientIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"excludedReleaseProfileIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"importListIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"indexerIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"notificationIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"restrictionIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"seriesIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TagExistingType",
         ts: "export type TagExistingType = \"none\" | \"add\" | \"sync\";",
+        schema: "{\"enum\":[\"none\",\"add\",\"sync\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "TagResource",
         ts: "export interface TagResource {\n  id?: number;\n  label?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"label\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TaskResource",
         ts: "export interface TaskResource {\n  id?: number;\n  interval?: number;\n  lastDuration?: string;\n  lastExecution?: string;\n  lastStartTime?: string;\n  name?: string | null;\n  nextExecution?: string;\n  taskName?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"interval\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastDuration\":{\"format\":\"date-span\",\"readOnly\":true,\"type\":\"string\"},\"lastExecution\":{\"format\":\"date-time\",\"type\":\"string\"},\"lastStartTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"nextExecution\":{\"format\":\"date-time\",\"type\":\"string\"},\"taskName\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TrackedDownloadState",
         ts: "export type TrackedDownloadState = \"downloading\" | \"importBlocked\" | \"importPending\" | \"importing\" | \"imported\" | \"failedPending\" | \"failed\" | \"ignored\";",
+        schema: "{\"enum\":[\"downloading\",\"importBlocked\",\"importPending\",\"importing\",\"imported\",\"failedPending\",\"failed\",\"ignored\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "TrackedDownloadStatus",
         ts: "export type TrackedDownloadStatus = \"ok\" | \"warning\" | \"error\";",
+        schema: "{\"enum\":[\"ok\",\"warning\",\"error\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "TrackedDownloadStatusMessage",
         ts: "export interface TrackedDownloadStatusMessage {\n  messages?: string[] | null;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"messages\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UiConfigResource",
         ts: "export interface UiConfigResource {\n  calendarWeekColumnHeader?: string | null;\n  enableColorImpairedMode?: boolean;\n  firstDayOfWeek?: number;\n  id?: number;\n  longDateFormat?: string | null;\n  shortDateFormat?: string | null;\n  showRelativeDates?: boolean;\n  theme?: string | null;\n  timeFormat?: string | null;\n  timeZone?: string | null;\n  uiLanguage?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"calendarWeekColumnHeader\":{\"nullable\":true,\"type\":\"string\"},\"enableColorImpairedMode\":{\"type\":\"boolean\"},\"firstDayOfWeek\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"longDateFormat\":{\"nullable\":true,\"type\":\"string\"},\"shortDateFormat\":{\"nullable\":true,\"type\":\"string\"},\"showRelativeDates\":{\"type\":\"boolean\"},\"theme\":{\"nullable\":true,\"type\":\"string\"},\"timeFormat\":{\"nullable\":true,\"type\":\"string\"},\"timeZone\":{\"nullable\":true,\"type\":\"string\"},\"uiLanguage\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UnmappedFolder",
         ts: "export interface UnmappedFolder {\n  name?: string | null;\n  path?: string | null;\n  relativePath?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"relativePath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UpdateChanges",
         ts: "export interface UpdateChanges {\n  fixed?: string[] | null;\n  new?: string[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"fixed\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"new\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UpdateMechanism",
         ts: "export type UpdateMechanism = \"builtIn\" | \"script\" | \"external\" | \"apt\" | \"docker\";",
+        schema: "{\"enum\":[\"builtIn\",\"script\",\"external\",\"apt\",\"docker\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "UpdateResource",
         ts: "export interface UpdateResource {\n  branch?: string | null;\n  changes?: UpdateChanges;\n  fileName?: string | null;\n  hash?: string | null;\n  id?: number;\n  installable?: boolean;\n  installed?: boolean;\n  installedOn?: string | null;\n  latest?: boolean;\n  releaseDate?: string;\n  url?: string | null;\n  version?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"branch\":{\"nullable\":true,\"type\":\"string\"},\"changes\":{\"$ref\":\"#/components/schemas/UpdateChanges\"},\"fileName\":{\"nullable\":true,\"type\":\"string\"},\"hash\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"installable\":{\"type\":\"boolean\"},\"installed\":{\"type\":\"boolean\"},\"installedOn\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"latest\":{\"type\":\"boolean\"},\"releaseDate\":{\"format\":\"date-time\",\"type\":\"string\"},\"url\":{\"nullable\":true,\"type\":\"string\"},\"version\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
 ];

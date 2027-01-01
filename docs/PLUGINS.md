@@ -135,8 +135,8 @@ publication is incomplete.
 
 The plugin's MCP connection itself remains stdio and needs no HTTP token. The
 `server_url` and `api_token` settings configure only an optional persistent HTTP
-server used by monitoring or other clients. That HTTP path defaults to
-`static_token_scopes=yarr:read` with `tool_mode=flat`; selecting `codemode`
+server used by monitoring or other clients. The plugin explicitly configures
+`static_token_scopes=yarr:read` with `tool_mode=flat` for older launchers. Use `atomic` on a server supporting named operations. Selecting `codemode`
 requires explicitly granting `yarr:write`.
 
 The `server_url` and `public_url` manifest descriptions (Claude and Gemini)

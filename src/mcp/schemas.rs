@@ -120,6 +120,43 @@ pub(super) fn yarr_tool() -> Value {
     })
 }
 
+/// Operation-specific schema derived from the action descriptor, without
+/// cross-action parameters or a caller-selectable action/service.
+pub(super) fn atomic_action_schema(kind: ServiceKind, action: &str) -> Value {
+    let all = properties::properties(kind);
+    let (required, optional, typed) = if let Some(command) = curated_command(action) {
+        (
+            command.required_params,
+            command.optional_params,
+            command.typed_params,
+        )
+    } else {
+        let spec = action_spec(action).expect("registered action");
+        (spec.required_params, spec.optional_params, &[][..])
+    };
+    let mut props = serde_json::Map::new();
+    for name in required
+        .iter()
+        .chain(optional)
+        .copied()
+        .filter(|name| *name != "service")
+    {
+        let mut schema = all
+            .get(name)
+            .cloned()
+            .unwrap_or_else(|| json!({"type":"string"}));
+        if let Some((_, ty)) = typed.iter().find(|(param, _)| *param == name) {
+            let fragment = ty.json_schema_type();
+            schema["type"] = fragment["type"].clone();
+            if let Some(items) = fragment.get("items") {
+                schema["items"] = items.clone();
+            }
+        }
+        props.insert(name.to_string(), schema);
+    }
+    json!({"type":"object","properties":props,"required":required.iter().filter(|name| **name != "service").collect::<Vec<_>>(),"additionalProperties":false})
+}
+
 fn tool_definition(kind: ServiceKind) -> Value {
     tool_definition_for(kind.as_str(), kind)
 }

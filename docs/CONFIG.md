@@ -21,7 +21,7 @@ Configuration can come from `config.toml`, environment variables, or `.env` file
 | `YARR_MCP_ALLOWED_HOSTS` | unset | Extra Host header values |
 | `YARR_MCP_ALLOWED_ORIGINS` | unset | Extra CORS origins |
 | `YARR_MCP_AUTH_MODE` | `bearer` | `bearer` or `oauth` |
-| `YARR_MCP_TOOL_MODE` | `codemode` | `codemode` (one `yarr` tool; the fleet is reached inside a Code Mode script) or `flat` (one action-dispatched tool per configured service, no Code Mode layer; useful behind gateways that already provide dynamic discovery/Code Mode) |
+| `YARR_MCP_TOOL_MODE` | `atomic` | `atomic` for named operations, `flat` for service dispatchers, `codemode` for scripts. |
 | `YARR_MCP_CODEMODE_MAX_CONCURRENT` | `4` | Maximum concurrently executing Code Mode runtimes; must be at least 1 |
 | `YARR_MCP_CODEMODE_QUEUE_TIMEOUT_MS` | `500` | Maximum admission-queue wait before failing busy; must be non-zero |
 | `YARR_MCP_CODEMODE_TIMEOUT_SECS` | `30` | Execution deadline for one Code Mode run; must be non-zero |
@@ -84,7 +84,7 @@ The old Overseerr kind is no longer supported. Migrate the server first using th
 | `Mounted` bearer | any HTTP bind with `YARR_MCP_TOKEN` | bearer auth with the configured static-token scopes |
 | `Mounted` OAuth | `YARR_MCP_AUTH_MODE=oauth` on any HTTP bind | OAuth/JWT auth plus the optional static token |
 
-Bearer-only startup fails closed when `tool_mode = "codemode"` but the static token lacks `yarr:write`, because the single advertised `yarr` tool is write-scoped. Use `YARR_MCP_TOOL_MODE=flat` with the default read scope, or explicitly add `yarr:write` to `YARR_MCP_STATIC_TOKEN_SCOPES`.
+Bearer-only startup fails closed when `tool_mode = "codemode"` but the static token lacks `yarr:write`, because the single advertised `yarr` tool is write-scoped. Use `atomic` or `flat` with the default read scope, or explicitly add `yarr:write` to `YARR_MCP_STATIC_TOKEN_SCOPES`.
 
 OAuth with the local SQLite backend supports exactly one process. Yarr locks
 `${sqlite_path}.instance.lock` exclusively for its lifetime and fails closed if

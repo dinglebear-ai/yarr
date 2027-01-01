@@ -31,8 +31,7 @@ pub struct McpConfig {
     /// Static bearer token for simple auth (YARR_MCP_TOKEN).
     pub api_token: Option<String>,
     /// Scopes granted to the static bearer token (YARR_MCP_STATIC_TOKEN_SCOPES).
-    /// Defaults to read-only. Grant `yarr:write` explicitly to use the default
-    /// Code Mode tool with a static token.
+    /// Defaults to read-only. Grant `yarr:write` explicitly to use Code Mode and generated OpenAPI operations with a static token.
     #[serde(default = "default_static_token_scopes")]
     pub static_token_scopes: Vec<String>,
     /// Additional allowed Host header values (comma-separated in env).
@@ -41,7 +40,7 @@ pub struct McpConfig {
     pub allowed_origins: Vec<String>,
     /// OAuth sub-config (nested under `[mcp.auth]` in config.toml).
     pub auth: AuthConfig,
-    /// Tool-registration mode (YARR_MCP_TOOL_MODE). Default: `codemode`.
+    /// Tool-registration mode (YARR_MCP_TOOL_MODE). Default: `atomic`.
     pub tool_mode: ToolMode,
     /// Maximum concurrent Code Mode runtimes (YARR_MCP_CODEMODE_MAX_CONCURRENT).
     pub codemode_max_concurrent: usize,
@@ -53,27 +52,18 @@ pub struct McpConfig {
 
 /// MCP tool-registration mode (YARR_MCP_TOOL_MODE).
 ///
-/// `Codemode` (default) advertises exactly one `yarr` tool; the whole fleet is
-/// reached inside a Code Mode script (`callTool`/`<service>.<verb>()`/discovery).
-/// `Flat` advertises one MCP tool per configured service, action-dispatched, with
-/// no Code Mode sandbox layer at all.
-///
-/// Flat mode exists for deployments proxied through a gateway that already
-/// provides its own dynamic-discovery/Code Mode layer (e.g. Labby): in that
-/// setup, `codemode` mode makes the gateway wrap a single opaque
-/// `{code: string}` tool in its own sandbox, so an agent ends up writing JS
-/// that itself writes JS to reach rustarr — the gateway's own search/describe
-/// catalog only ever sees one tool and can't resolve real per-operation
-/// parameter schemas. Flat mode gives the gateway real, individually-typed
-/// tools to index instead, eliminating that nested-sandbox indirection. For a
-/// standalone client with no discovery layer of its own, `codemode` mode stays
-/// the better default — one tool schema instead of eleven.
+/// `Atomic` (default) advertises one typed tool per supported operation on
+/// each configured instance. Legacy service and Code Mode calls remain
+/// callable without advertising an ambiguous dispatcher.
+/// `Codemode` advertises the single orchestration tool; `Flat` advertises
+/// one action-dispatched tool per configured service for older clients.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, Default, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum ToolMode {
-    #[default]
     Codemode,
     Flat,
+    #[default]
+    Atomic,
 }
 
 impl McpConfig {

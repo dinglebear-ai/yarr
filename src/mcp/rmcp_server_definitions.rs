@@ -1,7 +1,7 @@
 use super::*;
-pub(super) fn schema_resource() -> Resource {
+pub(super) fn schema_resource(atomic: bool) -> Resource {
     Resource::new(SCHEMA_RESOURCE_URI, "yarr service tool schema")
-        .with_description("JSON schema for the yarr MCP tool and its Code Mode parameters")
+        .with_description(if atomic { "Atomic operation schema index; retrieve full per-tool schemas via paginated tools/list." } else { "JSON schema for the yarr MCP tool and its Code Mode parameters" })
         .with_mime_type("application/json")
 }
 
@@ -17,6 +17,7 @@ pub(super) fn rmcp_tool_definitions_for_service(state: &AppState) -> Result<Vec<
         }
         // One tool per configured service, action-dispatched, no Code Mode
         // sandbox layer — see `ToolMode::Flat`'s doc comment for why.
+        crate::config::ToolMode::Atomic => Ok(super::super::atomic::list_page(state, None)?.0),
         crate::config::ToolMode::Flat => {
             let services = state.service.configured_service_kinds();
             let mut names = std::collections::BTreeSet::new();
@@ -129,7 +130,10 @@ pub(super) fn effective_action(
     arguments: Option<&Map<String, Value>>,
 ) -> Result<Option<String>, ErrorData> {
     match state.config.tool_mode {
-        crate::config::ToolMode::Codemode => {
+        crate::config::ToolMode::Codemode | crate::config::ToolMode::Atomic
+            if state.config.tool_mode == crate::config::ToolMode::Codemode
+                || tool_name == crate::mcp::schemas::YARR_TOOL_NAME =>
+        {
             if tool_name != crate::mcp::schemas::YARR_TOOL_NAME {
                 return Err(ErrorData::invalid_params(
                     format!("unknown or inactive MCP tool: {tool_name}"),
@@ -144,7 +148,9 @@ pub(super) fn effective_action(
             }
             Ok(Some("codemode".to_owned()))
         }
-        crate::config::ToolMode::Flat => {
+        crate::config::ToolMode::Flat
+        | crate::config::ToolMode::Atomic
+        | crate::config::ToolMode::Codemode => {
             let active = state
                 .service
                 .configured_service_kinds()

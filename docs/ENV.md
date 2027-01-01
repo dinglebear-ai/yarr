@@ -52,7 +52,7 @@ The template uses `YARR_*` variables. Rename the prefix when adapting the templa
 | `YARR_MCP_ALLOWED_ORIGINS` | unset | Extra CORS origins (comma-separated). |
 | `YARR_MCP_PUBLIC_URL` | unset | Public URL used for OAuth metadata endpoints. |
 | `YARR_MCP_AUTH_MODE` | `bearer` | `bearer` or `oauth`. |
-| `YARR_MCP_TOOL_MODE` | `codemode` | `codemode` or `flat`. See [CONFIG.md](CONFIG.md) for the tradeoff. |
+| `YARR_MCP_TOOL_MODE` | `atomic` | `atomic` for named operations, `flat` for service dispatchers, `codemode` for scripts. |
 | `YARR_MCP_CODEMODE_MAX_CONCURRENT` | `4` | Maximum active Code Mode runtimes. |
 | `YARR_MCP_CODEMODE_QUEUE_TIMEOUT_MS` | `500` | Admission wait in milliseconds before returning busy. |
 | `YARR_MCP_CODEMODE_TIMEOUT_SECS` | `30` | Per-run Code Mode execution deadline. |
