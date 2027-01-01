@@ -46,6 +46,17 @@ fn docker_builder_matches_pinned_rust_toolchain() {
 }
 
 #[test]
+fn docker_runtime_uses_static_musl_without_glibc() {
+    let dockerfile = read("config/Dockerfile");
+    let (builder, runtime) = dockerfile.rsplit_once("\nFROM ").unwrap();
+    assert!(runtime.starts_with("gcr.io/distroless/static-debian13:nonroot@sha256:"));
+    assert!(builder.contains("unknown-linux-musl/release/yarr"));
+    assert!(builder.contains("readelf -l /usr/local/bin/yarr"));
+    assert!(builder.contains("! grep -q INTERP"));
+    assert!(runtime.contains("USER 1000:1000"));
+}
+
+#[test]
 fn agent_memory_files_are_claude_symlinks() {
     for path in ["AGENTS.md", "GEMINI.md"] {
         let target = fs::read_link(path).unwrap_or_else(|err| panic!("{path}: {err}"));

@@ -1164,7 +1164,7 @@ bind-mount ownership. Provision the host directory before deployment and keep
 the image incapable of runtime package installation.
 
 ```dockerfile
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:<manifest-digest>
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:<manifest-digest>
 COPY --from=builder --chown=1000:1000 /usr/local/bin/yarr /usr/local/bin/yarr
 COPY --from=builder --chown=1000:1000 /runtime-data/ /data/
 USER 1000:1000
@@ -2480,12 +2480,12 @@ post_install() {
 
 ## 50. Distroless Startup — Defense by Removal
 
-The production runtime should contain only the dynamic libraries and CA bundle
-needed by the service binary. It must not start as root, include a shell, or
+The production runtime should contain a static musl binary and the distroless
+CA bundle and timezone data, without glibc. It must not start as root, include a shell, or
 mutate bind-mount ownership at startup.
 
 ```dockerfile
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:<manifest-digest>
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:<manifest-digest>
 COPY --from=builder --chown=1000:1000 /usr/local/bin/yarr /usr/local/bin/yarr
 COPY --from=builder --chown=1000:1000 /runtime-data/ /data/
 USER 1000:1000

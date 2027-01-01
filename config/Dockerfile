@@ -4,7 +4,7 @@
 #
 # Build stages:
 #   builder  — Rust compilation with BuildKit cache mounts (fast incremental builds)
-#   runtime  — Distroless glibc runtime with only the binary and CA certificates
+#   runtime  — Distroless static runtime with only the binary and CA certificates
 # =============================================================================
 
 # ── Stage 1: Builder ──────────────────────────────────────────────────────────
@@ -15,13 +15,11 @@ FROM rust:1.99.1-slim-bookworm@sha256:f2c004e3d2d8b547e8cf7ffbc29205385f4e71d23e
 
 WORKDIR /app
 
-# Install build dependencies.
-# pkg-config and libssl-dev are needed for openssl-sys (used by reqwest/lab-auth).
+# Build a static executable for the native Linux architecture.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-      pkg-config=1.8.1-1 \
-      libssl-dev=3.0.22-1~deb12u2 && \
-    rm -rf /var/lib/apt/lists/*
+    apt-get install -y --no-install-recommends musl-tools=1.2.3-1 && \
+    rm -rf /var/lib/apt/lists/* && \
+    rustup target add "$(uname -m)-unknown-linux-musl"
 
 # ── Dependency caching layer ──────────────────────────────────────────────────
 # Copy the workspace manifests + lockfile first and build a stub binary. This
@@ -43,7 +41,7 @@ RUN --mount=type=cache,id=yarr-cargo-registry,target=/usr/local/cargo/registry,s
     mkdir -p src xtask/src && \
     echo "fn main() {}" > src/main.rs && \
     echo "fn main() {}" > xtask/src/main.rs && \
-    cargo build --release --locked -p yarr
+    cargo build --release --locked -p yarr --target "$(uname -m)-unknown-linux-musl"
 
 # ── Application build ─────────────────────────────────────────────────────────
 # Now copy the real source and build the actual binary.
@@ -53,16 +51,15 @@ COPY src/ src/
 RUN --mount=type=cache,id=yarr-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,id=yarr-cargo-git,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,id=yarr-cargo-target,target=/app/target,sharing=locked \
-    touch src/main.rs && cargo build --release --locked -p yarr && \
-    cp target/release/yarr /usr/local/bin/yarr && \
+    touch src/main.rs && cargo build --release --locked -p yarr --target "$(uname -m)-unknown-linux-musl" && \
+    cp "target/$(uname -m)-unknown-linux-musl/release/yarr" /usr/local/bin/yarr && \
+    readelf -l /usr/local/bin/yarr > /tmp/program-headers && \
+    ! grep -q INTERP /tmp/program-headers && \
     install -d -m 0750 -o 1000 -g 1000 /runtime-data
 
 # ── Stage 2: Runtime ──────────────────────────────────────────────────────────
-# The multi-platform manifest digest was resolved from gcr.io on 2027-01-01
-# (Debian package refresh for glibc and OpenSSL).
-# Distroless cc-debian13 supplies glibc, libgcc, and CA certificates without a
-# package manager, shell, or general-purpose operating-system utilities.
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
+# No shell, package manager or dynamic C runtime. Keep CA roots and timezone data.
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 COPY --from=builder --chown=1000:1000 /usr/local/bin/yarr /usr/local/bin/yarr
 COPY --from=builder --chown=1000:1000 /runtime-data/ /data/
