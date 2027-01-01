@@ -65,7 +65,7 @@ pub const METUBE_COMMANDS: &[CommandDescriptor] = &[
     ),
     write(
         "metube_clear",
-        "Remove one completed history entry by id, retaining downloaded files (destructive confirmation).",
+        "Remove one completed history entry by id (destructive confirmation). MeTube may also delete downloaded files when its server-side DELETE_FILE_ON_TRASHCAN=true; only use this native action if intended.",
         true,
         clear,
     ),

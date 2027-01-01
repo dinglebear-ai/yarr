@@ -210,7 +210,7 @@ impl YarrService {
         cap: crate::capability::Capability,
     ) -> Result<&ServiceConfig> {
         let service = self.service(name)?;
-        if service.kind.capability() != cap {
+        if !service.kind.supports_capability(cap) {
             anyhow::bail!(
                 "service {} (kind={}) does not provide the {:?} capability",
                 service.name,

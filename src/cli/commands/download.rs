@@ -43,6 +43,18 @@ pub fn parse(kind: ServiceKind, verb: &str, rest: &[String]) -> Result<Option<Co
         return Ok(None);
     };
 
+    if !crate::actions::action_allowed_for_kind(action, kind) {
+        if kind == ServiceKind::Metube && action == "download_pause" {
+            return Err(anyhow!(
+                "MeTube does not support pausing; use native pending enqueue, or inspect the queue"
+            ));
+        }
+        if action == "download_history" {
+            return Err(anyhow!("download history requires SABnzbd"));
+        }
+        return Err(anyhow!("{} does not support {verb}", kind.as_str()));
+    }
+
     // Branch on the PARSING SHAPE only — keyed by the friendly verb, not a second
     // verb→action mapping.
     match verb {

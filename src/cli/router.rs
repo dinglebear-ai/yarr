@@ -200,7 +200,14 @@ pub fn parse_capability_command(
         Capability::Subtitles => super::commands::subtitles::parse(kind, verb, rest)?,
         Capability::Trace => super::commands::trace::parse(kind, verb, rest)?,
         Capability::Shelfmark => super::commands::shelfmark::parse(kind, verb, rest)?,
-        Capability::Metube => super::commands::metube::parse(kind, verb, rest)?,
+        Capability::Metube => {
+            // Preserve native history/enqueue/start/cancel/clear and then
+            // offer the portable downloader verbs. No ambiguous fallback.
+            match super::commands::metube::parse(kind, verb, rest)? {
+                Some(command) => Some(command),
+                None => super::commands::download::parse(kind, verb, rest)?,
+            }
+        }
         Capability::Audiobookshelf => super::commands::audiobookshelf::parse(kind, verb, rest)?,
         _ => None,
     } {

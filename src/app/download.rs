@@ -1,35 +1,16 @@
-//! DownloadClient capability: business-layer methods for SABnzbd (C5) and
-//! qBittorrent (C5).
-//!
-//! The two clients share a verb set (`queue`, `add`, `pause`, `resume`,
-//! `remove`) but their APIs diverge *completely*: SABnzbd is a `?mode=` query API
-//! authed by an `apikey` query param, while qBittorrent is a `/api/v2` REST API
-//! authed by a username/password cookie session. Per the locked bead decision the
-//! per-client split is **UNCONDITIONAL** — each public method on
-//! [`YarrService`] resolves the service's
-//! [`KindDescriptor`](crate::capability::KindDescriptor) and dispatches to the
-//! [`sab`] or [`qbit`] impl by `query_api` flag rather than matching the kind
-//! ad-hoc inside the method body.
-//!
-//! Scope split (locked in the bead): `queue` is READ; `add`, `pause`, `resume`,
-//! and `remove` mutate, so they are WRITE. Only `remove` is *destructive* (it
-//! deletes a download, optionally its data) — on the MCP surface that means
-//! `rmcp_server.rs` elicits the connected client before dispatch reaches here;
-//! the CLI and Code Mode run it immediately, same as any other write.
-//! `remove` defaults `delete_files` to `false` (opt-in via `--delete-files` /
-//! `delete_files=true`).
-//!
-//! The curated-command *descriptors* (registry table) live in
-//! `src/actions/commands/download.rs`, not here — this module only holds logic.
+//! Shared downloader capability with explicit protocol adapters. Native clients
+//! keep their wire formats and existing action semantics; the common verbs
+//! do not manufacture unsupported behavior or infer a protocol from credentials.
 
+mod metube;
 pub mod qbit;
 pub mod sab;
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use serde_json::Value;
 
 use crate::app::YarrService;
-use crate::capability::Capability;
+use crate::capability::{Capability, DownloadAdapter};
 use crate::config::ServiceConfig;
 
 impl YarrService {
@@ -42,14 +23,13 @@ impl YarrService {
 
     /// List the active downloads, slimmed. READ.
     ///
-    /// Dispatches by `query_api`: SABnzbd (`?mode=queue`) vs qBittorrent
-    /// (`/api/v2/torrents/info`).
+    /// Each protocol returns its existing native-compatible queue shape.
     pub async fn download_queue(&self, service: &str) -> Result<Value> {
         let config = self.download_context(service)?;
-        if config.kind.descriptor().query_api() {
-            sab::queue(self, config).await
-        } else {
-            qbit::queue(self, config).await
+        match adapter(config)? {
+            DownloadAdapter::Sabnzbd => sab::queue(self, config).await,
+            DownloadAdapter::Qbittorrent => qbit::queue(self, config).await,
+            DownloadAdapter::Metube => metube::queue(self, config).await,
         }
     }
 
@@ -63,7 +43,7 @@ impl YarrService {
     ) -> Result<Value> {
         let config = self.download_context(service)?;
         anyhow::ensure!(
-            config.kind.descriptor().query_api(),
+            adapter(config)? == DownloadAdapter::Sabnzbd,
             "download history requires SABnzbd"
         );
         anyhow::ensure!(
@@ -77,10 +57,10 @@ impl YarrService {
     /// immediately, no confirm gate.
     pub async fn download_add(&self, service: &str, url: &str) -> Result<Value> {
         let config = self.download_context(service)?;
-        if config.kind.descriptor().query_api() {
-            sab::add(self, config, url).await
-        } else {
-            qbit::add(self, config, url).await
+        match adapter(config)? {
+            DownloadAdapter::Sabnzbd => sab::add(self, config, url).await,
+            DownloadAdapter::Qbittorrent => qbit::add(self, config, url).await,
+            DownloadAdapter::Metube => metube::add(self, config, url).await,
         }
     }
 
@@ -88,10 +68,10 @@ impl YarrService {
     /// destructive — runs immediately, no confirm gate.
     pub async fn download_pause(&self, service: &str, id: Option<&str>) -> Result<Value> {
         let config = self.download_context(service)?;
-        if config.kind.descriptor().query_api() {
-            sab::pause(self, config, id).await
-        } else {
-            qbit::pause(self, config, id).await
+        match adapter(config)? {
+            DownloadAdapter::Sabnzbd => sab::pause(self, config, id).await,
+            DownloadAdapter::Qbittorrent => qbit::pause(self, config, id).await,
+            DownloadAdapter::Metube => bail!("MeTube does not support pausing; no action taken"),
         }
     }
 
@@ -99,15 +79,15 @@ impl YarrService {
     /// destructive — runs immediately, no confirm gate.
     pub async fn download_resume(&self, service: &str, id: Option<&str>) -> Result<Value> {
         let config = self.download_context(service)?;
-        if config.kind.descriptor().query_api() {
-            sab::resume(self, config, id).await
-        } else {
-            qbit::resume(self, config, id).await
+        match adapter(config)? {
+            DownloadAdapter::Sabnzbd => sab::resume(self, config, id).await,
+            DownloadAdapter::Qbittorrent => qbit::resume(self, config, id).await,
+            DownloadAdapter::Metube => metube::resume(self, config, id).await,
         }
     }
 
-    /// Remove a download. `delete_files` (default false) also deletes the
-    /// downloaded data. DESTRUCTIVE — by default on MCP the connected client is elicited
+    /// Remove a download. For SAB and qBit, `delete_files` (default false) also
+    /// deletes downloaded data. MeTube supports cancellation only. DESTRUCTIVE — by default on MCP the connected client is elicited
     /// for confirmation before dispatch reaches here.
     pub async fn download_remove(
         &self,
@@ -116,12 +96,19 @@ impl YarrService {
         delete_files: bool,
     ) -> Result<Value> {
         let config = self.download_context(service)?;
-        if config.kind.descriptor().query_api() {
-            sab::remove(self, config, id, delete_files).await
-        } else {
-            qbit::remove(self, config, id, delete_files).await
+        match adapter(config)? {
+            DownloadAdapter::Sabnzbd => sab::remove(self, config, id, delete_files).await,
+            DownloadAdapter::Qbittorrent => qbit::remove(self, config, id, delete_files).await,
+            DownloadAdapter::Metube => metube::remove(self, config, id, delete_files).await,
         }
     }
+}
+
+fn adapter(config: &ServiceConfig) -> Result<DownloadAdapter> {
+    config
+        .kind
+        .download_adapter()
+        .ok_or_else(|| anyhow::anyhow!("service has no downloader adapter"))
 }
 
 #[cfg(test)]

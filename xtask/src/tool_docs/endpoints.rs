@@ -79,7 +79,7 @@ pub(super) const DOWNLOAD_ENDPOINTS: &[EndpointRow] = &[
         action: "download_pause",
         tools: "sabnzbd",
         endpoint: "one: `GET /api?mode=queue&name=pause&value=<id>&output=json`; all: `GET /api?mode=pause&output=json`",
-        notes: "qBittorrent uses form `POST /api/v2/torrents/stop` with `hashes=<hash-or-all>`. Runs immediately.",
+        notes: "qBittorrent uses form `POST /api/v2/torrents/stop` with `hashes=<hash-or-all>`. MeTube pause is unsupported. Runs immediately.",
     },
     EndpointRow {
         action: "download_resume",

@@ -73,6 +73,8 @@ impl YarrService {
         )
         .await
     }
+    /// Explicit native operation: upstream may delete files despite delete_files=false
+    /// when DELETE_FILE_ON_TRASHCAN=true. Never used by portable download_remove.
     pub async fn metube_clear(&self, service: &str, id: &str) -> Result<Value> {
         validate_id(id)?;
         self.metube_post(

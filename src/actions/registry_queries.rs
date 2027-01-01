@@ -106,8 +106,12 @@ pub fn capability_digest() -> Option<String> {
                 .filter(|command| command.capability == *capability)
                 .map(|command| {
                     let kinds = allowed_kind_names_for_action(command.name);
-                    if kinds.len() == 1 && *capability == Capability::DownloadClient {
-                        format!("{} ({} only)", command.name, kinds[0])
+                    let capability_kinds = ServiceKind::ALL
+                        .iter()
+                        .filter(|kind| kind.supports_capability(*capability))
+                        .count();
+                    if kinds.len() < capability_kinds {
+                        format!("{} ({} only)", command.name, kinds.join(", "))
                     } else {
                         command.name.to_string()
                     }
@@ -118,7 +122,7 @@ pub fn capability_digest() -> Option<String> {
             }
             let kinds = ServiceKind::ALL
                 .iter()
-                .filter(|kind| kind.capability() == *capability)
+                .filter(|kind| kind.supports_capability(*capability))
                 .map(|kind| kind.as_str())
                 .collect::<Vec<_>>();
             Some(format!(
@@ -134,8 +138,9 @@ pub fn capability_digest() -> Option<String> {
 impl super::CommandDescriptor {
     /// Complete per-kind availability for validation, schemas, CLI help and Code Mode.
     pub fn supports_kind(&self, kind: ServiceKind) -> bool {
-        self.capability == kind.capability()
+        kind.supports_capability(self.capability)
             && (self.name != "download_history" || kind == ServiceKind::Sabnzbd)
+            && !(self.name == "download_pause" && kind == ServiceKind::Metube)
     }
 }
 

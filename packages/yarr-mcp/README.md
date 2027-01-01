@@ -446,10 +446,26 @@ MeTube uses its HTTP API. Examples: `yarr metube history`, `yarr metube formats`
 `metube.metube_history({})` in Code Mode. Use a private network or an authenticated
 reverse proxy (optional `YARR_METUBE_TOKEN` bearer credential). Queue writes are
 limited to public HTTPS YouTube media URLs and the configured download location;
-arbitrary yt-dlp options are unavailable. Treat the native MeTube history
-clear action as destructive: MeTube can remove files when its own
-`DELETE_FILE_ON_TRASHCAN` setting is enabled.
-See [all curated actions](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
+raw HTTP passthrough and arbitrary yt-dlp options are unavailable. Portable
+`download_remove` never clears completed MeTube history or requests file deletion.
+The native `metube_clear` action is destructive: the upstream server can delete
+files regardless of Yarr's false flag when `DELETE_FILE_ON_TRASHCAN=true`.
+
+### Shared downloader operations
+
+The configured service identity selects the protocol, never the URL or credential
+type. For each SABnzbd, qBittorrent, or MeTube installation, call
+`<service>.download_queue()`, `download_add({url})`, `download_resume({id})`,
+or `download_remove({id})` (CLI: `queue`, `add`, `resume`, `remove`).
+SABnzbd and qBittorrent also support `download_pause` and all-job resume/pause;
+MeTube has no reversible pause, so it is deliberately absent from discovery.
+MeTube resume starts exactly one pending item; use native `enqueue --pending`
+to prepare one. Common queue output preserves existing SAB slot / qBit torrent
+shapes and reports MeTube `queue` and `pending` arrays. Completed MeTube items
+remain in native history. Common remove defaults to retaining files and asks for
+the existing destructive confirmation; MeTube active cancellation may discard
+partial data, and completed history is refused rather than guessing deletion policy.
+See [all curated actions](docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
 
 Audiobookshelf uses its authenticated API and the configured user's playback
 progress. `yarr abs libraries`, `yarr abs search --library-id ID --query "title"`,

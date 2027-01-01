@@ -152,3 +152,38 @@ fn history_is_sab_only_and_typed() {
     assert!(parse_args_from(["qbittorrent", "history"]).is_err());
     assert!(parse_args_from(["sabnzbd", "history", "--limit", "4", "--limit", "4"]).is_err());
 }
+
+#[test]
+fn metube_common_verbs_preserve_native_commands_and_hide_pause() {
+    for (verb, flags, action) in [
+        ("queue", vec![], "download_queue"),
+        (
+            "add",
+            vec!["--url", "https://youtu.be/abc123"],
+            "download_add",
+        ),
+        ("resume", vec!["--id", "p1"], "download_resume"),
+        ("remove", vec!["--id", "q1"], "download_remove"),
+        ("history", vec![], "metube_history"),
+        (
+            "enqueue",
+            vec!["--url", "https://youtu.be/abc123"],
+            "metube_add",
+        ),
+        ("clear", vec!["--id", "d1"], "metube_clear"),
+    ] {
+        let mut args = vec!["metube", verb];
+        args.extend(flags);
+        let cmd = parse_args_from(args).unwrap().unwrap();
+        match cmd {
+            Command::Curated { action: got, .. } => assert_eq!(got, action),
+            _ => panic!("not curated"),
+        }
+    }
+    assert!(
+        parse_args_from(["metube", "pause", "--id", "q1"])
+            .unwrap_err()
+            .to_string()
+            .contains("does not support pausing")
+    );
+}

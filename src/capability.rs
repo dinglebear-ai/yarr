@@ -23,7 +23,7 @@ pub enum Capability {
     ArrManager,
     /// Prowlarr — indexer manager.
     Indexer,
-    /// SABnzbd / qBittorrent — download clients.
+    /// Shared downloader actions (SABnzbd / qBittorrent / MeTube).
     DownloadClient,
     /// Plex / Jellyfin — media servers.
     MediaServer,
@@ -43,6 +43,15 @@ pub enum Capability {
     Audiobookshelf,
     /// Kinds with no curated command surface yet — generic passthrough only.
     GenericOnly,
+}
+
+/// Explicit adapter topology for shared downloader actions. A service's
+/// authentication mechanism never determines its business protocol.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DownloadAdapter {
+    Sabnzbd,
+    Qbittorrent,
+    Metube,
 }
 
 /// How a service authenticates an HTTP request.
@@ -103,6 +112,22 @@ impl ServiceKind {
     /// Broad capability class for this kind.
     pub fn capability(self) -> Capability {
         self.descriptor().capability
+    }
+
+    /// The downloader protocol implemented by a configured service kind.
+    pub fn download_adapter(self) -> Option<DownloadAdapter> {
+        match self {
+            Self::Sabnzbd => Some(DownloadAdapter::Sabnzbd),
+            Self::Qbittorrent => Some(DownloadAdapter::Qbittorrent),
+            Self::Metube => Some(DownloadAdapter::Metube),
+            _ => None,
+        }
+    }
+
+    /// A kind retains its native capability and may implement shared actions.
+    pub fn supports_capability(self, capability: Capability) -> bool {
+        self.capability() == capability
+            || (capability == Capability::DownloadClient && self.download_adapter().is_some())
     }
 
     /// Full static descriptor for this kind. Single lookup site for auth style,

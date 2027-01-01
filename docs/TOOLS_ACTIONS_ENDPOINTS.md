@@ -124,18 +124,18 @@ Tools: tautulli.
 | `stats_refresh_users` | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=refresh_users_list` | Runs immediately (not destructive). |
 | `stats_delete_image_cache` | none | yarr:write | yes | tautulli: `GET /api/v2?cmd=delete_image_cache` | Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch. |
 
-## SABnzbd And qBittorrent Actions
+## Shared Downloader Actions
 
-Tools: sabnzbd, qbittorrent.
+Tools: sabnzbd, qbittorrent, metube (supported verbs only).
 
 | Action | Params | Scope | Mutates | Upstream call | Notes |
 |---|---|---|---:|---|---|
-| `download_queue` | none | yarr:read | no | sabnzbd: `GET /api?mode=queue&output=json` | qBittorrent uses `GET /api/v2/torrents/info`. |
+| `download_queue` | none | yarr:read | no | sabnzbd: `GET /api?mode=queue&output=json` | qBittorrent uses `GET /api/v2/torrents/info`. MeTube uses `GET /history` and returns slim queue/pending arrays. |
 | `download_history` | optional `start`, optional `limit`, optional `failed_only` | yarr:read | no | sabnzbd: `GET /api?mode=history&output=json` | SABnzbd only. `yarr sabnzbd history --start 0 --limit 50 --failed-only`. Returns slim slots including storage and failure reason; limit 1–500. |
-| `download_add` | `url` | yarr:write | yes | sabnzbd: `GET /api?mode=addurl&name=<url>&output=json` | qBittorrent uses form `POST /api/v2/torrents/add` with `urls=<url>`. Runs immediately. |
-| `download_pause` | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=pause&value=<id>&output=json`; all: `GET /api?mode=pause&output=json` | qBittorrent uses form `POST /api/v2/torrents/stop` with `hashes=<hash-or-all>`. Runs immediately. |
-| `download_resume` | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=resume&value=<id>&output=json`; all: `GET /api?mode=resume&output=json` | qBittorrent uses form `POST /api/v2/torrents/start` with `hashes=<hash-or-all>`. Runs immediately. |
-| `download_remove` | optional `id`, optional `hash`, optional `delete_files` | yarr:write | yes | sabnzbd: `GET /api?mode=queue&name=delete&value=<id>[&del_files=1]&output=json` | SABnzbd requires explicit IDs, not `all`. If not all requested IDs are confirmed, inspect the queue before retrying. qBittorrent uses form `POST /api/v2/torrents/delete` with `hashes=<hash>` and `deleteFiles={true|false}`. Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch. |
+| `download_add` | `url` | yarr:write | yes | sabnzbd: `GET /api?mode=addurl&name=<url>&output=json` | qBittorrent uses form `POST /api/v2/torrents/add` with `urls=<url>`. MeTube uses its typed `POST /add` with a public HTTPS YouTube media URL; runs immediately. |
+| `download_pause` | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=pause&value=<id>&output=json`; all: `GET /api?mode=pause&output=json` | qBittorrent uses form `POST /api/v2/torrents/stop` with `hashes=<hash-or-all>`. MeTube pause is unsupported. Runs immediately. |
+| `download_resume` | optional `id`, optional `hash` | yarr:write | yes | sabnzbd: one: `GET /api?mode=queue&name=resume&value=<id>&output=json`; all: `GET /api?mode=resume&output=json` | qBittorrent uses form `POST /api/v2/torrents/start` with `hashes=<hash-or-all>`. MeTube uses `POST /start` only for an exact pending item, never resume-all. Runs immediately. |
+| `download_remove` | optional `id`, optional `hash`, optional `delete_files` | yarr:write | yes | sabnzbd: `GET /api?mode=queue&name=delete&value=<id>[&del_files=1]&output=json` | SABnzbd requires explicit IDs, not `all`. If not all requested IDs are confirmed, inspect the queue before retrying. qBittorrent uses form `POST /api/v2/torrents/delete` with `hashes=<hash>` and `deleteFiles={true|false}`. MeTube only cancels an exact queue/pending ID via `POST /delete` and refuses completed items or delete-files. Destructive, so MCP elicits the connected client for confirmation before dispatch. |
 
 ## Bazarr Subtitle Actions
 

@@ -104,3 +104,20 @@ fn add_and_remove_declare_required_params() {
     assert!(remove.optional_params.contains(&"hash"));
     assert!(remove.optional_params.contains(&"delete_files"));
 }
+
+#[test]
+fn explicit_blank_or_conflicting_selectors_are_not_all_job_actions() {
+    use serde_json::json;
+    for args in [
+        json!({"id":" "}),
+        json!({"id":null}),
+        json!({"id":"one","hash":"two"}),
+    ] {
+        assert!(super::download_id(&args).is_err(), "{args}");
+    }
+    assert_eq!(super::download_id(&json!({})).unwrap(), None);
+    assert_eq!(
+        super::download_id(&json!({"id":"one","hash":"one"})).unwrap(),
+        Some("one".into())
+    );
+}

@@ -129,3 +129,14 @@ fn requests_services_advertise_only_their_own_operations() {
         entry.path().starts_with("requests.delete_blocklist_") && entry.destructive()
     }));
 }
+
+#[test]
+fn metube_shared_callables_do_not_hide_native_or_expose_unsupported_actions() {
+    let paths = service_action_names(ServiceKind::Metube);
+    assert!(paths.contains(&"download_queue"));
+    assert!(paths.contains(&"download_remove"));
+    assert!(paths.contains(&"metube_history"));
+    assert!(paths.contains(&"metube_clear"));
+    assert!(!paths.contains(&"download_pause"));
+    assert!(!paths.contains(&"download_history"));
+}
