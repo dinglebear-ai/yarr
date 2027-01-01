@@ -3,7 +3,7 @@
 //! This starts a local Yarr MCP server against the guarded backuphost environment and
 //! uses `mcporter call ... yarr` to execute generated per-service callables over
 //! the MCP transport. It mirrors the CLI contract suite's synthesis, seeding, skip,
-//! and response-schema validation rules so both suites cover the same OpenAPI
+//! and response-schema validation rules so both suites cover the same `OpenAPI`
 //! surface through different transports.
 
 use anyhow::{Context, Result, bail};

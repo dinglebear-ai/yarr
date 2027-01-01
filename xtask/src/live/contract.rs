@@ -1,4 +1,4 @@
-//! Exhaustive contract harness for the generated OpenAPI surface.
+//! Exhaustive contract harness for the generated `OpenAPI` surface.
 //!
 //! backuphost is a disposable, dedicated test stack, so this drives **every generated
 //! operation** of every spec-backed service (all methods — reads, writes, and

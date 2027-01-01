@@ -7,7 +7,7 @@
 //! Check names must match `report.pass(...)` names produced by the live suites:
 //!   - `cli`      → `cli status <svc>`, `cli get <svc> <path>`, `cli post unconfirmed upstream error <svc>`
 //!   - `services` → `service_status <svc>`, `api_get <svc> <path>`, `api_post {unconfirmed,confirmed} upstream error <svc>`
-//!   - `contract` → `contract <svc>` (every generated OpenAPI op, schema-validated; spec-backed kinds only)
+//!   - `contract` → `contract <svc>` (every generated `OpenAPI` op, schema-validated; spec-backed kinds only)
 //!   - `mcp`      → `mcp yarr service_status sonarr`, `mcp api_post confirmed upstream error`
 
 use super::{EndpointCoverage, ServiceCoverage};

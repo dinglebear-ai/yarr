@@ -1,7 +1,7 @@
 //! Endpoint mappings for the curated capabilities that still ship hand-written
-//! commands: Stats (tautulli), DownloadClient (sabnzbd/qbittorrent), Subtitles
-//! (bazarr), Trace (tracearr), Shelfmark, MeTube, Audiobookshelf and portable
-//! player actions. Generated OpenAPI operations are documented separately.
+//! commands: Stats (tautulli), `DownloadClient` (sabnzbd/qbittorrent), Subtitles
+//! (bazarr), Trace (tracearr), Shelfmark, `MeTube`, Audiobookshelf and portable
+//! player actions. Generated `OpenAPI` operations are documented separately.
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct EndpointRow {

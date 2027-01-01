@@ -1,4 +1,4 @@
-//! Tests for the OpenAPI → operation/type table generator.
+//! Tests for the `OpenAPI` → operation/type table generator.
 //!
 //! These exercise the parse/emit core on tiny inline specs so a regression in
 //! path-prefixing, param classification, the phantom-path-param skip, name

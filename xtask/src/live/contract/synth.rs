@@ -1,4 +1,4 @@
-//! Spec helpers for the contract harness: load a vendored OpenAPI spec, index its
+//! Spec helpers for the contract harness: load a vendored `OpenAPI` spec, index its
 //! operations, synthesize request inputs from the schema, and validate a response
 //! against the operation's declared success-response schema (JSON-Schema with
 //! `$ref` resolution into `components/schemas`).
@@ -57,7 +57,7 @@ impl Spec {
     }
 
     /// The `components/schemas` map (for `$ref` resolution + validation),
-    /// relaxed from OpenAPI 3.0 dialect to the JSON-Schema the `jsonschema` crate
+    /// relaxed from `OpenAPI` 3.0 dialect to the JSON-Schema the `jsonschema` crate
     /// speaks: `nullable: true` is rewritten to also accept `null`, and the
     /// closed-world `additionalProperties: false` is dropped. See `relax_for_client`.
     fn components(&self) -> Value {
@@ -339,11 +339,11 @@ fn base64_encode(bytes: &[u8]) -> String {
     output
 }
 
-/// Rewrite an OpenAPI 3.0 schema tree into the JSON-Schema dialect the
+/// Rewrite an `OpenAPI` 3.0 schema tree into the JSON-Schema dialect the
 /// `jsonschema` crate validates against, so a faithful contract check doesn't
 /// fire on dialect differences the generated client would never trip on:
 ///
-/// * `nullable: true` (OpenAPI's null marker; unknown to JSON Schema) is folded
+/// * `nullable: true` (`OpenAPI`'s null marker; unknown to JSON Schema) is folded
 ///   into the type so an actual `null` validates — `type: string` becomes
 ///   `type: [string, null]`, and a typeless `$ref`/`allOf` is wrapped in an
 ///   `anyOf` with `{ type: null }`. Generated fields for these are `Option<T>`.
