@@ -15,7 +15,7 @@ export const SERVICE_CATALOG: readonly ServiceCatalogEntry[] = [
   service("radarr", "Radarr", 7878, ["radarr"], [], [], ["RADARR_API_KEY", "RADARR_APIKEY"], []),
   service("prowlarr", "Prowlarr", 9696, ["prowlarr"], [], [], ["PROWLARR_API_KEY", "PROWLARR_APIKEY"], []),
   service("tautulli", "Tautulli", 8181, ["tautulli"], [], [], ["TAUTULLI_API_KEY", "TAUTULLI_APIKEY"], []),
-  service("overseerr", "Overseerr", 5055, ["overseerr"], [], [], ["OVERSEERR_API_KEY", "OVERSEERR_APIKEY"], []),
+  service("seerr", "Seerr", 5055, ["seerr"], [], [], ["SEERR_API_KEY", "SEERR_APIKEY"], []),
   service("bazarr", "Bazarr", 6767, ["bazarr"], [], [], ["BAZARR_API_KEY", "BAZARR_APIKEY"], []),
   service("tracearr", "Tracearr", 3000, ["tracearr"], [], [], [], []),
   service("sabnzbd", "SABnzbd", 8080, ["sabnzbd", "sab"], [], [], ["SABNZBD_API_KEY", "SABNZBD_APIKEY"], []),

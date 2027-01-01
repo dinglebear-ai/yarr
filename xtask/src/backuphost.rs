@@ -30,7 +30,7 @@ const STACK: &[StackService] = &[
     stack_service("radarr"),
     stack_service("prowlarr"),
     stack_service("tautulli"),
-    stack_service("overseerr"),
+    stack_service("seerr"),
     stack_service("bazarr"),
     stack_service("tracearr"),
     stack_service("sabnzbd"),

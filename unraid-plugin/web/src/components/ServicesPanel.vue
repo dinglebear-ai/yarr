@@ -7,7 +7,7 @@ const emit = defineEmits<{ update: [services: YarrServiceDraft[]] }>();
 
 const names: Record<string, string> = {
   sonarr: "Sonarr", radarr: "Radarr", prowlarr: "Prowlarr", tautulli: "Tautulli",
-  overseerr: "Overseerr", bazarr: "Bazarr", tracearr: "Tracearr", sabnzbd: "SABnzbd",
+  seerr: "Seerr", bazarr: "Bazarr", tracearr: "Tracearr", sabnzbd: "SABnzbd",
   qbittorrent: "qBittorrent", plex: "Plex", jellyfin: "Jellyfin",
 };
 

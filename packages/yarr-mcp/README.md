@@ -52,7 +52,7 @@ Plugin naming is intentionally split:
 - `yarr` is the full MCP server plugin. It launches the repository-coupled
   `@dinglebear/yarr` npm package over stdio and includes every per-service fallback
   skill; it does not commit a platform-specific binary.
-- `sonarr`, `radarr`, `prowlarr`, `overseerr`, `sabnzbd`, `qbittorrent`, `plex`,
+- `sonarr`, `radarr`, `prowlarr`, `seerr`, `sabnzbd`, `qbittorrent`, `plex`,
   `jellyfin`, `tautulli`, `tracearr`, and `bazarr` are skills-only plugins with
   no MCP server and no bundled binary.
 
@@ -67,7 +67,7 @@ Primary capabilities:
 - Fleet status checks across the configured services.
 - Credentialed upstream API passthrough for known service kinds.
 - Table-driven OpenAPI operation metadata for Sonarr, Radarr, Prowlarr,
-  Overseerr, Seerr, Jellyfin, Silo (compatibility subset), and Plex. The executor preserves the declared parameter,
+  Seerr, Jellyfin, Silo (compatibility subset), and Plex. The executor preserves the declared parameter,
   request-media, and successful-response transport contract; unsupported rows
   are excluded and listed in the generated
   [capability matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services).
@@ -382,7 +382,7 @@ YARR_MCP_HOST=127.0.0.1
 YARR_MCP_PORT=40070
 YARR_MCP_TOKEN=change-me
 
-YARR_SERVICES=sonarr,radarr,prowlarr,tautulli,overseerr,bazarr,tracearr,sabnzbd,qbittorrent,plex,jellyfin
+YARR_SERVICES=sonarr,radarr,prowlarr,tautulli,seerr,bazarr,tracearr,sabnzbd,qbittorrent,plex,jellyfin
 YARR_SONARR_URL=http://sonarr:8989
 YARR_SONARR_API_KEY=...
 YARR_RADARR_URL=http://radarr:7878
@@ -395,13 +395,13 @@ YARR_PLEX_TOKEN=...
 ```
 
 Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
-`overseerr`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
+`seerr`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
 `jellyfin`, `silo`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
 
 For **Seerr**, set `YARR_SEERR_URL` and `YARR_SEERR_API_KEY` and add `seerr`
-to `YARR_SERVICES`. To migrate an existing `overseerr` instance without
+to `YARR_SERVICES`. To migrate an existing `seerr` instance without
 renaming its tools, keep its service name and connection settings and add
-`YARR_OVERSEERR_KIND=seerr`. These catalogs are not interchangeable. In
+`YARR_SEERR_KIND=seerr`. These catalogs are not interchangeable. In
 particular, Plex library sync uses a separate POST in Seerr and LunaSea
 is no longer available. Use the [Seerr migration guide](https://docs.seerr.dev/migration-guide/)
 before switching an existing server.

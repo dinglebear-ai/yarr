@@ -24,7 +24,7 @@ pub fn rest_help() -> Value {
         "examples": {
             "service_status": {"action": "service_status", "service": "sonarr"},
             "api_get": {"action": "api_get", "service": "radarr", "path": "/api/v3/system/status"},
-            "api_post": {"action": "api_post", "service": "overseerr", "path": "/api/v1/request", "body": {}},
+            "api_post": {"action": "api_post", "service": "seerr", "path": "/api/v1/request", "body": {}},
             "api_put": {"action": "api_put", "service": "sonarr", "path": "/api/v3/series/editor", "body": {}},
             "api_delete": {"action": "api_delete", "service": "sonarr", "path": "/api/v3/series/123?deleteFiles=false"}
         }

@@ -4,7 +4,6 @@
 //! vendored specs under `specs/` and rewrites every file in this directory.
 
 pub mod jellyfin;
-pub mod overseerr;
 pub mod plex;
 pub mod prowlarr;
 pub mod radarr;

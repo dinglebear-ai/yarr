@@ -146,7 +146,7 @@ fn validate_accepts_servarr_http_uri_string_drift() {
 }
 
 #[test]
-fn validate_accepts_overseerr_plex_user_without_local_username() {
+fn validate_accepts_seerr_plex_user_without_local_username() {
     let spec = spec_with_components(json!({
         "User": {
             "type": "object",
@@ -183,7 +183,7 @@ fn validate_accepts_overseerr_plex_user_without_local_username() {
 }
 
 #[test]
-fn validate_accepts_overseerr_settings_and_job_drift() {
+fn validate_accepts_seerr_settings_and_job_drift() {
     let spec = spec_with_components(json!({
         "NotificationAgentTypes": { "type": "number" },
         "UserSettingsNotifications": { "type": "object" },
@@ -228,7 +228,7 @@ fn validate_accepts_overseerr_settings_and_job_drift() {
 }
 
 #[test]
-fn validate_accepts_overseerr_user_without_email() {
+fn validate_accepts_seerr_user_without_email() {
     let spec = spec_with_components(json!({
         "NotificationAgentTypes": { "type": "number" },
         "UserSettingsNotifications": { "type": "object" },

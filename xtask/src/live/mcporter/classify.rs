@@ -163,12 +163,10 @@ fn classify_call(spec: &Spec, call: &PreparedCall, value: Value) -> RunOut {
                 None,
             );
         }
-        if call.kind == ServiceKind::Overseerr
-            && overseerr_expected_domain_response(op.name, detail)
-        {
+        if call.kind == ServiceKind::Seerr && seerr_expected_domain_response(op.name, detail) {
             return (
                 op,
-                mk_with_args("ok", "Overseerr domain response exercised".into()),
+                mk_with_args("ok", "Seerr domain response exercised".into()),
                 None,
             );
         }

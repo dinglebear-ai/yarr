@@ -146,7 +146,7 @@ host when configuring a persistent HTTP server.
 
 ## Standalone plugins
 
-The bare-named `sonarr`, `radarr`, `prowlarr`, `overseerr`, `sabnzbd`,
+The bare-named `sonarr`, `radarr`, `prowlarr`, `seerr`, `sabnzbd`,
 `qbittorrent`, `plex`, `jellyfin`, `tautulli`, `bazarr`, and `tracearr` packages
 are skills-only and must not declare an MCP server. Their setup scripts write
 the same strict per-service JSON contract and call only the matching upstream.

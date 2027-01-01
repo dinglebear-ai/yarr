@@ -112,6 +112,10 @@ impl OperationSpec {
                         "/{transcodeType}/:/transcode/universal/start.{extension}"
                     )
                     | ("transcode_music", "/music/:/transcode")
+                    | (
+                        "get_settings_discover_reset",
+                        "/api/v1/settings/discover/reset"
+                    )
             )
     }
 
@@ -119,6 +123,7 @@ impl OperationSpec {
     /// both flat MCP and nested Code Mode calls.
     pub fn is_destructive(&self) -> bool {
         self.method.is_delete()
+            || (self.method == HttpMethod::Get && self.path == "/api/v1/settings/discover/reset")
             || (self.method == HttpMethod::Put
                 && matches!(
                     (self.name, self.path),
@@ -225,7 +230,6 @@ pub fn operations_for_kind(kind: ServiceKind) -> &'static [OperationSpec] {
         ServiceKind::Sonarr => generated::sonarr::OPERATIONS,
         ServiceKind::Radarr => generated::radarr::OPERATIONS,
         ServiceKind::Prowlarr => generated::prowlarr::OPERATIONS,
-        ServiceKind::Overseerr => generated::overseerr::OPERATIONS,
         ServiceKind::Seerr => generated::seerr::OPERATIONS,
         ServiceKind::Jellyfin => generated::jellyfin::OPERATIONS,
         ServiceKind::Silo => generated::silo::OPERATIONS,
@@ -241,7 +245,6 @@ pub fn omitted_operations_for_kind(kind: ServiceKind) -> &'static [OmittedOperat
         ServiceKind::Sonarr => generated::sonarr::OMITTED_OPERATIONS,
         ServiceKind::Radarr => generated::radarr::OMITTED_OPERATIONS,
         ServiceKind::Prowlarr => generated::prowlarr::OMITTED_OPERATIONS,
-        ServiceKind::Overseerr => generated::overseerr::OMITTED_OPERATIONS,
         ServiceKind::Seerr => generated::seerr::OMITTED_OPERATIONS,
         ServiceKind::Jellyfin => generated::jellyfin::OMITTED_OPERATIONS,
         ServiceKind::Silo => generated::silo::OMITTED_OPERATIONS,
@@ -256,7 +259,6 @@ pub fn types_for_kind(kind: ServiceKind) -> &'static [TypeDef] {
         ServiceKind::Sonarr => generated::sonarr::TYPES,
         ServiceKind::Radarr => generated::radarr::TYPES,
         ServiceKind::Prowlarr => generated::prowlarr::TYPES,
-        ServiceKind::Overseerr => generated::overseerr::TYPES,
         ServiceKind::Seerr => generated::seerr::TYPES,
         ServiceKind::Jellyfin => generated::jellyfin::TYPES,
         ServiceKind::Silo => generated::silo::TYPES,

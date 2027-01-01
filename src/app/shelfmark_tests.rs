@@ -510,3 +510,14 @@ fn admin_projection_removes_all_identity_and_unreviewed_fields() {
         json!([{"id":1,"status":"pending","book_data":{"title":"Book","provider_id":"123","provider":"hardcover","author":"Author"}}])
     );
 }
+
+#[test]
+fn batch_projection_preserves_mixed_download_and_request_outcomes() {
+    let result = project_request_rows(
+        json!([{"id": 1, "status":"pending","user_id":5},{"kind":"download","status":"queued","title":"Public domain book","priority":0,"source":"fixture","source_id":"opaque-123","content_type":"ebook","user_id":5}]),
+    );
+    assert_eq!(
+        result,
+        json!([{"id":1,"status":"pending"},{"kind":"download","status":"queued","title":"Public domain book","priority":0,"source":"fixture","source_id":"opaque-123","content_type":"ebook"}])
+    );
+}

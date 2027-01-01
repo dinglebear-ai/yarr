@@ -29,7 +29,7 @@ pub fn inventory() -> SurfaceInventory {
             "mcporter contract sonarr",
             "mcporter contract radarr",
             "mcporter contract prowlarr",
-            "mcporter contract overseerr",
+            "mcporter contract seerr",
             "mcporter contract jellyfin",
             "mcporter contract plex",
         ]
@@ -61,7 +61,7 @@ pub fn runtime_markers() -> Vec<&'static str> {
         "mcporter contract sonarr",
         "mcporter contract radarr",
         "mcporter contract prowlarr",
-        "mcporter contract overseerr",
+        "mcporter contract seerr",
         "mcporter contract jellyfin",
         "mcporter contract plex",
     ]

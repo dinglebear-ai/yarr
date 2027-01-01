@@ -5,8 +5,8 @@ use super::*;
 use std::str::FromStr;
 
 #[test]
-fn service_kind_all_has_16_entries() {
-    assert_eq!(ServiceKind::ALL.len(), 16);
+fn service_kind_all_has_15_entries() {
+    assert_eq!(ServiceKind::ALL.len(), 15);
 }
 
 /// Golden-value pin for every kind's `as_str` + `default_status_path`. Guards the
@@ -24,7 +24,6 @@ fn kind_rows_pin_exact_values() {
             "tautulli",
             "/api/v2?cmd=get_server_info",
         ),
-        (ServiceKind::Overseerr, "overseerr", "/api/v1/status"),
         (ServiceKind::Seerr, "seerr", "/api/v1/status"),
         (ServiceKind::Bazarr, "bazarr", "/api/system/status"),
         (ServiceKind::Tracearr, "tracearr", "/health"),

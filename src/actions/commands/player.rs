@@ -43,10 +43,10 @@ pub const PLAYER_COMMANDS: &[CommandDescriptor] = &[
     ),
     read(
         "player_item",
-        "Get normalized details by provider's item ID. Audiobookshelf optionally accepts a podcast episode ID.",
+        "Get normalized parent item details by provider's item ID. Use native Audiobookshelf tools for episode metadata.",
         &["service", "id"],
-        &["episode_id"],
-        &[("id", StringParam), ("episode_id", StringParam)],
+        &[],
+        &[("id", StringParam)],
         item,
     ),
     read(

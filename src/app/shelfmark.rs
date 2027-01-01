@@ -518,7 +518,18 @@ fn project_request_rows(value: Value) -> Value {
     match value {
         Value::Array(rows) => Value::Array(rows.into_iter().map(project_request_rows).collect()),
         Value::Object(mut row) => {
+            let queued = row.get("kind").and_then(Value::as_str) == Some("download");
             row.retain(|key, value| {
+                if queued {
+                    return match key.as_str() {
+                        "source" | "source_id" => {
+                            value.as_str().is_some_and(|id| valid_id(id, key).is_ok())
+                        }
+                        "priority" => value.is_number(),
+                        "kind" | "status" | "title" | "content_type" => value.is_string(),
+                        _ => false,
+                    };
+                }
                 matches!(
                     key.as_str(),
                     "id" | "status" | "created_at" | "updated_at" | "book_data" | "task_id"

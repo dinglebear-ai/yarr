@@ -1,0 +1,4 @@
+interface:
+  display_name: "Seerr"
+  short_description: "Search, request, and monitor Seerr media requests."
+  default_prompt: "Use $seerr to search, request, and monitor Seerr media requests."

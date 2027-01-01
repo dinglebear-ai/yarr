@@ -1,6 +1,6 @@
 {
   "name": "yarr-mcp",
-  "description": "MCP server and CLI for self-hosted media fleets: Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, Overseerr, SABnzbd, qBittorrent, Plex, Jellyfin, and Tracearr.",
+  "description": "MCP server and CLI for self-hosted media fleets: Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, Seerr, SABnzbd, qBittorrent, Plex, Jellyfin, and Tracearr.",
   "author": "Jacob Magar",
   "repository": "https://github.com/dinglebear-ai/yarr",
   "license": "MIT",
@@ -31,8 +31,8 @@
         "YARR_RADARR_API_KEY": "$YARR_RADARR_API_KEY",
         "YARR_PROWLARR_URL": "$YARR_PROWLARR_URL",
         "YARR_PROWLARR_API_KEY": "$YARR_PROWLARR_API_KEY",
-        "YARR_OVERSEERR_URL": "$YARR_OVERSEERR_URL",
-        "YARR_OVERSEERR_API_KEY": "$YARR_OVERSEERR_API_KEY",
+        "YARR_SEERR_URL": "$YARR_SEERR_URL",
+        "YARR_SEERR_API_KEY": "$YARR_SEERR_API_KEY",
         "YARR_JELLYFIN_URL": "$YARR_JELLYFIN_URL",
         "YARR_JELLYFIN_API_KEY": "$YARR_JELLYFIN_API_KEY",
         "YARR_PLEX_URL": "$YARR_PLEX_URL",
@@ -124,17 +124,17 @@
       "envVar": "YARR_PROWLARR_API_KEY"
     },
     {
-      "name": "overseerr_url",
-      "description": "Overseerr base URL. Maps to YARR_OVERSEERR_URL.",
+      "name": "seerr_url",
+      "description": "Seerr base URL. Maps to YARR_SEERR_URL.",
       "required": false,
-      "envVar": "YARR_OVERSEERR_URL"
+      "envVar": "YARR_SEERR_URL"
     },
     {
-      "name": "overseerr_api_key",
-      "description": "Overseerr API key. Maps to YARR_OVERSEERR_API_KEY.",
+      "name": "seerr_api_key",
+      "description": "Seerr API key. Maps to YARR_SEERR_API_KEY.",
       "required": false,
       "sensitive": true,
-      "envVar": "YARR_OVERSEERR_API_KEY"
+      "envVar": "YARR_SEERR_API_KEY"
     },
     {
       "name": "jellyfin_url",

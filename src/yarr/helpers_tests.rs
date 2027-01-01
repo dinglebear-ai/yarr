@@ -360,3 +360,15 @@ fn build_operation_url_substitutes_in_segment_placeholders() {
         "a%2Fb.json"
     );
 }
+
+#[test]
+fn seerr_discover_reset_requires_classified_operation() {
+    for path in [
+        "/api/v1/settings/discover/reset",
+        "/api/v1/settings/discover/reset/?foo=1",
+        "/api/v1/settings/discover/reset#fragment",
+    ] {
+        assert!(validate_read_passthrough(ServiceKind::Seerr, path).is_err());
+    }
+    assert!(validate_read_passthrough(ServiceKind::Seerr, "/api/v1/request").is_ok());
+}

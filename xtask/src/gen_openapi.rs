@@ -24,7 +24,6 @@ const SPECS: &[(&str, &str)] = &[
     ("sonarr", "specs/sonarr.openapi.json"),
     ("radarr", "specs/radarr.openapi.json"),
     ("prowlarr", "specs/prowlarr.openapi.json"),
-    ("overseerr", "specs/overseerr.openapi.yml"),
     ("seerr", "specs/seerr.openapi.yml"),
     ("jellyfin", "specs/jellyfin.openapi.json"),
     ("silo", "specs/silo.openapi.yml"),

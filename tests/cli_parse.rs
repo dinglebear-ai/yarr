@@ -64,7 +64,7 @@ fn service_get_parsed() {
 fn service_post_parsed() {
     assert_eq!(
         parse_args_from([
-            "overseerr",
+            "seerr",
             "post",
             "--path",
             "/api/v1/request",
@@ -73,7 +73,7 @@ fn service_post_parsed() {
         ])
         .unwrap(),
         Some(Command::Post {
-            service: "overseerr".into(),
+            service: "seerr".into(),
             path: "/api/v1/request".into(),
             body: json!({"mediaId": 1}),
         })

@@ -2,7 +2,7 @@
 
 ## What this project is
 
-Rust MCP and CLI server for a media automation fleet. It wraps **11 service kinds**: Sonarr, Radarr, Prowlarr, Overseerr, Jellyfin, Plex (spec-backed, generated) plus SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr (doc-backed, curated).
+Rust MCP and CLI server for a media automation fleet. It wraps **11 service kinds**: Sonarr, Radarr, Prowlarr, Seerr, Jellyfin, Plex (spec-backed, generated) plus SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr (doc-backed, curated).
 
 | Fact | Value |
 |------|-------|
@@ -13,7 +13,7 @@ Rust MCP and CLI server for a media automation fleet. It wraps **11 service kind
 | Service port | `40070` (`YARR_MCP_PORT`) |
 | npm launcher | `@dinglebear/yarr@<Cargo version>`, pinned — never `latest` |
 
-The MCP surface is a single `yarr` tool that runs Code Mode (the `codemode` action). The 6 spec-backed services (sonarr/radarr/prowlarr/overseerr/jellyfin/plex) are reached through **generated** per-service callables (from vendored OpenAPI specs); download/stats/subtitles/trace keep curated commands; every service also has `service_status` + the `api_get/post/put/delete` generic passthrough. Services are declared via `YARR_SERVICES` plus per-service env (see Environment variables).
+The MCP surface is a single `yarr` tool that runs Code Mode (the `codemode` action). The 6 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex) are reached through **generated** per-service callables (from vendored OpenAPI specs); download/stats/subtitles/trace keep curated commands; every service also has `service_status` + the `api_get/post/put/delete` generic passthrough. Services are declared via `YARR_SERVICES` plus per-service env (see Environment variables).
 
 Yarr explicitly owns the MCP revisions it advertises in `SUPPORTED_PROTOCOL_VERSIONS`; never replace that with `rmcp::ProtocolVersion::KNOWN_VERSIONS`, because an SDK update must not silently opt the server into a new protocol contract. For `2026-07-28`, Streamable HTTP is stateless and destructive confirmation uses SEP-2322 MRTR: direct calls and nested Code Mode return `InputRequiredResult`, bind opaque one-time `requestState` to the authenticated caller and exact destructive target occurrences, then consume it before dispatch. Code Mode first runs a side-effect-free preflight with real reads so destructive targets are known before the real script executes. Pre-`2026-07-28` peers retain legacy elicitation when the connected peer supports it; otherwise destructive calls fail closed.
 
@@ -41,7 +41,7 @@ Yarr explicitly owns the MCP revisions it advertises in `SUPPORTED_PROTOCOL_VERS
 | File | Role |
 |------|------|
 | `src/app.rs` | `YarrService` — business-layer facade; `execute_service_action` shared dispatch entry |
-| `src/app/openapi_ops.rs` + `app/openapi_ops/` | Generated-operation executor: one `(service, op, args)` → upstream request for the 6 spec-backed kinds (sonarr/radarr/prowlarr/overseerr/jellyfin/plex). No per-op code — see `src/openapi*` |
+| `src/app/openapi_ops.rs` + `app/openapi_ops/` | Generated-operation executor: one `(service, op, args)` → upstream request for the 6 spec-backed kinds (sonarr/radarr/prowlarr/seerr/jellyfin/plex). No per-op code — see `src/openapi*` |
 | `src/app/download.rs` + `app/download/{sab,qbit}.rs` | DownloadClient — per-client implementations (SAB query API, qBittorrent v2 REST/cookie) |
 | `src/app/stats.rs` | Stats (tautulli) activity/history/users/libraries plus maintenance writes, all run immediately (`delete_image_cache` is destructive — elicited on MCP); `{response}` envelope unwrap |
 | `src/app/subtitles.rs` | Bazarr subtitle status, inventory, wanted, provider, and language reads |
@@ -88,7 +88,7 @@ Run a JS async arrow fn that calls yarr actions — port of lab's gateway Code M
 
 **Typed upstream contracts (`src/models*`)** — the **5 doc-based** services only
 
-The 6 spec-backed services (sonarr/radarr/prowlarr/overseerr/jellyfin/plex) no longer
+The 6 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex) no longer
 have hand-written models — their types are **generated** from `specs/` into
 `src/openapi/generated/` (see Generated OpenAPI surface above). The 5 doc-based
 services (no machine-readable spec) keep hand-modeled `Debug/Clone/PartialEq/Serialize/
@@ -248,7 +248,7 @@ Upstream services are configured as a set, not a single endpoint. `YARR_SERVICES
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `YARR_SERVICES` | — | Comma-separated service names, e.g. `sonarr,radarr,overseerr` |
+| `YARR_SERVICES` | — | Comma-separated service names, e.g. `sonarr,radarr,seerr` |
 | `YARR_<NAME>_URL` | — | Per-service base URL |
 | `YARR_<NAME>_API_KEY` | — | Per-service API key |
 | `YARR_<NAME>_KIND` | _(name)_ | Service kind (`ServiceKind`); defaults to the name. Determines status path |
@@ -273,7 +273,7 @@ Upstream services are configured as a set, not a single endpoint. `YARR_SERVICES
 | `YARR_HTTP_TIMEOUT_SECS` | `30` | Per-request upstream HTTP timeout (seconds). Raise for slow upstreams; the live test harness sets it to 90 (below its 120s per-command kill) so a slow read resolves gracefully instead of being killed mid-flight. `0`/unparseable → 30 |
 | `RUST_LOG` | `info` | Log filter |
 
-`ServiceKind` (11 known kinds): `sonarr`, `radarr`, `prowlarr`, `tautulli`, `overseerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`. Additional OAuth tuning vars (`YARR_MCP_AUTH_*` TTLs, RPM limits, key/sqlite paths, allowed emails/redirect URIs) are defined in `config.rs`.
+`ServiceKind` (11 known kinds): `sonarr`, `radarr`, `prowlarr`, `tautulli`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`. Additional OAuth tuning vars (`YARR_MCP_AUTH_*` TTLs, RPM limits, key/sqlite paths, allowed emails/redirect URIs) are defined in `config.rs`.
 
 ## Build commands
 
@@ -372,7 +372,7 @@ Representative summary (full set lives in the registry + `VERBS` tables):
 |---|---|---|
 | Infra | `service_status`, `help`, `codemode` (the single `yarr` tool; `yarr:write`; runs JS), `op` (generated-op dispatch; MCP/Code-Mode-only), `snippet_*` | `yarr <service> status`, `yarr help`, `yarr codemode --code\|--file`, `yarr snippet …` |
 | Generic passthrough | `api_get`/`api_post`/`api_put`/`api_delete` (all run immediately; `api_delete` is destructive — elicited on MCP) — all `yarr:write` | `yarr <service> get\|post\|put\|delete --path P [--body JSON]` |
-| Sonarr/Radarr/Prowlarr/Overseerr/Jellyfin/Plex (generated) | Generated OpenAPI operations via `op`, reached in Code Mode as `<service>.<op>()` (e.g. `sonarr.get_series`, `radarr.post_movie`), including DELETE ops | Code Mode only (no per-op CLI verbs); raw passthrough via `yarr <service> get/post/...` |
+| Sonarr/Radarr/Prowlarr/Seerr/Jellyfin/Plex (generated) | Generated OpenAPI operations via `op`, reached in Code Mode as `<service>.<op>()` (e.g. `sonarr.get_series`, `radarr.post_movie`), including DELETE ops | Code Mode only (no per-op CLI verbs); raw passthrough via `yarr <service> get/post/...` |
 | DownloadClient (sabnzbd/qbittorrent) | `download_queue`, `download_add`, … `download_remove` (destructive — elicited on MCP) | `yarr qbittorrent queue \| add --url X \| remove --hash H` |
 | Stats (tautulli) | `stats_activity`, `stats_history`, `stats_refresh_libraries`, … `stats_delete_image_cache` (destructive — elicited on MCP) | `yarr tautulli activity \| history [--start N --length N --user U] \| refresh-libraries`; `delete-image-cache` |
 
@@ -382,7 +382,7 @@ Both `api_get` and `api_post` require `yarr:write` (read scope is insufficient) 
 
 `plugins/` ships 12 packages: the full `yarr` MCP plugin (stdio through the pinned
 `yarr-mcp` npm launcher, plus all 11 fallback skills) and 11 bare-named
-skills-only plugins (`sonarr`, `radarr`, `prowlarr`, `overseerr`, `sabnzbd`,
+skills-only plugins (`sonarr`, `radarr`, `prowlarr`, `seerr`, `sabnzbd`,
 `qbittorrent`, `plex`, `jellyfin`, `tautulli`, `tracearr`, `bazarr`) that drive
 one upstream REST API each with `curl`.
 

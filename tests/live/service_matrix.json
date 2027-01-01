@@ -114,8 +114,8 @@
       }
     },
     {
-      "name": "overseerr",
-      "kind": "overseerr",
+      "name": "seerr",
+      "kind": "seerr",
       "status": {
         "json_path": "version",
         "type": "string"

@@ -224,7 +224,12 @@ impl YarrService {
         episode: Option<&str>,
     ) -> Result<Value> {
         let cfg = self.player_config(service)?;
-        let raw = self.player_item_raw(cfg, id, episode).await?;
+        if episode.is_some() {
+            bail!(
+                "player_item describes the parent item; use player_progress for an episode or the native Audiobookshelf item command"
+            );
+        }
+        let raw = self.player_item_raw(cfg, id, None).await?;
         Ok(
             json!({"service":cfg.name,"kind":cfg.kind.as_str(),"item":item(cfg.kind.as_str(),&raw)?}),
         )

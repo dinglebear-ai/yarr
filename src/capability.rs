@@ -27,7 +27,7 @@ pub enum Capability {
     DownloadClient,
     /// Plex / Jellyfin — media servers.
     MediaServer,
-    /// Overseerr and Seerr — request manager.
+    /// Seerr — request manager.
     Requests,
     /// Tautulli — stats/analytics.
     Stats,
@@ -57,7 +57,7 @@ pub enum DownloadAdapter {
 /// How a service authenticates an HTTP request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuthStyle {
-    /// `X-Api-Key` header (the *arr family, Overseerr, Bazarr, …).
+    /// `X-Api-Key` header (the *arr family, Seerr, Bazarr, …).
     ApiKeyHeader,
     /// API key appended to the query string (SABnzbd, Tautulli).
     QueryApiKey,
@@ -158,7 +158,7 @@ impl ServiceKind {
                 path_allowlist: &["/api/v1"],
                 has_metadata_profiles: false,
             },
-            Self::Overseerr | Self::Seerr => KindDescriptor {
+            Self::Seerr => KindDescriptor {
                 capability: Capability::Requests,
                 api_prefix: "/api/v1",
                 auth_style: AuthStyle::ApiKeyHeader,

@@ -1,6 +1,6 @@
 {
   "name": "yarr",
-  "description": "MCP server and CLI for self-hosted media fleets: Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, Overseerr, SABnzbd, qBittorrent, Plex, Jellyfin, and Tracearr.",
+  "description": "MCP server and CLI for self-hosted media fleets: Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, Seerr, SABnzbd, qBittorrent, Plex, Jellyfin, and Tracearr.",
   "author": {
     "name": "jmagar"
   },
@@ -95,7 +95,7 @@
     "yarr_services": {
       "type": "string",
       "title": "Configured services",
-      "description": "Comma-separated Yarr service names to configure, for example: sonarr,radarr,prowlarr,overseerr,qbittorrent,plex,jellyfin. Maps to YARR_SERVICES.",
+      "description": "Comma-separated Yarr service names to configure, for example: sonarr,radarr,prowlarr,seerr,qbittorrent,plex,jellyfin. Maps to YARR_SERVICES.",
       "default": "sonarr,radarr"
     },
     "sonarr_url": {
@@ -137,16 +137,16 @@
       "sensitive": true,
       "default": ""
     },
-    "overseerr_url": {
+    "seerr_url": {
       "type": "string",
-      "title": "Overseerr URL",
-      "description": "Overseerr base URL. Maps to YARR_OVERSEERR_URL.",
+      "title": "Seerr URL",
+      "description": "Seerr base URL. Maps to YARR_SEERR_URL.",
       "default": ""
     },
-    "overseerr_api_key": {
+    "seerr_api_key": {
       "type": "string",
-      "title": "Overseerr API key",
-      "description": "Overseerr API key. Maps to YARR_OVERSEERR_API_KEY.",
+      "title": "Seerr API key",
+      "description": "Seerr API key. Maps to YARR_SEERR_API_KEY.",
       "sensitive": true,
       "default": ""
     },

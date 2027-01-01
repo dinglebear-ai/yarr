@@ -142,6 +142,7 @@ impl YarrService {
     pub async fn api_get(&self, service: &str, path: &str) -> Result<Value> {
         validate_safe_path(path)?;
         let config = self.service(service)?;
+        crate::yarr::helpers::validate_read_passthrough(config.kind, path)?;
         self.client
             .request_json(Method::GET, config, path, None, passthrough_accept(config))
             .await

@@ -18,7 +18,7 @@ plugins/
 ├── sonarr/         skills-only ┐
 ├── radarr/                     │
 ├── prowlarr/                   │
-├── overseerr/                  │
+├── seerr/                  │
 ├── sabnzbd/                    │  one standalone, skills-only
 ├── qbittorrent/                ├─ plugin per service
 ├── plex/                       │

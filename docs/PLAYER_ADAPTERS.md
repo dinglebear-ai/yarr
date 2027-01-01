@@ -7,7 +7,7 @@ The portable layer adds normalized, service-scoped actions without replacing nat
 | `player_capabilities` | none | none | read |
 | `player_libraries` | none | none | read |
 | `player_search` | library_id, query | limit (1–100) | read |
-| `player_item` | id | episode_id (Audiobookshelf only) | read |
+| `player_item` | id | — | read |
 | `player_progress` | id | episode_id (Audiobookshelf only) | read |
 | `player_set_progress` | id, position_seconds, duration_seconds | episode_id (Audiobookshelf only) | write |
 

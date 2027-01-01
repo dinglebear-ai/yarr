@@ -229,7 +229,7 @@ configured service, and a broad catalog of non-mutating parameterless
 `get --service ... --path ...` probes for real upstream APIs: Sonarr/Radarr
 system, queue, history, calendar, config, health, logs, and update endpoints;
 Prowlarr indexer/application/client endpoints; Tautulli activity/library/user
-stats; Overseerr and Seerr public status and settings; Bazarr system/media
+stats; Seerr and Seerr public status and settings; Bazarr system/media
 metadata;
 SABnzbd queue/history/config; qBittorrent app/torrent/transfer/sync state; Plex
 identity; and Jellyfin public server info. The script intentionally

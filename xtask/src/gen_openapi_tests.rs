@@ -20,7 +20,7 @@ fn server_base_path_strips_host_and_keeps_api_prefix() {
         server_base_path(&json!({ "servers": [{ "url": "{protocol}://{host}" }] })),
         ""
     );
-    // Overseerr-style API prefix is preserved (trailing slash trimmed).
+    // Seerr-style API prefix is preserved (trailing slash trimmed).
     assert_eq!(
         server_base_path(&json!({ "servers": [{ "url": "{server}/api/v1/" }] })),
         "/api/v1"

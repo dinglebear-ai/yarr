@@ -41,7 +41,7 @@ impl Spec {
         };
         // Operation paths are stored under the generator's full path (server base
         // path + the spec path), so harness lookups by `op.path` match. Most specs
-        // have an empty base; Overseerr's is `/api/v1`.
+        // have an empty base; Seerr's is `/api/v1`.
         let base = server_base_path(&doc);
         let mut ops = BTreeMap::new();
         if let Some(paths) = doc.get("paths").and_then(Value::as_object) {

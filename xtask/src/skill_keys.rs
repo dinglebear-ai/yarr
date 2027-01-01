@@ -29,7 +29,7 @@ const SERVICES: &[&str] = &[
     "sonarr",
     "radarr",
     "prowlarr",
-    "overseerr",
+    "seerr",
     "sabnzbd",
     "qbittorrent",
     "plex",

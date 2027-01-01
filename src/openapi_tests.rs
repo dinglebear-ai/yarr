@@ -30,7 +30,6 @@ fn generated_registry_exposes_explicit_omission_markers() {
         ServiceKind::Sonarr,
         ServiceKind::Radarr,
         ServiceKind::Prowlarr,
-        ServiceKind::Overseerr,
         ServiceKind::Seerr,
         ServiceKind::Jellyfin,
         ServiceKind::Silo,
@@ -45,7 +44,7 @@ fn generated_registry_exposes_explicit_omission_markers() {
     }
 }
 
-/// Table-invariant guard over EVERY generated operation across all 7 spec-backed
+/// Table-invariant guard over EVERY generated operation across all 6 spec-backed
 /// kinds. This enforces, at test time, the contracts the `OperationSpec` doc
 /// comments describe but the (generated-data) types don't structurally guarantee —
 /// so a regeneration that emits a bad method, a path/param mismatch, or a dangling
@@ -56,7 +55,6 @@ fn every_generated_operation_is_well_formed() {
         ServiceKind::Sonarr,
         ServiceKind::Radarr,
         ServiceKind::Prowlarr,
-        ServiceKind::Overseerr,
         ServiceKind::Seerr,
         ServiceKind::Jellyfin,
         ServiceKind::Silo,
@@ -197,38 +195,20 @@ fn sonarr_v5_bulk_preview_and_lookup_preserve_v4_operations() {
 }
 
 #[test]
-fn seerr_and_overseerr_have_distinct_operation_catalogs() {
-    use ServiceKind::{Overseerr, Seerr};
-
+fn seerr_catalog_matches_upstream_and_does_not_expose_legacy_operations() {
+    use ServiceKind::Seerr;
     assert_eq!(operations_for_kind(Seerr).len(), 217);
     assert!(omitted_operations_for_kind(Seerr).is_empty());
-    assert!(!types_for_kind(Seerr).is_empty());
-    for kind in [Overseerr, Seerr] {
-        let requests = find_operation(kind, "get_request").unwrap();
-        assert_eq!(requests.path, "/api/v1/request");
-        assert_eq!(requests.query_params.contains(&"mediaType"), kind == Seerr);
-        assert_eq!(
-            requests.query_params.contains(&"sortDirection"),
-            kind == Seerr
-        );
-        assert_eq!(
-            find_operation(kind, "get_settings_plex_library").is_some(),
-            kind == Seerr
-        );
-        assert_eq!(
-            find_operation(kind, "get_settings_notifications_lunasea").is_some(),
-            kind == Overseerr
-        );
-        let season = operations_for_kind(kind)
-            .iter()
-            .find(|op| op.path.starts_with("/api/v1/tv/{tvId}/season/"))
-            .unwrap();
-        assert!(season.path_params.contains(if kind == Seerr {
-            &"seasonNumber"
-        } else {
-            &"seasonId"
-        }));
-    }
+    assert!("overseerr".parse::<ServiceKind>().is_err());
+    let requests = find_operation(Seerr, "get_request").unwrap();
+    assert_eq!(requests.path, "/api/v1/request");
+    let reset = find_operation(Seerr, "get_settings_discover_reset").unwrap();
+    assert!(!reset.is_read() && reset.is_destructive());
+    assert!(requests.query_params.contains(&"mediaType"));
+    assert!(requests.query_params.contains(&"sortDirection"));
+    assert!(find_operation(Seerr, "get_settings_plex_library").is_some());
+    assert!(find_operation(Seerr, "get_settings_notifications_lunasea").is_none());
+    assert!(find_operation(Seerr, "get_tv_season_by_season_number_tv_id").is_some());
 }
 
 #[test]
@@ -345,7 +325,6 @@ fn plex_effects_distinguish_method_from_action() {
         ServiceKind::Jellyfin,
         ServiceKind::Sonarr,
         ServiceKind::Radarr,
-        ServiceKind::Overseerr,
         ServiceKind::Prowlarr,
     ] {
         for op in operations_for_kind(kind) {

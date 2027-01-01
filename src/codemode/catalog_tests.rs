@@ -114,16 +114,11 @@ fn sab_history_is_not_a_qbit_callable() {
 
 #[test]
 fn requests_services_advertise_only_their_own_operations() {
-    let catalog = build_catalog(&[
-        ("legacy".into(), ServiceKind::Overseerr),
-        ("requests".into(), ServiceKind::Seerr),
-    ]);
+    let catalog = build_catalog(&[("requests".into(), ServiceKind::Seerr)]);
     let paths: Vec<_> = catalog.iter().map(CatalogEntry::path).collect();
-    assert!(paths.contains(&"legacy.get_request"));
     assert!(paths.contains(&"requests.get_request"));
     assert!(paths.contains(&"requests.get_settings_plex_library"));
     assert!(!paths.contains(&"legacy.get_settings_plex_library"));
-    assert!(paths.contains(&"legacy.get_settings_notifications_lunasea"));
     assert!(!paths.contains(&"requests.get_settings_notifications_lunasea"));
     assert!(catalog.iter().any(|entry| {
         entry.path().starts_with("requests.delete_blocklist_") && entry.destructive()
