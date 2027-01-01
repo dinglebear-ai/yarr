@@ -395,7 +395,7 @@ YARR_PLEX_TOKEN=...
 ```
 
 Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
-`seerr`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
+`seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
 `jellyfin`, `silo`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
 
 For **Seerr**, set `YARR_SEERR_URL` and `YARR_SEERR_API_KEY` and add `seerr`
