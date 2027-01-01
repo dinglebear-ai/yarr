@@ -216,9 +216,8 @@ pub fn build_catalog(services: &[(String, ServiceKind)]) -> Vec<CatalogEntry> {
 }
 
 /// A catalog entry for one generated OpenAPI operation. The callable is
-/// `<service>.<op.name>(args)`; reads (GET/HEAD) are flagged `read`, mutations
-/// `write`, and DELETE ops `destructive` — metadata only, they dispatch
-/// immediately like any other write (see `docs/API.md`). The OpenAPI `tag` is
+/// `<service>.<op.name>(args)`. Use the same effect classification for
+/// discovery, preflight and confirmation. The OpenAPI `tag` is
 /// surfaced as the capability for grouping.
 fn operation_entry(service: &str, op: &crate::openapi::OperationSpec) -> CatalogEntry {
     let mut required: Vec<&'static str> = op.path_params.to_vec();
@@ -235,12 +234,12 @@ fn operation_entry(service: &str, op: &crate::openapi::OperationSpec) -> Catalog
         path: format!("{service}.{}", op.name),
         service: service.to_string(),
         method: op.name,
-        scope: if op.method.is_read() {
+        scope: if op.is_read() {
             CatalogScope::Read
         } else {
             CatalogScope::Write
         },
-        destructive: op.method.is_delete(),
+        destructive: op.is_destructive(),
         capability: op.tag.to_string(),
         required_params: required,
         description,

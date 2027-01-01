@@ -99,6 +99,38 @@ pub struct OperationSpec {
     pub summary: &'static str,
 }
 
+impl OperationSpec {
+    /// GET can start work on Plex. Do not run those commands in read-only
+    /// preflight and then repeat them during execution.
+    pub fn is_read(&self) -> bool {
+        self.method.is_read()
+            && !matches!(
+                (self.name, self.path),
+                ("discover_devices", "/media/grabbers/devices/discover")
+                    | (
+                        "start_transcode_session",
+                        "/{transcodeType}/:/transcode/universal/start.{extension}"
+                    )
+                    | ("transcode_music", "/music/:/transcode")
+            )
+    }
+
+    /// Plex uses PUT for two removals. Gate them exactly like DELETE on
+    /// both flat MCP and nested Code Mode calls.
+    pub fn is_destructive(&self) -> bool {
+        self.method.is_delete()
+            || (self.method == HttpMethod::Put
+                && matches!(
+                    (self.name, self.path),
+                    ("empty_trash", "/library/sections/{sectionId}/emptyTrash")
+                        | (
+                            "delete_collection_item",
+                            "/library/collections/{collectionId}/items/{itemId}"
+                        )
+                ))
+    }
+}
+
 /// OpenAPI parameter location.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParameterLocation {

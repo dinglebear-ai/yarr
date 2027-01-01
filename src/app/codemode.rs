@@ -543,7 +543,7 @@ impl YarrService {
                 .ok()
                 .flatten()
                 .and_then(|kind| crate::openapi::find_operation(kind, op))
-                .map(|spec| !spec.method.is_read())
+                .map(|spec| !spec.is_read())
                 .unwrap_or(true),
             YarrAction::Curated { name, .. } => {
                 crate::actions::curated_command(name).is_some_and(|command| command.mutates)

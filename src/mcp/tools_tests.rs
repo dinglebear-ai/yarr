@@ -85,3 +85,34 @@ fn target_budget_preserves_duplicate_confirmation_counts() {
     assert_eq!(budget.get("x"), Some(&2));
     assert_eq!(budget.get("y"), Some(&1));
 }
+
+#[test]
+fn plex_confirmation_binds_exact_removal_targets_but_not_subtitles() {
+    use crate::config::{ServiceConfig, ServiceKind, YarrConfig};
+    let mut state = loopback_state();
+    let config = YarrConfig {
+        services: vec![ServiceConfig {
+            name: "living_room".into(),
+            kind: ServiceKind::Plex,
+            base_url: "http://localhost:1".into(),
+            token: Some("test".into()),
+            ..ServiceConfig::default()
+        }],
+    };
+    state.service =
+        crate::app::YarrService::new(crate::yarr::YarrClient::new(&config).unwrap(), config);
+    let target = |op: &str, args| {
+        super::direct_destructive_target(&state, "living_room", "op", &json!({"op":op,"args":args}))
+    };
+    let a = target("empty_trash", json!({"sectionId":1})).unwrap();
+    let b = target("empty_trash", json!({"sectionId":2})).unwrap();
+    assert_ne!(a, b);
+    assert!(
+        target(
+            "delete_collection_item",
+            json!({"collectionId":"1","itemId":"2"})
+        )
+        .is_ok()
+    );
+    assert!(target("download_subtitles", json!({"ids":"42","key":"x"})).is_err());
+}

@@ -318,3 +318,39 @@ fn plex_local_targets_keep_the_intended_methods_and_subtitle_correction() {
             .any(|op| op.method == HttpMethod::Get && op.path.ends_with("/emptyTrash"))
     );
 }
+
+#[test]
+fn plex_effects_distinguish_method_from_action() {
+    let plex = |name| find_operation(ServiceKind::Plex, name).unwrap();
+    for name in [
+        "discover_devices",
+        "transcode_music",
+        "start_transcode_session",
+    ] {
+        assert_eq!(plex(name).method, HttpMethod::Get);
+        assert!(!plex(name).is_read());
+        assert!(!plex(name).is_destructive());
+    }
+    for name in [
+        "empty_trash",
+        "delete_collection_item",
+        "delete_metadata_item",
+    ] {
+        assert!(!plex(name).is_read());
+        assert!(plex(name).is_destructive());
+    }
+    assert!(plex("search_subtitles").is_read());
+    assert!(!plex("download_subtitles").is_destructive());
+    for kind in [
+        ServiceKind::Jellyfin,
+        ServiceKind::Sonarr,
+        ServiceKind::Radarr,
+        ServiceKind::Overseerr,
+        ServiceKind::Prowlarr,
+    ] {
+        for op in operations_for_kind(kind) {
+            assert_eq!(op.is_read(), op.method.is_read());
+            assert_eq!(op.is_destructive(), op.method.is_delete());
+        }
+    }
+}
