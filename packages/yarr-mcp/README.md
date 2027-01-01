@@ -1,5 +1,7 @@
 # yarr
 
+[Claude, Codex and Gemini setup](docs/PLUGINS.md). Codex uses the local `yarr mcp` command. Configure your services first, including MeTube, Shelfmark, Silo or Audiobookshelf if you use them.
+
 Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps over MCP and CLI.
 
 If you run Claude Code, Codex, or Gemini CLI against a self-hosted media stack,

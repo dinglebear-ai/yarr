@@ -12,7 +12,7 @@ plugins/yarr/
 │   ├── plugin.json         # Codex manifest
 │   └── README.md           # Codex manifest field reference
 ├── gemini-extension.json   # Gemini CLI extension manifest — inline mcpServers.yarr, stdio
-├── .mcp.json               # Claude Code / Codex stdio via pinned npm launcher
+├── .mcp.json               # Claude Code stdio via pinned npm launcher
 ├── monitors/
 │   └── monitors.json       # Background health monitor (requires Claude Code v2.1.105+)
 └── skills/
@@ -22,22 +22,21 @@ plugins/yarr/
 
 ## Platform manifests
 
-All three platforms connect over **stdio** through the pinned
-`@dinglebear/yarr@3.0.0` npm launcher. No Linux-only binary is committed. Claude Code
-and Codex read `.mcp.json`; Gemini CLI declares the equivalent block inline in
+Codex runs `yarr mcp` on PATH with your normal local configuration. Claude Code and Gemini use the pinned
+`@dinglebear/yarr@3.0.0` npm launcher. No Linux-only binary is committed. Claude Code reads `.mcp.json`; Gemini CLI declares the equivalent block inline in
 `gemini-extension.json`. All three share the same `skills/` directory.
 
 | File | Platform | MCP config | Variable syntax |
 |---|---|---|---|
 | `.claude-plugin/plugin.json` | Claude Code | `.mcp.json` | `${user_config.*}` |
-| `.codex-plugin/plugin.json` | Codex | `.mcp.json` | `${user_config.*}` |
+| `.codex-plugin/plugin.json` | Codex | `mcp.json` | local config |
 | `gemini-extension.json` | Gemini CLI | inline `mcpServers.yarr` | `${extensionPath}` / plain env vars via `envVar` |
 
 **No `version` field in any manifest.** The marketplace assigns version from the git commit SHA. Adding an explicit version creates duplicate entries on every push.
 
 ## MCP connection
 
-`.mcp.json` (Claude Code / Codex):
+`.mcp.json` (Claude Code):
 
 ```json
 {
@@ -56,7 +55,7 @@ and Codex read `.mcp.json`; Gemini CLI declares the equivalent block inline in
 }
 ```
 
-`${user_config.*}` is populated from Claude/Codex `userConfig` settings at runtime.
+`${user_config.*}` is populated from Claude Code `userConfig` settings at runtime.
 
 `gemini-extension.json`'s inline `mcpServers.yarr` (Gemini CLI has no `${user_config.*}`-style interpolation — each `settings` entry instead declares an `envVar` name that Gemini CLI injects as a plain process env var, referenced here with ordinary `$VAR` shell expansion; `${extensionPath}` is the Gemini equivalent of `${CLAUDE_PLUGIN_ROOT}`):
 

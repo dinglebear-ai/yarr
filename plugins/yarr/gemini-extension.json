@@ -1,6 +1,6 @@
 {
   "name": "yarr-mcp",
-  "description": "MCP server and CLI for self-hosted media fleets: Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, Seerr, SABnzbd, qBittorrent, Plex, Jellyfin, and Tracearr.",
+  "description": "Manage media services, including Seerr, Plex, Jellyfin, MeTube, Shelfmark, Silo and Audiobookshelf, through Yarr.",
   "author": "Jacob Magar",
   "repository": "https://github.com/dinglebear-ai/yarr",
   "license": "MIT",
@@ -66,7 +66,7 @@
   "settings": [
     {
       "name": "server_url",
-      "description": "Base URL of an optionally self-hosted MCP HTTP server, used only by the health monitor script \u2014 not by the MCP connection itself (mcpServers.yarr uses stdio through the pinned yarr-mcp npm launcher). Keep http://localhost:40070 for local use; set to https://yarr.example.internal for a remote server. Do NOT include a trailing /mcp.",
+      "description": "Base URL of an optionally self-hosted MCP HTTP server, used only by the health monitor script — not by the MCP connection itself (mcpServers.yarr uses stdio through the pinned yarr-mcp npm launcher). Keep http://localhost:40070 for local use; set to https://yarr.example.internal for a remote server. Do NOT include a trailing /mcp.",
       "required": true,
       "default": "http://localhost:40070"
     },
@@ -239,7 +239,7 @@
     },
     {
       "name": "tracearr_api_key",
-      "description": "Bearer token for the Tracearr API. Optional \u2014 omit if your Tracearr exposes its public API unauthenticated.",
+      "description": "Bearer token for the Tracearr API. Optional — omit if your Tracearr exposes its public API unauthenticated.",
       "required": false,
       "sensitive": true,
       "envVar": "YARR_TRACEARR_API_KEY"

@@ -1,0 +1,6 @@
+{
+  "name": "yarr",
+  "description": "Manage media services, including Seerr, Plex, Jellyfin, MeTube, Shelfmark, Silo and Audiobookshelf, through Yarr.",
+  "skills": "./skills",
+  "mcpServers": "./mcp.json"
+}

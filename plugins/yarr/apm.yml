@@ -1,0 +1,15 @@
+name: yarr
+version: 3.0.0 # x-release-please-version
+description: Yarr media fleet tools and skill
+author: dinglebear-ai
+license: AGPL-3.0-only
+targets: [claude, codex]
+includes: auto
+dependencies:
+  apm: []
+  mcp:
+    - name: yarr
+      registry: false
+      transport: stdio
+      command: yarr
+      args: ["mcp"]

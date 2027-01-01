@@ -4,7 +4,7 @@ description: >
   This skill should be used when the user wants to query or automate their media
   automation stack — Sonarr (TV shows), Radarr (movies), Prowlarr (indexers),
   Tautulli (Plex stats), Seerr (media requests), SABnzbd (Usenet downloads),
-  qBittorrent (torrents), Plex (media server), Jellyfin, Bazarr (subtitles), or
+  qBittorrent (torrents), Plex (media server), Jellyfin, Bazarr (subtitles), MeTube, Shelfmark, Silo, Audiobookshelf, or
   Tracearr (stream monitoring). Trigger phrases include: "what's downloading",
   "add a movie to Radarr", "search for a TV show", "Sonarr queue", "Radarr
   library", "what's in my download queue", "Plex status", "Prowlarr indexers",
@@ -26,6 +26,11 @@ server-side. Inside the script the fleet is reached through per-service callable
 with the service baked in — generated OpenAPI operations for the 6 spec-backed
 services, curated commands for download/stats, plus `api.<service>` raw passthrough
 and `callTool`. Discover what's available with `codemode.search`/`codemode.describe`.
+
+For downloaders and players, check the configured provider and supported operations first.
+MeTube handles video downloads directly and does not support pause. Use Shelfmark
+for book requests, and Silo or Audiobookshelf for library lookups. Only Jellyfin
+and Audiobookshelf support progress writes. Progress values are in seconds.
 
 ## The yarr tool + Code Mode actions
 

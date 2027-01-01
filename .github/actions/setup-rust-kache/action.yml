@@ -1,53 +1,35 @@
-name: Setup Rust with kache
-description: Install a Rust toolchain plus a pinned kache, connect it to the shared MinIO remote, start the daemon, and print cache evidence.
+name: Setup Rust with shared Kache
+description: Install pinned Rust and use the pre-provisioned private runner cache on trusted main pushes only.
 
 inputs:
   toolchain:
     description: Rust toolchain to install.
     required: false
-    default: stable
+    default: "1.99.1"
   components:
-    description: Comma-separated Rust components to install.
+    description: Comma-separated Rust components.
     required: false
     default: ""
   targets:
-    description: Comma-separated Rust targets to install.
+    description: Comma-separated Rust targets.
     required: false
     default: ""
   enable-cache:
-    description: >-
-      "true" (default) wires kache as RUSTC_WRAPPER and starts the daemon.
-      "false" leaves cargo bare for jobs where compilation caching is unwanted.
+    description: Enable shared Kache on eligible runners or credentialless GitHub Cargo cache.
     required: false
     default: "true"
-  s3-access-key:
-    description: Access key for an ephemeral runner's shared S3 cache profile.
+  save-cache:
+    description: Permit eligible trusted main jobs to write caches.
     required: false
-    default: ""
-  s3-secret-key:
-    description: Secret key for an ephemeral runner's shared S3 cache profile.
+    default: "true"
+  cache-key:
+    description: GitHub Cargo fallback shared key.
     required: false
-    default: ""
+    default: fleet-credentialless-fallback
   s3-endpoint:
-    description: >-
-      S3-compatible endpoint used when credentials are supplied. Intentionally
-      has NO default: this repository is public, and a real endpoint hostname
-      here would publish internal infrastructure. Every caller that supplies
-      credentials also passes the org variable KACHE_S3_ENDPOINT, so the value
-      lives in org variables, not in source. (Written without expression syntax
-      on purpose: GitHub evaluates ${} in an action description, and the `vars`
-      context is not available there.) An empty value means callers fall back to
-      local-only caching.
+    description: Existing organization variable KACHE_S3_ENDPOINT; never hardcode it.
     required: false
     default: ""
-  s3-bucket:
-    description: S3 bucket containing the shared cache.
-    required: false
-    default: "kache"
-  s3-prefix:
-    description: Object prefix within the shared cache bucket.
-    required: false
-    default: "rust"
 
 runs:
   using: composite
@@ -57,261 +39,173 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        need_install=false
-        command -v cc >/dev/null 2>&1 || need_install=true
-        command -v pkg-config >/dev/null 2>&1 || need_install=true
-        pkg-config --exists openssl 2>/dev/null || need_install=true
-        pkg-config --exists dbus-1 2>/dev/null || need_install=true
-        # soma-tauri-shell (crates/shared/tauri-shell) pulls in Tauri's Linux
-        # desktop stack: GTK3 (tray icon/windowing), WebKitGTK (webview),
-        # ayatana-appindicator (tray icon), rsvg (icon rendering), and xdotool
-        # (global shortcuts).
-        pkg-config --exists gtk+-3.0 2>/dev/null || need_install=true
-        pkg-config --exists webkit2gtk-4.1 2>/dev/null || need_install=true
-        pkg-config --exists ayatana-appindicator3-0.1 2>/dev/null || need_install=true
-        pkg-config --exists librsvg-2.0 2>/dev/null || need_install=true
-        pkg-config --exists xdo 2>/dev/null || need_install=true
-        if [ "$need_install" = false ]; then
+        if command -v cc >/dev/null && command -v pkg-config >/dev/null && pkg-config --exists openssl dbus-1; then
           exit 0
         fi
-        packages="build-essential pkg-config libssl-dev libdbus-1-dev libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev"
-        if command -v apt-get >/dev/null 2>&1; then
-          if [ "$(id -u)" = "0" ]; then
-            apt-get update
-            # shellcheck disable=SC2086
-            apt-get install -y $packages
-          elif command -v sudo >/dev/null 2>&1; then
-            sudo apt-get update
-            # shellcheck disable=SC2086
-            sudo apt-get install -y $packages
-          else
-            echo "::error::apt-get is available but the runner is not root and sudo is missing."
-            exit 1
-          fi
-          exit 0
+        command -v apt-get >/dev/null || { echo "::error::Runner lacks Rust system prerequisites"; exit 1; }
+        prefix=()
+        if [ "$(id -u)" != 0 ]; then prefix=(sudo); fi
+        "${prefix[@]}" apt-get -o Acquire::http::Timeout=15 update
+        "${prefix[@]}" apt-get install -y build-essential pkg-config libssl-dev libdbus-1-dev
+
+    - name: Select writable Rust homes
+      if: runner.os != 'Windows'
+      shell: bash
+      run: |
+        set -euo pipefail
+        rustup_home="${RUSTUP_HOME:-$HOME/.rustup}"
+        cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+        if ! mkdir -p "$rustup_home" 2>/dev/null || [ ! -w "$rustup_home" ]; then
+          rustup_home="$RUNNER_TEMP/rustup"; mkdir -p "$rustup_home"
         fi
-        echo "::error::No C compiler found and no supported package manager is available."
-        exit 1
+        if ! mkdir -p "$cargo_home" 2>/dev/null || [ ! -w "$cargo_home" ]; then
+          cargo_home="$RUNNER_TEMP/cargo"; mkdir -p "$cargo_home"
+        fi
+        printf 'RUSTUP_HOME=%s\nCARGO_HOME=%s\n' "$rustup_home" "$cargo_home" >> "$GITHUB_ENV"
+        echo "$cargo_home/bin" >> "$GITHUB_PATH"
 
     - name: Install Rust
-      uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+      uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
       with:
         toolchain: ${{ inputs.toolchain }}
         components: ${{ inputs.components }}
         targets: ${{ inputs.targets }}
 
-    # dtolnay/rust-toolchain installs requested targets on inputs.toolchain.
-    # A checked-in rust-toolchain.toml can override that toolchain for cargo,
-    # so also install each target on the toolchain that is actually active in
-    # the checkout. Without this, cross-builds can fail with E0463 even though
-    # the setup action reported that it installed the requested target.
-    - name: Ensure requested targets on active project toolchain
-      if: inputs.targets != ''
+    - name: Check trusted runner cache profile
+      id: profile
+      if: >-
+        inputs.enable-cache == 'true' &&
+        github.event_name == 'push' &&
+        github.ref == 'refs/heads/main' &&
+        runner.os == 'Linux' &&
+        runner.environment == 'self-hosted'
       shell: bash
       env:
-        REQUESTED_TARGETS: ${{ inputs.targets }}
+        CACHE_ENDPOINT: ${{ inputs.s3-endpoint }}
       run: |
         set -euo pipefail
-        active_toolchain="$(rustup show active-toolchain | awk '{print $1}')"
-        IFS=',' read -ra targets <<< "${REQUESTED_TARGETS}"
-        for target in "${targets[@]}"; do
-          target="${target//[[:space:]]/}"
-          if [[ -n "${target}" ]]; then
-            rustup target add --toolchain "${active_toolchain}" "${target}"
-          fi
-        done
-
-    # Pinned exactly. The private fleet and hosted CI share the 0.13.0 S3
-    # object layout and daemon protocol. Floating this version could split cache
-    # epochs or layouts without an obvious workflow failure. Bump deliberately,
-    # never via tag drift.
-    - name: Install kache
-      if: inputs.enable-cache == 'true' && runner.os == 'Linux'
-      shell: bash
-      env:
-        KACHE_VERSION: "0.28.1"
-      run: |
-        set -euo pipefail
-        # Reuse any already-installed binary at the pinned version. Persistent
-        # hosts may manage kache through mise/systemd; reinstalling the same
-        # bytes changes the executable mtime, which kache treats as a protocol
-        # epoch and can force the managed daemon into a restart loop.
-        if command -v kache >/dev/null 2>&1 && kache --version | grep -q " ${KACHE_VERSION}\$"; then
-          echo "kache ${KACHE_VERSION} already available at $(command -v kache) - skipping download"
+        # Check solely for the named profile header. Kache itself resolves
+        # the pre-provisioned profile; no key values are read or exported.
+        credentials_file="${AWS_SHARED_CREDENTIALS_FILE:-$HOME/.aws/credentials}"
+        if [ ! -r "$credentials_file" ] ||
+           ! grep -qE '^\s*\[kache\]\s*$' "$credentials_file"; then
+          echo 'usable=false' >> "$GITHUB_OUTPUT"
+          echo 'No pre-provisioned kache profile; using credentialless fallback.'
           exit 0
         fi
-        target=x86_64-unknown-linux-musl
-        # The release's .sha256 names the ORIGINAL asset filename, so the
-        # tarball must be saved under that exact name. Downloading it as
-        # kache.tar.gz makes `sha256sum -c` look for a file that does not
-        # exist and report a "mismatch" that is really a naming bug.
-        asset="kache-${target}.tar.gz"
-        url="https://github.com/kunobi-ninja/kache/releases/download/v${KACHE_VERSION}/${asset}"
-        tmp="$(mktemp -d)"
-        curl -fsSL --retry 3 -o "$tmp/${asset}" "$url"
-        curl -fsSL --retry 3 -o "$tmp/${asset}.sha256" "${url}.sha256"
-        ( cd "$tmp" && sha256sum -c "${asset}.sha256" ) \
-          || { echo "::error::kache checksum verification failed for ${asset}"; exit 1; }
-        tar -xzf "$tmp/${asset}" -C "$tmp"
-        install -Dm755 "$(find "$tmp" -type f -name kache | head -n1)" "$HOME/.local/bin/kache"
-        rm -rf "$tmp"
-        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-        "$HOME/.local/bin/kache" --version
+        python3 - <<'PYCODE'
+        import os
+        from urllib.parse import urlsplit
+        u=urlsplit(os.environ["CACHE_ENDPOINT"])
+        if u.scheme not in ("http","https") or not u.hostname or u.username or u.password or u.query or u.fragment:
+            raise SystemExit("Configured cache endpoint is invalid; refusing silent fallback.")
+        PYCODE
+        echo 'usable=true' >> "$GITHUB_OUTPUT"
 
-    - name: Configure kache
-      if: inputs.enable-cache == 'true' && runner.os == 'Linux'
+    - name: Install pinned Kache
+      if: steps.profile.outputs.usable == 'true'
       shell: bash
       env:
-        KACHE_S3_ACCESS_KEY: ${{ inputs.s3-access-key }}
-        KACHE_S3_SECRET_KEY: ${{ inputs.s3-secret-key }}
-        KACHE_S3_ENDPOINT: ${{ inputs.s3-endpoint }}
-        KACHE_S3_BUCKET: ${{ inputs.s3-bucket }}
-        KACHE_S3_PREFIX: ${{ inputs.s3-prefix }}
+        KACHE_VERSION: "2.6.1"
       run: |
         set -euo pipefail
-        config_file="$HOME/.config/kache/config.toml"
-        host_credentials_file="$HOME/.aws/credentials"
-        mkdir -p "$HOME/.config/kache"
-
-        # Persistent hosts own their default store through systemd. Farm
-        # containers use their private /_work bind mount. Other ephemeral
-        # runners keep a job-adjacent store that survives steps in the job.
-        if command -v systemctl >/dev/null 2>&1 &&
-           systemctl --user cat kache.service >/dev/null 2>&1; then
-          cache_dir="$HOME/.cache/kache"
-        elif [ -d /_work ] && [ -w /_work ]; then
-          cache_dir=/_work/.kache
-        else
-          cache_dir="$(cd "$GITHUB_WORKSPACE/.." && pwd)/.kache"
+        if command -v kache >/dev/null 2>&1 &&
+           test -x "$(dirname "$(command -v kache)")/kache-engine" &&
+           kache --version | grep -qE " ${KACHE_VERSION//./\\.}$"; then
+          exit 0
         fi
+        case "$(uname -m)" in
+          x86_64|aarch64) target="$(uname -m)-unknown-linux-musl" ;;
+          *) echo "::error::Unsupported Linux architecture"; exit 1 ;;
+        esac
+        temp="$(mktemp -d)"
+        trap 'rm -rf "$temp"' EXIT
+        artifact="kache-$target.tar.gz"
+        url="https://github.com/kunobi-ninja/kache/releases/download/v$KACHE_VERSION/$artifact"
+        curl -fsSL --retry 3 -o "$temp/$artifact" "$url"
+        curl -fsSL --retry 3 -o "$temp/$artifact.sha256" "$url.sha256"
+        (cd "$temp" && sha256sum -c --status "$artifact.sha256")
+        tar -xzf "$temp/$artifact" -C "$temp"
+        for bin in kache kache-engine; do
+          install -Dm755 "$(find "$temp" -type f -name "$bin" -print -quit)" "$RUNNER_TEMP/kache-bin/$bin"
+        done
+        echo "$RUNNER_TEMP/kache-bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/kache-bin/kache" --version
 
-        # An existing config may belong to a persistent host or to the farm
-        # image. Never overwrite it from a job: doing so can silently strip the
-        # host's remote and daemon lifetime settings after the workflow exits.
-        if [ -s "$config_file" ]; then
-          echo "existing kache config present - leaving it alone"
-          configured_store="$(
-            sed -n 's/^[[:space:]]*local_store[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' \
-              "$config_file" | head -n1
-          )"
-          [ -z "$configured_store" ] || cache_dir="$configured_store"
-        elif [ -n "${KACHE_S3_ACCESS_KEY:-}" ] && [ -n "${KACHE_S3_SECRET_KEY:-}" ]; then
-          credentials_file="$RUNNER_TEMP/kache-aws-credentials"
-          umask 077
-          {
-            printf '[kache]\n'
-            printf 'aws_access_key_id = %s\n' "$KACHE_S3_ACCESS_KEY"
-            printf 'aws_secret_access_key = %s\n' "$KACHE_S3_SECRET_KEY"
-          } > "$credentials_file"
-          echo "AWS_SHARED_CREDENTIALS_FILE=$credentials_file" >> "$GITHUB_ENV"
-          cat > "$config_file" <<TOML
-        [cache]
-        local_store = "$cache_dir"
-        daemon_idle_timeout_secs = 0
-        prefetch_max_bytes = "8GiB"
-        local_max_size = "40GiB"
-
-        [cache.remote]
-        type = "s3"
-        bucket = "$KACHE_S3_BUCKET"
-        endpoint = "$KACHE_S3_ENDPOINT"
-        region = "us-east-1"
-        prefix = "$KACHE_S3_PREFIX"
-        profile = "kache"
-        TOML
-          echo "kache remote: s3://$KACHE_S3_BUCKET/$KACHE_S3_PREFIX via $KACHE_S3_ENDPOINT"
-        elif [ -r "$host_credentials_file" ] &&
-             grep -Eq '^[[:space:]]*\[kache\][[:space:]]*$' "$host_credentials_file"; then
-          cat > "$config_file" <<TOML
-        [cache]
-        local_store = "$cache_dir"
-        daemon_idle_timeout_secs = 0
-        prefetch_max_bytes = "8GiB"
-        local_max_size = "40GiB"
-
-        [cache.remote]
-        type = "s3"
-        bucket = "kache"
-        endpoint = "http://192.0.2.2:9000"
-        region = "us-east-1"
-        prefix = "rust"
-        profile = "kache"
-        TOML
-          echo "kache remote: s3://kache/rust via Nashost MinIO"
-        else
-          cat > "$config_file" <<TOML
-        [cache]
-        local_store = "$cache_dir"
-        daemon_idle_timeout_secs = 0
-        prefetch_max_bytes = "8GiB"
-        local_max_size = "40GiB"
-        TOML
-          echo "::warning::AWS profile 'kache' is unavailable - running LOCAL-ONLY. This runner neither reads from nor contributes to the shared cache."
-        fi
-        mkdir -p "$cache_dir"
-
+    - name: Configure job-private Kache with native AWS profile
+      if: steps.profile.outputs.usable == 'true'
+      shell: bash
+      env:
+        CACHE_ENDPOINT: ${{ inputs.s3-endpoint }}
+        CACHE_SAVE: ${{ inputs.save-cache }}
+      run: |
+        set -euo pipefail
+        # Do not touch existing host config, runtime, daemon or shared L1.
+        # A fresh local store isolates jobs; stable remote prefix allows reuse.
+        umask 077
+        cache_dir="$(mktemp -d "$RUNNER_TEMP/kache-cache-XXXXXX")"
+        runtime_dir="$(mktemp -d /tmp/kache-job-XXXXXX)"
+        config="$runtime_dir/config.toml"
+        export CACHE_DIR="$cache_dir" CACHE_CONFIG="$config" CACHE_RUNTIME="$runtime_dir"
+        python3 - <<'PYCODE'
+        import json, os
+        from pathlib import Path
+        def q(s): return json.dumps(s)
+        d=os.environ
+        readonly=str(d["CACHE_SAVE"] != "true").lower()
+        Path(d["CACHE_CONFIG"]).write_text(
+            "[cache]\n"
+            + "local_store = " + q(d["CACHE_DIR"]) + "\n"
+            + "runtime_dir = " + q(d["CACHE_RUNTIME"]) + "\n"
+            + "daemon_idle_timeout_secs = 300\n"
+            + "remote_readonly = " + readonly + "\n"
+            + "[cache.remote]\n"
+            + 'type = "s3"\nbucket = "kache"\nregion = "us-east-1"\nprefix = "rust"\nprofile = "kache"\n'
+            + "endpoint = " + q(d["CACHE_ENDPOINT"]) + "\n"
+        )
+        PYCODE
         {
+          echo "KACHE_CONFIG=$config"
+          echo "KACHE_RUNTIME_DIR=$runtime_dir"
+          echo "KACHE_CACHE_DIR=$cache_dir"
           echo "RUSTC_WRAPPER=kache"
           echo "CARGO_BUILD_RUSTC_WRAPPER=kache"
-          echo "KACHE_CACHE_DIR=$cache_dir"
-          # Incremental compilation and a compile wrapper do not compose.
           echo "CARGO_INCREMENTAL=0"
-          # Capacity and daemon policy live in the preserved or generated TOML.
-          # Do not override a persistent host's larger L1 through GITHUB_ENV.
+          echo "KACHE_REMOTE_READONLY=$([ "$CACHE_SAVE" = true ] && echo 0 || echo 1)"
         } >> "$GITHUB_ENV"
 
-    - name: Ensure kache daemon
-      if: inputs.enable-cache == 'true' && runner.os == 'Linux'
+    - name: Verify job-private Kache daemon
+      if: steps.profile.outputs.usable == 'true'
       shell: bash
       run: |
         set -euo pipefail
-        daemon_is_running() {
-          local status
-          status="$(kache daemon status 2>&1)"
-          grep -q "Daemon:" <<< "$status" && ! grep -q "not running" <<< "$status"
-        }
+        # Never restart or replace a host-managed daemon. These commands
+        # operate on the job-private runtime above.
+        kache daemon start
+        kache --json daemon status | python3 -c 'import json,os,sys; d=json.load(sys.stdin); assert d["daemon_running"] and d["daemon_version"] == "2.6.1"; assert d["daemon_config_path"] == os.environ["KACHE_CONFIG"]'
+        kache --json stats | python3 -c 'import json,os,sys; d=json.load(sys.stdin); assert d["daemon_connected"]; assert d["daemon_remote_readonly"] == (os.environ["KACHE_REMOTE_READONLY"] == "1"); print("Kache 2.6.1 daemon confirmed")'
 
-        # Persistent hosts own kache through a user systemd unit. Never
-        # launch a detached competitor there. Farm and ephemeral runners
-        # use kache daemon restart, which also clears stale daemon state.
-        if command -v systemctl >/dev/null 2>&1 && systemctl --user cat kache.service >/dev/null 2>&1; then
-          echo "host-managed kache.service found - using systemd"
-          systemctl --user is-active --quiet kache.service || systemctl --user start kache.service
-        else
-          daemon_is_running || kache daemon restart
-        fi
+    - name: Restore credentialless GitHub Actions Cargo cache
+      if: >-
+        inputs.enable-cache == 'true' &&
+        runner.os == 'Linux' &&
+        steps.profile.outputs.usable != 'true'
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      with:
+        shared-key: ${{ inputs.cache-key }}
+        save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.save-cache == 'true' }}
+        cache-on-failure: true
 
-        for _ in $(seq 1 30); do
-          daemon_is_running && break
-          sleep 1
-        done
-        daemon_is_running || { echo "::error::kache daemon is not answering"; kache daemon status; exit 1; }
-        kache daemon
+    - name: Use bare Cargo without shared cache
+      if: steps.profile.outputs.usable != 'true'
+      shell: bash
+      run: |
+        printf 'RUSTC_WRAPPER=\nCARGO_BUILD_RUSTC_WRAPPER=\n' >> "$GITHUB_ENV"
 
     - name: Print cache evidence
-      if: inputs.enable-cache == 'true' && runner.os == 'Linux'
+      if: steps.profile.outputs.usable == 'true'
       shell: bash
       run: |
         set -euo pipefail
-        echo "kache      $(kache --version)"
-        echo "wrapper    ${RUSTC_WRAPPER:-<unset>}"
-        echo "store      ${KACHE_CACHE_DIR:-<unset>}"
-        kache doctor || true
-        kache stats || true
-
-    # Snapshot the cumulative counters so scripts/kache-gate.sh can diff this
-    # build's contribution out of them. Required because `kache report --since`
-    # does NOT bound the event window in 0.12.0 — measured on soma 2026-07-29,
-    # `--since 1m` and `--since 24h` returned counts differing by 2 out of
-    # 6,656, and a 1-minute query reported a 32-minute timeline. Without a
-    # baseline, `errors > 0` would go permanently red after one historical
-    # store failure and `remote_hits > 0` would pass forever after one hit.
-    - name: Baseline kache counters for the gate
-      if: inputs.enable-cache == 'true' && runner.os == 'Linux'
-      shell: bash
-      run: |
-        set -euo pipefail
-        echo "KACHE_GATE_BASELINE=${RUNNER_TEMP}/kache-gate-baseline.json" >> "$GITHUB_ENV"
-        KACHE_GATE_BASELINE="${RUNNER_TEMP}/kache-gate-baseline.json" \
-        KACHE_GATE_ROOT="$GITHUB_WORKSPACE" \
-          "$GITHUB_WORKSPACE/scripts/kache-gate.sh" --baseline
+        kache --version | grep -E ' 2\.6\.1$'
+        kache stats

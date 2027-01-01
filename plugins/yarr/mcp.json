@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "yarr": {
+      "command": "yarr",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

@@ -37,8 +37,8 @@ per-service helpers when MCP is not the selected path.
 
 ## Full Yarr plugin
 
-Claude and Codex use `plugins/yarr/.mcp.json`; Gemini carries the equivalent
-`mcpServers` block in `plugins/yarr/gemini-extension.json`. All three start
+Codex reads `plugins/yarr/mcp.json` and runs `yarr mcp` from PATH. Configure your local binary first. Claude uses `plugins/yarr/.mcp.json`; Gemini carries the equivalent
+`mcpServers` block in `plugins/yarr/gemini-extension.json`. Claude and Gemini start
 stdio through the same exact launcher specification:
 
 ```json
@@ -90,7 +90,7 @@ install flow after validating the manifest and exact launcher availability.
 | File | Platform | MCP config | Settings model |
 |---|---|---|---|
 | `.claude-plugin/plugin.json` | Claude Code | `.mcp.json` | `userConfig`; `SessionStart`/`ConfigChange` hook writes the skill config |
-| `.codex-plugin/plugin.json` | Codex | `.mcp.json` | Shared skills; same hook pair |
+| `.codex-plugin/plugin.json` | Codex | `mcp.json` | Shared skills; local Yarr configuration |
 | `gemini-extension.json` | Gemini CLI | Inline `mcpServers.yarr` | `envVar` plus `${extensionPath}` |
 
 Manifests intentionally omit a `version` field. Marketplace identity comes

@@ -8,8 +8,8 @@ Rust MCP and CLI server for a media automation fleet. It wraps **15 service kind
 |------|-------|
 | Repo | `git@github.com:dinglebear-ai/yarr.git`, default branch `main` |
 | Cargo workspace | 2 members — `.` (bin+lib `yarr`) and `xtask` |
-| Edition / MSRV | 2024 / Rust 1.97.1 |
-| MCP crate | `rmcp = "=3.11.0"` via `[workspace.dependencies]` (`server`, `macros`, `transport-streamable-http-server`, `transport-io`, `schemars`, `elicitation`) |
+| Edition / MSRV | 2024 / Rust 1.99.1 |
+| MCP crate | `rmcp = "=3.17.1"` via `[workspace.dependencies]` (`server`, `macros`, `transport-streamable-http-server`, `transport-io`, `schemars`, `elicitation`) |
 | Service port | `40070` (`YARR_MCP_PORT`) |
 | npm launcher | `@dinglebear/yarr@<Cargo version>`, pinned — never `latest` |
 

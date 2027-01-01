@@ -37,7 +37,7 @@ Maintenance and automation scripts for the template. Shell scripts are written f
 | `test-plugin-distribution.js` | Assert standalone/bundled skill parity, pinned launchers, and that every plugin ships its lifecycle hooks. |
 | `test-plugin-http.js` | Smoke-test the plugin's HTTP surface. |
 | `test-template-features.sh` | Fast template invariant smoke tests. |
-| `validate-plugin-layout.sh` | Validate Claude/Codex/Gemini plugin package layout. |
+| `validate-plugin-layout.sh` | Validate Claude/Codex/Gemini plugin package layout, including the Codex native stdio command and manifest path. |
 | `web-watch.sh` | Watch `apps/web` for changes and rebuild on save (requires watchexec). |
 
 `blob-size-allowlist.txt` is data for `check-blob-size.py`, not an executable script.

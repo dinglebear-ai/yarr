@@ -1,8 +1,7 @@
 # Codex Plugin Manifest
 
 This directory contains the Codex manifest for the Yarr MCP plugin. It is the
-Codex sibling of `../.claude-plugin/plugin.json` and shares the connection
-settings in `../.mcp.json`.
+Codex sibling of `../.claude-plugin/plugin.json` and uses `../mcp.json`. Install yarr on PATH and configure it before starting Codex. This launcher does not require Claude user settings.
 
 Keep these files aligned when editing plugin metadata:
 
@@ -11,7 +10,7 @@ Keep these files aligned when editing plugin metadata:
 | Claude Code manifest | `plugins/yarr/.claude-plugin/plugin.json` |
 | Codex manifest | `plugins/yarr/.codex-plugin/plugin.json` |
 | Gemini manifest | `plugins/yarr/gemini-extension.json` |
-| Shared MCP connection | `plugins/yarr/.mcp.json` |
+| Codex MCP connection | `plugins/yarr/mcp.json` |
 | Shared skill | `plugins/yarr/skills/yarr/SKILL.md` |
 
 Do not add a `version` field to any plugin manifest. The marketplace derives

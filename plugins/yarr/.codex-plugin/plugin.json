@@ -1,6 +1,6 @@
 {
   "name": "yarr-mcp",
-  "description": "MCP server and CLI for self-hosted media fleets: Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, Seerr, SABnzbd, qBittorrent, Plex, Jellyfin, and Tracearr.",
+  "description": "Manage media services, including Seerr, Plex, Jellyfin, MeTube, Shelfmark, Silo and Audiobookshelf, through Yarr.",
   "homepage": "https://github.com/dinglebear-ai/yarr",
   "repository": "https://github.com/dinglebear-ai/yarr",
   "license": "MIT",
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Yarr",
     "shortDescription": "One tool surface for the *arr media fleet",
-    "longDescription": "MCP server that provides a single, consistent tool surface over a media-automation fleet: Sonarr, Radarr, Prowlarr, Tautulli, Seerr, Bazarr, Lidarr, Readarr, SABnzbd, qBittorrent, Wizarr, Notifiarr, Plex, and Jellyfin. List configured integrations, fetch upstream service status, and proxy safe credentialed GET requests (read) or confirmed POST requests (write) to any configured service. Query-string secrets are rejected; credentials live in config or environment, never in request paths.",
+    "longDescription": "Manage media services, including Seerr, Plex, Jellyfin, MeTube, Shelfmark, Silo and Audiobookshelf, through Yarr. Use the configured local yarr binary and discover available operations before requesting changes.",
     "developerName": "Jacob Magar",
     "category": "Infrastructure",
     "capabilities": [
@@ -29,9 +29,9 @@
     ],
     "websiteURL": "https://github.com/dinglebear-ai/yarr",
     "defaultPrompt": [
-      "List the media services configured in yarr.",
-      "Check the status of my Radarr service.",
-      "Get /api/v3/system/status from Sonarr."
+      "List configured media services.",
+      "Show current downloads.",
+      "Check Radarr status."
     ],
     "brandColor": "#6366F1"
   },
@@ -39,5 +39,6 @@
     "name": "Jacob Magar",
     "email": "jmagar@users.noreply.github.com",
     "url": "https://github.com/jmagar"
-  }
+  },
+  "mcpServers": "./mcp.json"
 }
