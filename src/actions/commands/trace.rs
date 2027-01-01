@@ -11,7 +11,156 @@ use crate::actions::registry::{
 use crate::app::YarrService;
 use crate::capability::Capability;
 
+// Derive discovery, authorization and query validation from the same field list.
+macro_rules! v2 {
+    ($name:literal, $path:literal, $desc:literal, [$($required:literal => $rt:ident),*], [$($optional:literal => $ot:ident),*]) => {
+        CommandDescriptor {
+            name: concat!("trace_v2_", $name),
+            capability: Capability::Trace,
+            description: concat!("Tracearr v2: ", $desc),
+            required_scope: READ_SCOPE,
+            required_params: &["service", $($required),*],
+            optional_params: &[$($optional),*],
+            destructive: false,
+            mutates: false,
+            typed_params: &[$(($required, $rt),)* $(($optional, $ot)),*],
+            handler: |svc, args| Box::pin(async move {
+                svc.trace_v2(args, concat!("/api/v2/public/", $path),
+                    &[$(($required, $rt),)* $(($optional, $ot)),*]).await
+            }),
+        }
+    };
+}
+
 pub const TRACE_COMMANDS: &[CommandDescriptor] = &[
+    v2!("servers", "servers", "List monitored servers.", [], []),
+    v2!("libraries", "libraries", "List indexed libraries.", [], []),
+    v2!(
+        "streams", "streams",
+        "Active streams, optionally summary only.",
+        [],
+        ["server_id" => StringParam,
+         "summary" => Boolean]
+    ),
+    v2!(
+        "violations", "violations",
+        "Violations by server, user, rule, severity or time.",
+        [],
+        ["cursor" => StringParam,
+         "page_size" => Integer,
+         "server_id" => StringParam,
+         "user_id" => StringParam,
+         "server_user_id" => StringParam,
+         "rule_id" => StringParam,
+         "severity" => StringParam,
+         "acknowledged" => Boolean,
+         "since" => StringParam,
+         "until" => StringParam]
+    ),
+    v2!("violation", "violations/{id}", "Violation details by UUID.", ["id" => StringParam], []),
+    v2!(
+        "history", "history",
+        "Session history by user, server, media or time.",
+        [],
+        ["cursor" => StringParam,
+         "page_size" => Integer,
+         "user_id" => StringParam,
+         "server_id" => StringParam,
+         "media_id" => StringParam,
+         "rating_key" => StringParam,
+         "imdb_id" => StringParam,
+         "tmdb_id" => Integer,
+         "tvdb_id" => Integer,
+         "media_type" => StringParam,
+         "watched" => Boolean,
+         "since" => StringParam,
+         "until" => StringParam]
+    ),
+    v2!(
+        "users", "users",
+        "List identities, optionally including removed accounts.",
+        [],
+        ["cursor" => StringParam,
+         "page_size" => Integer,
+         "include_removed" => Boolean]
+    ),
+    v2!("user", "users/{id}", "User details by identity UUID.", ["id" => StringParam], []),
+    v2!(
+        "user_stats", "users/{id}/stats",
+        "Playback stats by identity UUID.",
+        ["id" => StringParam],
+        []
+    ),
+    v2!(
+        "user_history", "users/{id}/history",
+        "Playback history by identity UUID.",
+        ["id" => StringParam],
+        ["cursor" => StringParam,
+         "page_size" => Integer]
+    ),
+    v2!(
+        "media", "media/{ref}",
+        "Media details by UUID or provider ref (movie:tmdb:584).",
+        ["ref" => StringParam],
+        []
+    ),
+    v2!(
+        "media_children", "media/{ref}/children",
+        "Children by media UUID or provider ref.",
+        ["ref" => StringParam],
+        []
+    ),
+    v2!(
+        "media_stats", "media/{ref}/stats",
+        "Playback totals by media UUID or provider ref.",
+        ["ref" => StringParam],
+        []
+    ),
+    v2!(
+        "media_history", "media/{ref}/history",
+        "Playback history by media UUID or provider ref.",
+        ["ref" => StringParam],
+        ["cursor" => StringParam,
+         "page_size" => Integer]
+    ),
+    v2!(
+        "media_watchers", "media/{ref}/watchers",
+        "Watchers by media ref; window all_time, last_7 or last_30.",
+        ["ref" => StringParam],
+        ["window" => StringParam,
+         "server_id" => StringParam]
+    ),
+    v2!(
+        "recently_added", "recently-added",
+        "Recent additions, optionally including removed records.",
+        [],
+        ["cursor" => StringParam,
+         "page_size" => Integer,
+         "server_id" => StringParam,
+         "library_id" => StringParam,
+         "media_type" => StringParam,
+         "include_removed" => Boolean]
+    ),
+    v2!(
+        "watched_media", "watched-media",
+        "Watched movie, show or episode rollups; min_state watched or partial.",
+        ["media_type" => StringParam],
+        ["user_id" => StringParam,
+         "server_id" => StringParam,
+         "min_state" => StringParam,
+         "cursor" => StringParam,
+         "page_size" => Integer]
+    ),
+    v2!(
+        "top_media", "top-media",
+        "Top movie or show rankings by plays, watch_time or viewers (1–365 days).",
+        ["media_type" => StringParam],
+        ["days" => Integer,
+         "server_id" => StringParam,
+         "sort" => StringParam,
+         "cursor" => StringParam,
+         "page_size" => Integer]
+    ),
     read(
         "trace_health",
         "Tracearr public health/status.",

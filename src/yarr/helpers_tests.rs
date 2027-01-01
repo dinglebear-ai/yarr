@@ -60,6 +60,8 @@ fn allows_tracearr_health_status_path() {
 fn allows_tracearr_api_v1_paths() {
     let url = build_url(&svc(ServiceKind::Tracearr), "/api/v1/servers").unwrap();
     assert_eq!(url.as_str(), "http://localhost:8989/api/v1/servers");
+    assert!(build_url(&svc(ServiceKind::Tracearr), "/api/v2/public/servers").is_ok());
+    assert!(build_url(&svc(ServiceKind::Tracearr), "/api/v2/publicity").is_err());
     assert!(build_url(&svc(ServiceKind::Tracearr), "/api/v2/servers").is_err());
 }
 

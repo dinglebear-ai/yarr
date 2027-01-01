@@ -251,3 +251,70 @@ fn silo_exposes_only_the_audited_compatibility_reads() {
     assert!(find_operation(ServiceKind::Silo, "get_users").is_none());
     assert!(find_operation(ServiceKind::Jellyfin, "get_users").is_some());
 }
+
+#[test]
+fn plex_local_targets_keep_the_intended_methods_and_subtitle_correction() {
+    for (name, method, path) in [
+        (
+            "search_subtitles",
+            HttpMethod::Get,
+            "/library/metadata/{ids}/subtitles",
+        ),
+        (
+            "download_subtitles",
+            HttpMethod::Put,
+            "/library/metadata/{ids}/subtitles",
+        ),
+        (
+            "list_sonically_similar",
+            HttpMethod::Get,
+            "/library/metadata/{ids}/nearest",
+        ),
+        (
+            "delete_collection_item",
+            HttpMethod::Put,
+            "/library/collections/{collectionId}/items/{itemId}",
+        ),
+        (
+            "get_nearest_metadata",
+            HttpMethod::Get,
+            "/library/metadata/{id}/nearest",
+        ),
+        (
+            "discover_devices",
+            HttpMethod::Get,
+            "/media/grabbers/devices/discover",
+        ),
+        (
+            "empty_trash",
+            HttpMethod::Put,
+            "/library/sections/{sectionId}/emptyTrash",
+        ),
+        (
+            "refresh_section",
+            HttpMethod::Post,
+            "/library/sections/{sectionId}/refresh",
+        ),
+    ] {
+        let op = find_operation(ServiceKind::Plex, name).unwrap();
+        assert_eq!(op.method, method);
+        assert_eq!(op.path, path);
+    }
+    let ops = operations_for_kind(ServiceKind::Plex);
+    for path in [
+        "/users",
+        "/pins",
+        "/resources",
+        "/auth/token",
+        "/webhooks",
+        "/home/users",
+        "/library/search",
+        "/myplex/claim",
+    ] {
+        assert!(!ops.iter().any(|op| op.path == path));
+    }
+    assert!(
+        !ops.iter()
+            .any(|op| op.method == HttpMethod::Get && op.path.ends_with("/emptyTrash"))
+    );
+}

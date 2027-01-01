@@ -378,3 +378,18 @@ fn plex_subtitles_correction_fails_loudly_when_path_is_gone() {
     assert!(apply_spec_corrections("plex", &mut spec).is_err());
     assert!(apply_spec_corrections("sonarr", &mut spec).is_ok());
 }
+
+#[test]
+fn plex_does_not_expose_paths_or_methods_with_server_overrides() {
+    let root = json!({"paths":{
+        "/local":{"get":{"operationId":"local"}},
+        "/override":{"servers":[{"url":"https://plex.tv"}],"get":{"operationId":"cloud"}},
+        "/other":{"get":{"servers":[{"url":"https://plex.tv"}],"operationId":"cloud2"}},
+    }});
+    let mut operations = extract_operations(&root).unwrap();
+    restrict_plex_operations(&root, &mut operations);
+    assert_eq!(operations.len(), 3);
+    for op in operations {
+        assert_eq!(op.omission_reason.is_none(), op.path == "/local");
+    }
+}

@@ -1,6 +1,8 @@
 //! Tracearr public API capability.
 
-use anyhow::Result;
+use crate::actions::parse::string_arg;
+use crate::actions::registry::ParamType;
+use anyhow::{Result, ensure};
 use serde_json::{Value, json};
 
 use crate::app::YarrService;
@@ -147,6 +149,132 @@ fn paging_query(page: Option<i64>, page_size: Option<i64>) -> Vec<(&'static str,
         query.push(("pageSize", page_size.to_string()));
     }
     query
+}
+
+impl YarrService {
+    pub(crate) async fn trace_v2(
+        &self,
+        args: &Value,
+        path: &'static str,
+        fields: &[(&str, ParamType)],
+    ) -> Result<Value> {
+        let config = self.trace_context(&string_arg(args, "service")?)?;
+        let url = trace_v2_url(config, args, path, fields)?;
+        self.client_ref()
+            .send_get(config, url, Some("application/json"))
+            .await
+    }
+}
+
+// Keep the opaque cursor and the upstream envelope (including meta.nextCursor)
+// intact. Never downgrade to v1: its page numbers and user IDs mean different things.
+fn trace_v2_url(
+    config: &ServiceConfig,
+    args: &Value,
+    path: &str,
+    fields: &[(&str, ParamType)],
+) -> Result<reqwest::Url> {
+    let mut path_args = Vec::new();
+    let mut query = Vec::new();
+    let params = args
+        .as_object()
+        .ok_or_else(|| anyhow::anyhow!("expected Tracearr parameters"))?;
+    for (key, value) in params {
+        if matches!(key.as_str(), "service" | "action") {
+            continue;
+        }
+        let &(_, ty) = fields
+            .iter()
+            .find(|(field, _)| *field == key)
+            .ok_or_else(|| anyhow::anyhow!("unsupported Tracearr filter: {key}"))?;
+        let raw = match ty {
+            ParamType::String => {
+                let text = value
+                    .as_str()
+                    .filter(|s| !s.trim().is_empty())
+                    .ok_or_else(|| anyhow::anyhow!("expected non-empty string for {key}"))?;
+                validate_trace_string(path, key, text)?;
+                text.to_owned()
+            }
+            ParamType::Integer => {
+                let n = value
+                    .as_i64()
+                    .ok_or_else(|| anyhow::anyhow!("expected integer for {key}"))?;
+                let max = match key.as_str() {
+                    "days" => 365,
+                    "page_size"
+                        if path.ends_with("/top-media") || path.ends_with("/watched-media") =>
+                    {
+                        1000
+                    }
+                    "page_size" => 100,
+                    _ => i64::MAX,
+                };
+                ensure!((1..=max).contains(&n), "{key} must be in 1..={max}");
+                n.to_string()
+            }
+            ParamType::Boolean => value
+                .as_bool()
+                .ok_or_else(|| anyhow::anyhow!("expected boolean for {key}"))?
+                .to_string(),
+            _ => anyhow::bail!("unexpected Tracearr parameter type"),
+        };
+        match key.as_str() {
+            "id" | "ref" => path_args.push((key.as_str(), raw)),
+            "page_size" => query.push(("pageSize", raw)),
+            field => query.push((field, raw)),
+        }
+    }
+    if path.ends_with("/top-media") || path.ends_with("/watched-media") {
+        ensure!(params.contains_key("media_type"), "media_type is required");
+    }
+    build_operation_url(config, path, &path_args, &query)
+}
+
+fn validate_trace_string(path: &str, key: &str, text: &str) -> Result<()> {
+    let valid = match key {
+        "id" | "user_id" | "server_id" | "server_user_id" | "media_id" | "rule_id" => {
+            trace_uuid(text)
+        }
+        "ref" => {
+            trace_uuid(text)
+                || matches!(text.split(':').collect::<Vec<_>>().as_slice(),
+            ["movie" | "episode" | "show","imdb" | "tmdb" | "tvdb",id] if !id.is_empty() && id.bytes().all(|b| b.is_ascii_alphanumeric()))
+        }
+        "severity" => matches!(text, "low" | "warning" | "high"),
+        "sort" => matches!(text, "plays" | "watch_time" | "viewers"),
+        "min_state" => matches!(text, "watched" | "partial"),
+        "window" => matches!(text, "all_time" | "last_7" | "last_30"),
+        "media_type" if path.ends_with("/top-media") => matches!(text, "movie" | "show"),
+        "media_type" if path.ends_with("/watched-media") => {
+            matches!(text, "movie" | "show" | "episode")
+        }
+        "media_type" if path.ends_with("/recently-added") => matches!(
+            text,
+            "movie" | "episode" | "season" | "show" | "artist" | "album" | "track" | "photo"
+        ),
+        "media_type" => matches!(
+            text,
+            "movie" | "episode" | "track" | "live" | "photo" | "trailer" | "unknown"
+        ),
+        "imdb_id" => text.len() <= 20,
+        "rating_key" => text.len() <= 255,
+        "library_id" => text.len() <= 100,
+        _ => true,
+    };
+    ensure!(valid, "invalid Tracearr {key}");
+    Ok(())
+}
+
+fn trace_uuid(value: &str) -> bool {
+    value.len() == 36
+        && value.bytes().enumerate().all(|(i, b)| {
+            if matches!(i, 8 | 13 | 18 | 23) {
+                b == b'-'
+            } else {
+                b.is_ascii_hexdigit()
+            }
+        })
 }
 
 #[cfg(test)]

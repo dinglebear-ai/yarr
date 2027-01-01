@@ -90,6 +90,9 @@ pub fn run(_args: &[String]) -> Result<()> {
         let mut operations = extract_operations(&root)
             .with_context(|| format!("extracting operations from {spec_path}"))?;
         omit_browser_auth(service, &mut operations);
+        if *service == "plex" {
+            restrict_plex_operations(&root, &mut operations);
+        }
         relax_transport_supplied_headers(service, &mut operations);
         let types = extract_types(&root);
         let supported = operations
@@ -109,11 +112,108 @@ pub fn run(_args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// The configured target is a local PMS. Never redirect a PMS token to an
+/// operation-specific server or silently execute cloud calls against PMS.
+/// GET is classified as read by Code Mode, so exclude state-changing GETs.
+fn restrict_plex_operations(root: &Value, operations: &mut [OperationOut]) {
+    for op in operations {
+        let item = &root["paths"][&op.path];
+        let method = op.method.to_ascii_lowercase();
+        let reason = if item.get("servers").is_some() || item[&method].get("servers").is_some() {
+            "alternate server (not local PMS)"
+        } else {
+            match (op.method.as_str(), op.path.as_str()) {
+                (
+                    "GET",
+                    "/:/progress"
+                    | "/library/optimize"
+                    | "/library/sections/{sectionId}/emptyTrash"
+                    | "/library/sections/{sectionId}/match"
+                    | "/library/sections/{sectionId}/unmatch"
+                    | "/library/sections/{sectionId}/optimize"
+                    | "/library/sections/{sectionId}/refresh",
+                ) => "GET can modify the library",
+                (_, "/:/websockets/notifications") => "requires a websocket",
+                (_, "/myplex/claim" | "/myplex/account") => "Plex account management",
+                (
+                    _,
+                    "/diagnostics/databases"
+                    | "/diagnostics/logs"
+                    | "/services/browse"
+                    | "/services/browse/{base64path}",
+                ) => "server files outside media scope",
+                ("POST", "/library/sections/{sectionId}/emptyTrash") => {
+                    "use the existing PUT operation"
+                }
+                _ => continue,
+            }
+        };
+        op.omission_reason = Some(reason.to_owned());
+    }
+}
+
 /// Audited corrections to vendored specs, applied before extraction so the
 /// vendored files stay byte-identical to upstream and survive a re-fetch.
 fn apply_spec_corrections(service: &str, root: &mut Value) -> Result<()> {
     if service == "plex" {
         correct_plex_subtitles(root)?;
+        // Keep existing snippets accepting ids alongside the new integer id.
+        if let Some(mut item) = root["paths"].get("/library/metadata/{id}/nearest").cloned() {
+            let op = &mut item["get"];
+            let id = op["parameters"]
+                .as_array_mut()
+                .and_then(|params| {
+                    params
+                        .iter_mut()
+                        .find(|p| p["in"] == "path" && p["name"] == "id")
+                })
+                .context("missing Plex nearest id parameter")?;
+            id["name"] = json!("ids");
+            id["schema"] = json!({"type":"string"});
+            op["operationId"] = json!("listSonicallySimilar");
+            root["paths"]["/library/metadata/{ids}/nearest"] = item;
+        }
+        // Upstream calls this an update, but the operation description and
+        // original Yarr callable both describe removal. Keep it destructive.
+        if let Some(op) = root["paths"]
+            .get_mut("/library/collections/{collectionId}/items/{itemId}")
+            .and_then(|item| item.get_mut("put"))
+        {
+            op["operationId"] = json!("deleteCollectionItem");
+            op["summary"] = json!("Delete an item from a collection");
+        }
+        // Preserve existing callable names on the original methods; never
+        // redirect empty_trash or refresh_section to a read-scoped GET.
+        for (path, method, name) in [
+            (
+                "/library/sections/{sectionId}/emptyTrash",
+                "get",
+                "emptyTrashGet",
+            ),
+            (
+                "/library/sections/{sectionId}/emptyTrash",
+                "put",
+                "emptyTrash",
+            ),
+            (
+                "/library/sections/{sectionId}/refresh",
+                "get",
+                "refreshSectionGet",
+            ),
+            (
+                "/library/sections/{sectionId}/refresh",
+                "post",
+                "refreshSection",
+            ),
+            ("/security/token", "post", "getTransientToken"),
+        ] {
+            if let Some(op) = root["paths"]
+                .get_mut(path)
+                .and_then(|item| item.get_mut(method))
+            {
+                op["operationId"] = json!(name);
+            }
+        }
     }
     Ok(())
 }

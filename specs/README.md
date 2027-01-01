@@ -12,16 +12,30 @@ Re-fetch with the URLs below when bumping.
 | `overseerr.openapi.yml` | Overseerr     | github.com/sct/overseerr `overseerr-api.yml` (develop) |
 | `seerr.openapi.yml` | Seerr | [seerr-team/seerr v3.5.2](https://github.com/seerr-team/seerr/blob/v3.5.2/seerr-api.yml) |
 | `jellyfin.openapi.json` | Jellyfin      | [stable 12.4.0](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json) |
-| `plex.openapi.yml`      | Plex          | github.com/LukeHagar/plex-api-spec `plex-api-spec.yaml` (main) |
+| `plex.openapi.yml`      | Plex          | [LukeHagar/plex-api-spec at 6726bfb](https://github.com/LukeHagar/plex-api-spec/blob/6726bfb2cfa81e863d6ad3bd8c40f88d86b98a13/plex-api-spec.yaml) (community) |
 
 Sonarr's `get_rename_bulk` previews renames on v5. Older servers should use
 `get_rename` per series and omit the optional `language` on `get_series_lookup`.
 New browser SSO, back-channel logout and password-reset flows are deliberately
 omitted from generated Servarr callables. This is not a raw passthrough filter.
 
-The remaining 5 services (Tautulli, SABnzbd, qBittorrent, Bazarr, Tracearr) have no
-machine-readable spec; their operations are derived from the endpoint annotations in
-`src/models/<svc>.rs` doc comments / published docs.
+Plex targets the configured local media server. Operation and path server overrides
+(including plex.tv account, sign-in, user and resource calls) are omitted, not
+redirected. See the generated omissions for the other exclusions, including unsafe
+GET aliases, diagnostics archives, filesystem browsing and WebSocket transport.
+`get_nearest_metadata({id})` complements `list_sonically_similar({ids})`;
+`discover_devices` now uses GET. The existing subtitle search/download split and
+the original refresh, trash and collection-removal methods are preserved.
+
+Curated services use endpoint annotations in `src/models/<svc>.rs` and published docs.
+Tracearr v2 follows the [3.5.0 public contract](https://github.com/connorgallopo/Tracearr/blob/v3.5.0/apps/server/src/routes/publicV2.openapi.ts).
+Use `yarr tracearr v2-history --page-size 25 --watched false` or
+`tracearr.trace_v2_history({page_size: 25, watched: false})`. Pass the returned
+`meta.nextCursor` as `cursor` on the next request with the same filters. Most
+pages allow 1–100 rows; top and watched media allow up to 1000. Use
+`v2-media --ref movie:tmdb:584` or a canonical UUID. These 18 REST reads are
+separate from v1: existing page numbers and stream termination remain on v1.
+The streaming SSE events feed is not a bounded JSON read and has no curated action.
 
 ## Silo
 

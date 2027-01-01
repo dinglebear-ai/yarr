@@ -128,6 +128,16 @@ fn minimal_flags(action: &str) -> &'static [&'static str] {
         ],
         "metube_add" => &["--url", "https://www.youtube.com/watch?v=abc123"],
         "metube_start" | "metube_cancel" | "metube_clear" => &["--id", "abc123"],
+        "trace_v2_user"
+        | "trace_v2_user_stats"
+        | "trace_v2_user_history"
+        | "trace_v2_violation" => &["--id", "ee925359-5b35-4550-a154-b45f60c39603"],
+        "trace_v2_media"
+        | "trace_v2_media_history"
+        | "trace_v2_media_children"
+        | "trace_v2_media_watchers"
+        | "trace_v2_media_stats" => &["--ref", "movie:tmdb:584"],
+        "trace_v2_top_media" | "trace_v2_watched_media" => &["--media-type", "movie"],
         "trace_terminate_stream" => &["--id", "stream-1"],
         _ => &[],
     }

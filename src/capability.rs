@@ -202,7 +202,7 @@ impl ServiceKind {
                 api_prefix: "/api/v1",
                 auth_style: AuthStyle::BearerToken,
                 resource_noun: None,
-                path_allowlist: &["/health", "/api/v1"],
+                path_allowlist: &["/health", "/api/v1", "/api/v2/public"],
                 has_metadata_profiles: false,
             },
             Self::Metube => KindDescriptor {
