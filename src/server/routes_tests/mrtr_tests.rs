@@ -302,3 +302,54 @@ async fn modern_codemode_confirms_preflight_targets_then_executes_once() {
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     server.abort();
 }
+
+#[tokio::test]
+async fn server_opt_out_runs_each_delete_once_and_preserves_scope_checks() {
+    use crate::config::ToolMode;
+    for mode in [ToolMode::Flat, ToolMode::Codemode] {
+        for modern in [true, false] {
+            let (mut state, calls, server) = counting_state(mode).await;
+            state.config.disable_delete_prompts = true;
+            let (mut params, headers) = match mode {
+                ToolMode::Flat => (destructive_params(), modern_headers()),
+                ToolMode::Codemode => (destructive_codemode_params(), modern_yarr_headers()),
+            };
+            let headers: &[(&str, &str)] = if modern {
+                &headers
+            } else {
+                params.as_object_mut().unwrap().remove("_meta");
+                &[]
+            };
+            let call =
+                |p: Value| json!({"jsonrpc":"2.0","id":501,"method":"tools/call","params":p});
+            let denied = authenticated_mcp_call_with_headers(
+                state.clone(),
+                "read-token",
+                headers,
+                call(params.clone()),
+            )
+            .await;
+            assert!(denied.get("error").is_some(), "{denied}");
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+            state.config.static_token_scopes = vec![crate::actions::WRITE_SCOPE.to_owned()];
+            if modern {
+                let mut stale = params.clone();
+                stale["requestState"] = json!("expired");
+                let rejected = authenticated_mcp_call_with_headers(
+                    state.clone(),
+                    "read-token",
+                    headers,
+                    call(stale),
+                )
+                .await;
+                assert!(rejected.get("error").is_some(), "{rejected}");
+                assert_eq!(calls.load(Ordering::SeqCst), 0);
+            }
+            let result =
+                authenticated_mcp_call_with_headers(state, "read-token", headers, call(params))
+                    .await;
+            assert_eq!(calls.load(Ordering::SeqCst), 1, "{result}");
+            server.abort();
+        }
+    }
+}

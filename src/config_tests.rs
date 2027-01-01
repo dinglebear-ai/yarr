@@ -85,3 +85,21 @@ fn invalid_static_token_scope_is_rejected() {
     let error = Config::load().unwrap_err();
     assert!(error.to_string().contains("yarr:admin"));
 }
+
+#[test]
+fn destructive_prompts_are_on_by_default_and_require_explicit_opt_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut env = TestEnv::new();
+    env.set("YARR_HOME", dir.path());
+    env.set("HOME", dir.path());
+    env.remove("YARR_CONFIG");
+    let key = "YARR_MCP_DISABLE_DELETE_PROMPTS";
+    env.remove(key);
+    assert!(!Config::load().unwrap().mcp.disable_delete_prompts);
+    env.set(key, "true");
+    assert!(Config::load().unwrap().mcp.disable_delete_prompts);
+    env.set(key, "false");
+    assert!(!Config::load().unwrap().mcp.disable_delete_prompts);
+    env.set(key, "typo");
+    assert!(Config::load().is_err());
+}

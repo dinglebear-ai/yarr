@@ -43,6 +43,7 @@ The template uses `YARR_*` variables. Rename the prefix when adapting the templa
 |---|---:|---|
 | `YARR_MCP_HOST` | `127.0.0.1` | Bind host for HTTP transport. Set `0.0.0.0` only with bearer, OAuth, or trusted-gateway auth configured. |
 | `YARR_MCP_PORT` | `40070` | Bind port for HTTP transport. |
+| `YARR_MCP_DISABLE_DELETE_PROMPTS` | `false` | Skip all destructive MCP prompts, including nested calls. Only use when every writer is trusted with deletion. Does not grant write access. |
 | `YARR_MCP_NO_AUTH` | `false` | Disable local auth for loopback development only. |
 | `YARR_NOAUTH` | `false` | Trusted-gateway no-auth mode for non-loopback deployments. Requires explicit `YARR_MCP_ALLOWED_HOSTS` or `YARR_MCP_ALLOWED_ORIGINS` provenance. |
 | `YARR_MCP_TOKEN` | unset | Static bearer token. Explicit tokens are enforced on loopback and non-loopback binds. |

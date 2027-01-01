@@ -73,6 +73,7 @@ fn build_usage() -> String {
          \x20 YARR_MCP_HOST         Bind host (default 127.0.0.1)\n\
          \x20 YARR_MCP_PORT         Bind port (default 40070)\n\
          \x20 YARR_MCP_NO_AUTH      Disable auth (loopback only)\n\
+         \x20 YARR_MCP_DISABLE_DELETE_PROMPTS  Skip destructive MCP confirmations (default false)\n\
          \x20 YARR_MCP_TOKEN        Static bearer token\n\
          \x20 RUST_LOG                 Log filter (e.g. info,rmcp=warn)",
     );

@@ -87,7 +87,7 @@ impl YarrService {
     }
 
     /// Remove a download. `delete_files` (default false) also deletes the
-    /// downloaded data. DESTRUCTIVE — on MCP the connected client is elicited
+    /// downloaded data. DESTRUCTIVE — by default on MCP the connected client is elicited
     /// for confirmation before dispatch reaches here.
     pub async fn download_remove(
         &self,

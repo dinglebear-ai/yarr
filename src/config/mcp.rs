@@ -21,6 +21,9 @@ pub struct McpConfig {
     pub server_name: String,
     /// Disable auth entirely — only safe when bound to loopback (YARR_MCP_NO_AUTH).
     pub no_auth: bool,
+    /// Server-only opt-out for interactive destructive confirmations. Never a tool argument.
+    #[serde(skip)]
+    pub disable_delete_prompts: bool,
     /// Allow unauthenticated access on non-loopback when behind a trusted reverse proxy
     /// that enforces its own auth (YARR_NOAUTH). Loaded here so it participates in
     /// typed config rather than being a raw env read at call sites.
@@ -127,6 +130,7 @@ impl Default for McpConfig {
             port: default_mcp_port(),
             server_name: default_server_name(),
             no_auth: false,
+            disable_delete_prompts: false,
             trusted_gateway: false,
             api_token: None,
             static_token_scopes: default_static_token_scopes(),

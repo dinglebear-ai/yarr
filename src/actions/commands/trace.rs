@@ -71,7 +71,7 @@ pub const TRACE_COMMANDS: &[CommandDescriptor] = &[
     CommandDescriptor {
         name: "trace_terminate_stream",
         capability: Capability::Trace,
-        description: "terminate an active Tracearr stream by --id. DESTRUCTIVE — on MCP \
+        description: "terminate an active Tracearr stream by --id. DESTRUCTIVE — by default on MCP \
              the connected client is elicited for confirmation before this runs.",
         required_scope: WRITE_SCOPE,
         required_params: &["service", "id"],

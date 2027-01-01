@@ -53,6 +53,11 @@ fn main() -> Result<()> {
         apply_plugin_options();
     }
     let config = Config::load()?;
+    if mode != RunMode::Cli && config.mcp.disable_delete_prompts {
+        tracing::warn!(
+            "YARR_MCP_DISABLE_DELETE_PROMPTS is enabled: destructive MCP actions run without confirmation"
+        );
+    }
 
     Builder::new_multi_thread()
         .enable_all()
