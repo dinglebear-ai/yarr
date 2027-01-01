@@ -31,6 +31,8 @@
       "Show my Plex libraries.",
       "Is my Plex server up?"
     ],
-    "brandColor": "#e5a00d"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

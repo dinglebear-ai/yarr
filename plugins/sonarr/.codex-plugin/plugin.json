@@ -33,6 +33,8 @@
       "What's in my Sonarr download queue?",
       "Is everything healthy in Sonarr?"
     ],
-    "brandColor": "#3a9bdc"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }
