@@ -153,3 +153,7 @@ fn clear<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a> {
             .await
     })
 }
+
+#[cfg(test)]
+#[path = "metube_tests.rs"]
+mod tests;

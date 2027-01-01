@@ -175,3 +175,7 @@ fn set_progress<'a>(svc: &'a YarrService, a: &'a Value) -> CommandFuture<'a> {
 fn required_integer(args: &Value, key: &str) -> anyhow::Result<i64> {
     optional_i64(args, key)?.ok_or_else(|| anyhow::anyhow!("{key} is required"))
 }
+
+#[cfg(test)]
+#[path = "audiobookshelf_tests.rs"]
+mod tests;

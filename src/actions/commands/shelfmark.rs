@@ -667,3 +667,7 @@ fn add_request<'a>(svc: &'a YarrService, args: &'a Value) -> CommandFuture<'a> {
         .await
     })
 }
+
+#[cfg(test)]
+#[path = "shelfmark_tests.rs"]
+mod tests;

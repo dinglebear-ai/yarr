@@ -103,3 +103,7 @@ pub fn parse(kind: ServiceKind, verb: &str, rest: &[String]) -> Result<Option<Co
     }
     Ok(Some(Command::Curated { action, params }))
 }
+
+#[cfg(test)]
+#[path = "shelfmark_tests.rs"]
+mod tests;

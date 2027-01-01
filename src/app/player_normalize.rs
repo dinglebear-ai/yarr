@@ -128,3 +128,7 @@ pub(super) fn jellyfin_progress(item: &Value, user: &Value) -> Value {
 pub(super) fn abs_progress(row: &Value) -> Value {
     json!({"position_seconds":number(&row["currentTime"]),"duration_seconds":number(&row["duration"]),"finished":row["isFinished"].as_bool()})
 }
+
+#[cfg(test)]
+#[path = "player_normalize_tests.rs"]
+mod tests;
