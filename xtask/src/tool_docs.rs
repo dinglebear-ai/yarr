@@ -203,7 +203,7 @@ configured trusted-server policy can disable these prompts.
         let _ = writeln!(out, "| `{}` | {} | {} |", kind.as_str(), supported, omitted);
     }
     out.push_str(
-        "\nThe generator omits an operation only when its OpenAPI serialization cannot be represented losslessly. Omitted rows are not callable through `op`; use a reviewed generic passthrough only when the service path allowlist permits it.\n\n",
+        "\nOmitted rows are not callable through `op`. Reasons include unsupported serialization, alternate server scope, browser identity flows, and reviewed operation safety. An omission does not establish that passthrough is safe.\n\n",
     );
 }
 
