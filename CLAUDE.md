@@ -273,7 +273,7 @@ Upstream services are configured as a set, not a single endpoint. `YARR_SERVICES
 | `YARR_HTTP_TIMEOUT_SECS` | `30` | Per-request upstream HTTP timeout (seconds). Raise for slow upstreams; the live test harness sets it to 90 (below its 120s per-command kill) so a slow read resolves gracefully instead of being killed mid-flight. `0`/unparseable → 30 |
 | `RUST_LOG` | `info` | Log filter |
 
-`ServiceKind` (11 known kinds): `sonarr`, `radarr`, `prowlarr`, `tautulli`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`. Additional OAuth tuning vars (`YARR_MCP_AUTH_*` TTLs, RPM limits, key/sqlite paths, allowed emails/redirect URIs) are defined in `config.rs`.
+`ServiceKind` (15 known kinds): `sonarr`, `radarr`, `prowlarr`, `tautulli`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`, `silo`, `shelfmark`, `metube`, `audiobookshelf`. Additional OAuth tuning vars (`YARR_MCP_AUTH_*` TTLs, RPM limits, key/sqlite paths, allowed emails/redirect URIs) are defined in `config.rs`.
 
 ## Build commands
 

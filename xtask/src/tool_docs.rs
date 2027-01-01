@@ -168,7 +168,9 @@ portable curated player commands. Discover operations
 with `codemode.search(query)` and inspect signatures / response types with
 `codemode.describe(path)`. Direct local CLI scripts use the operator's local
 trust boundary. MCP Code Mode re-authorizes every inner operation and requires
-client elicitation for DELETEs; clients without elicitation support fail closed.
+confirmation for destructive operations (including classified destructive non-DELETE routes).
+The default policy fails closed if the connected client cannot confirm; explicitly
+configured trusted-server policy can disable these prompts.
 
 "#,
     );

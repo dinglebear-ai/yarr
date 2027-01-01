@@ -330,7 +330,7 @@ pub const SHELFMARK_COMMANDS: &[CommandDescriptor] = &[
         WRITE_SCOPE,
         true,
         true,
-        "Clear the configured identity’s saved activity history.",
+        "Clear the configured identity's saved activity history.",
         &["service"],
         &[],
         &[]

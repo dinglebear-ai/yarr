@@ -144,4 +144,4 @@ The existing stats, queue, active, providers, metadata search, request list, add
 | [system_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/system_routes.py) | GET | `/api/health` | shelfmark_health |
 | [system_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/system_routes.py) | GET | `/<path:path>` | Not exposed — Frontend HTML, asset, favicon or catch-all route; not an API operation. |
 | [system_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/system_routes.py) | GET | `/api/debug` | Not exposed — Diagnostic payload may include internal details or secrets. |
-| [system_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/system_routes.py) | GET | `/api/restart` | Not exposed — Mutating GET outside Yarr’s safety model. |
+| [system_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/system_routes.py) | GET | `/api/restart` | Not exposed — Mutating GET outside Yarr's safety model. |
