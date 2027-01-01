@@ -7,9 +7,14 @@ use yarr::{
 };
 
 mod endpoints;
+mod extra_endpoints;
 
 use endpoints::{
     DOWNLOAD_ENDPOINTS, EndpointRow, STATS_ENDPOINTS, SUBTITLES_ENDPOINTS, TRACE_ENDPOINTS,
+};
+
+use extra_endpoints::{
+    AUDIOBOOKSHELF_ENDPOINTS, METUBE_ENDPOINTS, PLAYER_ENDPOINTS, SHELFMARK_ENDPOINTS,
 };
 
 const OUTPUT: &str = "docs/TOOLS_ACTIONS_ENDPOINTS.md";
@@ -158,8 +163,8 @@ fn render_generated_operations(out: &mut String) {
 The kinds listed below use generated operations from their OpenAPI specs (`cargo xtask gen-openapi` →
 `src/openapi/generated/`). Every supported spec operation becomes a per-service callable
 (`sonarr.get_series()`, `radarr.post_movie({ body })`) dispatched via the `op`
-action; unsupported rows are explicitly omitted below. There are no hand-written
-curated commands for these kinds. Discover them
+action; unsupported rows are explicitly omitted below. Some providers also expose
+portable curated player commands. Discover operations
 with `codemode.search(query)` and inspect signatures / response types with
 `codemode.describe(path)`. Direct local CLI scripts use the operator's local
 trust boundary. MCP Code Mode re-authorizes every inner operation and requires
@@ -201,34 +206,40 @@ client elicitation for DELETEs; clients without elicitation support fail closed.
 }
 
 fn render_capabilities(out: &mut String) {
+    render_capability(out, "Tautulli Actions", Capability::Stats, STATS_ENDPOINTS);
     render_capability(
         out,
-        "Tautulli Actions",
-        Capability::Stats,
-        &["tautulli"],
-        STATS_ENDPOINTS,
-    );
-    render_capability(
-        out,
-        "SABnzbd And qBittorrent Actions",
+        "Download Client Actions",
         Capability::DownloadClient,
-        &["sabnzbd", "qbittorrent"],
         DOWNLOAD_ENDPOINTS,
     );
     render_capability(
         out,
         "Bazarr Subtitle Actions",
         Capability::Subtitles,
-        &["bazarr"],
         SUBTITLES_ENDPOINTS,
     );
-    render_capability(
-        out,
-        "Tracearr Actions",
-        Capability::Trace,
-        &["tracearr"],
-        TRACE_ENDPOINTS,
-    );
+    render_capability(out, "Tracearr Actions", Capability::Trace, TRACE_ENDPOINTS);
+    for (title, capability, endpoints) in [
+        (
+            "Shelfmark Actions",
+            Capability::Shelfmark,
+            SHELFMARK_ENDPOINTS,
+        ),
+        ("MeTube Actions", Capability::Metube, METUBE_ENDPOINTS),
+        (
+            "Audiobookshelf Actions",
+            Capability::Audiobookshelf,
+            AUDIOBOOKSHELF_ENDPOINTS,
+        ),
+        (
+            "Portable Player Actions",
+            Capability::MediaServer,
+            PLAYER_ENDPOINTS,
+        ),
+    ] {
+        render_capability(out, title, capability, endpoints);
+    }
 }
 
 fn render_generic_passthrough_families(out: &mut String) {
@@ -280,17 +291,32 @@ fn render_capability(
     out: &mut String,
     title: &str,
     capability: Capability,
-    tools: &[&str],
     endpoints: &[EndpointRow],
 ) {
-    let _ = writeln!(out, "\n## {title}\n");
-    let _ = writeln!(out, "Tools: {}.\n", tools.join(", "));
-    out.push_str("| Action | Params | Scope | Mutates | Upstream call | Notes |\n");
-    out.push_str("|---|---|---|---:|---|---|\n");
-    for command in curated_commands()
+    let commands: Vec<_> = curated_commands()
         .iter()
         .filter(|command| command.capability == capability)
-    {
+        .collect();
+    if commands.is_empty() {
+        return;
+    }
+    let supported_kinds = ServiceKind::ALL
+        .iter()
+        .copied()
+        .filter(|kind| {
+            commands
+                .iter()
+                .any(|command| yarr::action_allowed_for_kind(command.name, *kind))
+        })
+        .map(|kind| kind.as_str())
+        .collect::<Vec<_>>();
+    let _ = writeln!(out, "\n## {title}\n");
+    let _ = writeln!(out, "Tools: {}.\n", supported_kinds.join(", "));
+    out.push_str(
+        "| Action | Supported kinds | Params | Scope | Mutates | Upstream call | Notes |\n",
+    );
+    out.push_str("|---|---|---|---:|---|---|---|\n");
+    for command in commands {
         let endpoint = endpoints
             .iter()
             .find(|row| row.action == command.name)
@@ -303,8 +329,15 @@ fn render_capability(
             });
         let _ = writeln!(
             out,
-            "| `{}` | {} | {} | {} | {} | {} |",
+            "| `{}` | {} | {} | {} | {} | {} | {} |",
             command.name,
+            ServiceKind::ALL
+                .iter()
+                .copied()
+                .filter(|kind| yarr::action_allowed_for_kind(command.name, *kind))
+                .map(|kind| kind.as_str())
+                .collect::<Vec<_>>()
+                .join(", "),
             params(command),
             command.required_scope,
             yes_no(command.mutates),

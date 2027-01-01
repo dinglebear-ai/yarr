@@ -1,10 +1,7 @@
 //! Endpoint mappings for the curated capabilities that still ship hand-written
 //! commands: Stats (tautulli), DownloadClient (sabnzbd/qbittorrent), Subtitles
-//! (bazarr), and Trace (tracearr). The 6
-//! spec-backed services (sonarr/radarr/prowlarr/overseerr/seerr/jellyfin/plex) have no
-//! curated commands — their surface is the generated OpenAPI operations, reached
-//! via the `op` action / `codemode.search` (see the generated tables under
-//! `src/openapi/generated/`), so there is nothing to map here.
+//! (bazarr), Trace (tracearr), Shelfmark, MeTube, Audiobookshelf and portable
+//! player actions. Generated OpenAPI operations are documented separately.
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct EndpointRow {
@@ -64,7 +61,7 @@ pub(super) const DOWNLOAD_ENDPOINTS: &[EndpointRow] = &[
         action: "download_queue",
         tools: "sabnzbd",
         endpoint: "`GET /api?mode=queue&output=json`",
-        notes: "qBittorrent uses `GET /api/v2/torrents/info`.",
+        notes: "qBittorrent uses `GET /api/v2/torrents/info`. MeTube uses `GET /history` (queue and pending only).",
     },
     EndpointRow {
         action: "download_history",
@@ -76,7 +73,7 @@ pub(super) const DOWNLOAD_ENDPOINTS: &[EndpointRow] = &[
         action: "download_add",
         tools: "sabnzbd",
         endpoint: "`GET /api?mode=addurl&name=<url>&output=json`",
-        notes: "qBittorrent uses form `POST /api/v2/torrents/add` with `urls=<url>`. Runs immediately.",
+        notes: "qBittorrent uses form `POST /api/v2/torrents/add` with `urls=<url>`. MeTube uses `POST /add` for authorized YouTube URLs. Runs immediately.",
     },
     EndpointRow {
         action: "download_pause",
@@ -88,13 +85,13 @@ pub(super) const DOWNLOAD_ENDPOINTS: &[EndpointRow] = &[
         action: "download_resume",
         tools: "sabnzbd",
         endpoint: "one: `GET /api?mode=queue&name=resume&value=<id>&output=json`; all: `GET /api?mode=resume&output=json`",
-        notes: "qBittorrent uses form `POST /api/v2/torrents/start` with `hashes=<hash-or-all>`. Runs immediately.",
+        notes: "qBittorrent uses form `POST /api/v2/torrents/start` with `hashes=<hash-or-all>`. MeTube checks `GET /history` and uses `POST /start` for one exact pending item. Runs immediately.",
     },
     EndpointRow {
         action: "download_remove",
         tools: "sabnzbd",
         endpoint: "`GET /api?mode=queue&name=delete&value=<id>[&del_files=1]&output=json`",
-        notes: "SABnzbd requires explicit IDs, not `all`. If not all requested IDs are confirmed, inspect the queue before retrying. qBittorrent uses form `POST /api/v2/torrents/delete` with `hashes=<hash>` and `deleteFiles={true|false}`. Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch.",
+        notes: "SABnzbd requires explicit IDs, not `all`. If not all requested IDs are confirmed, inspect the queue before retrying. qBittorrent uses form `POST /api/v2/torrents/delete` with `hashes=<hash>` and `deleteFiles={true\\|false}`. MeTube checks `GET /history` and cancels one queue or pending item via `POST /delete`; completed history and file deletion are not supported by the portable action. Runs immediately; destructive, so MCP elicits the connected client for confirmation before dispatch.",
     },
 ];
 

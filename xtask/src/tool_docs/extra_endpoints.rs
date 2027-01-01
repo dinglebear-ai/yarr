@@ -1,0 +1,398 @@
+//! Provider-specific and portable player action endpoint mappings.
+use super::endpoints::EndpointRow;
+
+pub(super) const SHELFMARK_ENDPOINTS: &[EndpointRow] = &[
+    EndpointRow {
+        action: "shelfmark_stats",
+        tools: "shelfmark",
+        endpoint: "`GET /api/stats`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_queue",
+        tools: "shelfmark",
+        endpoint: "`GET /api/status`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_active",
+        tools: "shelfmark",
+        endpoint: "`GET /api/downloads/active`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_providers",
+        tools: "shelfmark",
+        endpoint: "`GET /api/metadata/providers`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_search",
+        tools: "shelfmark",
+        endpoint: "`GET /api/metadata/search`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_requests",
+        tools: "shelfmark",
+        endpoint: "`GET /api/requests`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_add_request",
+        tools: "shelfmark",
+        endpoint: "`POST /api/requests`",
+        notes: "Upstream request policy applies.",
+    },
+    EndpointRow {
+        action: "shelfmark_cancel",
+        tools: "shelfmark",
+        endpoint: "`DELETE /api/download/{id}/cancel`",
+        notes: "Cancels a specific queue task.",
+    },
+    EndpointRow {
+        action: "shelfmark_health",
+        tools: "shelfmark",
+        endpoint: "`GET /api/health`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_config",
+        tools: "shelfmark",
+        endpoint: "`GET /api/config`",
+        notes: "Non-secret projection.",
+    },
+    EndpointRow {
+        action: "shelfmark_metadata_config",
+        tools: "shelfmark",
+        endpoint: "`GET /api/metadata/config`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_field_options",
+        tools: "shelfmark",
+        endpoint: "`GET /api/metadata/field-options`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_book",
+        tools: "shelfmark",
+        endpoint: "`GET /api/metadata/book/{provider}/{book_id}`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_book_targets",
+        tools: "shelfmark",
+        endpoint: "`GET /api/metadata/book/{provider}/{book_id}/targets`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_book_targets_batch",
+        tools: "shelfmark",
+        endpoint: "`POST /api/metadata/book/{provider}/targets/batch`",
+        notes: "Read-only lookup via POST.",
+    },
+    EndpointRow {
+        action: "shelfmark_book_target_set",
+        tools: "shelfmark",
+        endpoint: "`PUT /api/metadata/book/{provider}/{book_id}/targets`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_queue_order",
+        tools: "shelfmark",
+        endpoint: "`GET /api/queue/order`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_retry",
+        tools: "shelfmark",
+        endpoint: "`POST /api/download/{id}/retry`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_priority",
+        tools: "shelfmark",
+        endpoint: "`PUT /api/queue/{id}/priority`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_reorder",
+        tools: "shelfmark",
+        endpoint: "`POST /api/queue/reorder`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_activity",
+        tools: "shelfmark",
+        endpoint: "`GET /api/activity/snapshot`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_history",
+        tools: "shelfmark",
+        endpoint: "`GET /api/activity/history`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_dismiss",
+        tools: "shelfmark",
+        endpoint: "`POST /api/activity/dismiss`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_dismiss_many",
+        tools: "shelfmark",
+        endpoint: "`POST /api/activity/dismiss-many`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_clear_history",
+        tools: "shelfmark",
+        endpoint: "`DELETE /api/activity/history`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_request_policy",
+        tools: "shelfmark",
+        endpoint: "`GET /api/request-policy`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_cancel_request",
+        tools: "shelfmark",
+        endpoint: "`DELETE /api/requests/{request_id}`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_request_counts",
+        tools: "shelfmark",
+        endpoint: "`GET /api/admin/requests/count`",
+        notes: "Requires upstream admin privileges.",
+    },
+    EndpointRow {
+        action: "shelfmark_release_sources",
+        tools: "shelfmark",
+        endpoint: "`GET /api/release-sources`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_releases",
+        tools: "shelfmark",
+        endpoint: "`GET /api/releases`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_source_record",
+        tools: "shelfmark",
+        endpoint: "`GET /api/release-sources/{source}/records/{record_id}`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_release_inspect",
+        tools: "shelfmark",
+        endpoint: "`POST /api/releases/inspect`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_download_release",
+        tools: "shelfmark",
+        endpoint: "`POST /api/releases/download`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_cross_format",
+        tools: "shelfmark",
+        endpoint: "`GET /api/admin/library/cross-format`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_cross_format_tags_preview",
+        tools: "shelfmark",
+        endpoint: "`POST /api/admin/library/cross-format/audiobookshelf-tags`",
+        notes: "Preview only.",
+    },
+    EndpointRow {
+        action: "shelfmark_cross_format_tags_apply",
+        tools: "shelfmark",
+        endpoint: "`POST /api/admin/library/cross-format/audiobookshelf-tags`",
+        notes: "Apply mode.",
+    },
+    EndpointRow {
+        action: "shelfmark_series_gaps",
+        tools: "shelfmark",
+        endpoint: "`GET /api/admin/series-gaps`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_batch_requests",
+        tools: "shelfmark",
+        endpoint: "`POST /api/requests/batch`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_admin_requests",
+        tools: "shelfmark",
+        endpoint: "`GET /api/admin/requests`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_approve_request",
+        tools: "shelfmark",
+        endpoint: "`POST /api/admin/requests/{request_id}/fulfil`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_reject_request",
+        tools: "shelfmark",
+        endpoint: "`POST /api/admin/requests/{request_id}/reject`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_reopen_request",
+        tools: "shelfmark",
+        endpoint: "`POST /api/admin/requests/{request_id}/reopen`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "shelfmark_series_gap_requests",
+        tools: "shelfmark",
+        endpoint: "`POST /api/admin/series-gaps/requests`",
+        notes: "",
+    },
+];
+
+pub(super) const METUBE_ENDPOINTS: &[EndpointRow] = &[
+    EndpointRow {
+        action: "metube_history",
+        tools: "metube",
+        endpoint: "`GET /history`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "metube_formats",
+        tools: "metube",
+        endpoint: "`GET /formats`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "metube_presets",
+        tools: "metube",
+        endpoint: "`GET /presets`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "metube_subscriptions",
+        tools: "metube",
+        endpoint: "`GET /subscriptions`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "metube_add",
+        tools: "metube",
+        endpoint: "`POST /add`",
+        notes: "Uses configured destination; optional pending queueing.",
+    },
+    EndpointRow {
+        action: "metube_start",
+        tools: "metube",
+        endpoint: "`POST /start`",
+        notes: "Pending item by exact ID.",
+    },
+    EndpointRow {
+        action: "metube_cancel",
+        tools: "metube",
+        endpoint: "`POST /delete`",
+        notes: "Queue cancellation.",
+    },
+    EndpointRow {
+        action: "metube_clear",
+        tools: "metube",
+        endpoint: "`POST /delete`",
+        notes: "Completed history; upstream file-deletion settings may apply.",
+    },
+];
+
+pub(super) const AUDIOBOOKSHELF_ENDPOINTS: &[EndpointRow] = &[
+    EndpointRow {
+        action: "abs_libraries",
+        tools: "audiobookshelf",
+        endpoint: "`GET /api/libraries`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "abs_items",
+        tools: "audiobookshelf",
+        endpoint: "`GET /api/libraries/{id}/items`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "abs_search",
+        tools: "audiobookshelf",
+        endpoint: "`GET /api/libraries/{id}/search`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "abs_item",
+        tools: "audiobookshelf",
+        endpoint: "`GET /api/items/{id}`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "abs_in_progress",
+        tools: "audiobookshelf",
+        endpoint: "`GET /api/me/items-in-progress`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "abs_progress",
+        tools: "audiobookshelf",
+        endpoint: "`GET /api/me/progress/{id}[/{episode}]`",
+        notes: "",
+    },
+    EndpointRow {
+        action: "abs_set_progress",
+        tools: "audiobookshelf",
+        endpoint: "`PATCH /api/me/progress/{id}[/{episode}]`",
+        notes: "Current authenticated user only; integer seconds.",
+    },
+];
+
+pub(super) const PLAYER_ENDPOINTS: &[EndpointRow] = &[
+    EndpointRow {
+        action: "player_capabilities",
+        tools: "",
+        endpoint: "No upstream request",
+        notes: "Reports supported operations, not a live connectivity probe.",
+    },
+    EndpointRow {
+        action: "player_libraries",
+        tools: "",
+        endpoint: "`GET /library/sections/all` (Plex); `GET /UserViews` (Jellyfin-compatible); `GET /api/libraries` (Audiobookshelf)",
+        notes: "",
+    },
+    EndpointRow {
+        action: "player_search",
+        tools: "",
+        endpoint: "`GET /hubs/search` (Plex); `GET /Items` (Jellyfin-compatible); `GET /api/libraries/{id}/search` (Audiobookshelf)",
+        notes: "",
+    },
+    EndpointRow {
+        action: "player_item",
+        tools: "",
+        endpoint: "`GET /library/metadata/{id}` (Plex); `GET /Items/{id}` (Jellyfin-compatible); `GET /api/items/{id}` (Audiobookshelf)",
+        notes: "",
+    },
+    EndpointRow {
+        action: "player_progress",
+        tools: "",
+        endpoint: "`GET item metadata` (Plex and Jellyfin-compatible); `GET /api/me/progress/{id}[/{episode}]` (Audiobookshelf)",
+        notes: "Normalized stored progress in seconds.",
+    },
+    EndpointRow {
+        action: "player_set_progress",
+        tools: "",
+        endpoint: "`POST /UserItems/{id}/UserData` (Jellyfin); `PATCH /api/me/progress/{id}[/{episode}]` (Audiobookshelf)",
+        notes: "Jellyfin validates current user and server item duration first. Not active playback control.",
+    },
+];
