@@ -20,7 +20,7 @@ WORKDIR /app
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       pkg-config=1.8.1-1 \
-      libssl-dev=3.0.20-1~deb12u2 && \
+      libssl-dev=3.0.22-1~deb12u2 && \
     rm -rf /var/lib/apt/lists/*
 
 # ── Dependency caching layer ──────────────────────────────────────────────────
@@ -58,11 +58,11 @@ RUN --mount=type=cache,id=yarr-cargo-registry,target=/usr/local/cargo/registry,s
     install -d -m 0750 -o 1000 -g 1000 /runtime-data
 
 # ── Stage 2: Runtime ──────────────────────────────────────────────────────────
-# The multi-platform manifest digest was resolved from gcr.io on 2026-11-26
-# (refreshed for Debian security updates to glibc, OpenSSL, zlib and zstd).
+# The multi-platform manifest digest was resolved from gcr.io on 2027-01-01
+# (Debian package refresh for glibc and OpenSSL).
 # Distroless cc-debian13 supplies glibc, libgcc, and CA certificates without a
 # package manager, shell, or general-purpose operating-system utilities.
-FROM gcr.io/distroless/cc-debian13:nonroot@sha256:29ee70762214fe8190cea04ef1c0a84a8365879e047ce8f911ae5a5ab2355fa2
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 
 COPY --from=builder --chown=1000:1000 /usr/local/bin/yarr /usr/local/bin/yarr
 COPY --from=builder --chown=1000:1000 /runtime-data/ /data/
