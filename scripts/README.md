@@ -12,7 +12,7 @@ Maintenance and automation scripts for the template. Shell scripts are written f
 | `bump-version.sh` | Update version-bearing files from the `Cargo.toml` version. |
 | `check-blob-size.py` | Block unexpectedly large changed blobs. |
 | `check-coupled-files.sh` | Warn when files that normally change together drift. The schema/docs pair defers to `check-schema-docs.py --check`, so formatting-only edits do not false-positive. |
-| `check-dist-contract.js` | Verify the npm launcher package's published file contract. |
+| `check-dist-contract.js` | Verify the npm launcher files and require OIDC publishing without a registry token or whoami check. |
 | `check-doc-links.py` | Validate every tracked Markdown relative link and heading anchor. |
 | `check-dependency-updates.sh` | Report lockfile-compatible and latest dependency updates. |
 | `check-file-size.sh` | Pre-commit source file size budget. |
