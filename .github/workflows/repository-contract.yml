@@ -17,10 +17,11 @@ jobs:
   contract:
     permissions:
       contents: read
-    uses: dinglebear-ai/workflows/.github/workflows/fleet-contract.yml@d1a41a7af9c41189e0f1062234364f5814bda99d # fleet-2026-07-31
+    uses: dinglebear-ai/workflows/.github/workflows/fleet-contract.yml@b2813662ca27ca8868752fb353d9dd568f2f97f9 # explicit ARM64 contracts
     with:
       profile: rust
-      implementation-ref: d1a41a7af9c41189e0f1062234364f5814bda99d
+      allow-arm64: true
+      implementation-ref: b2813662ca27ca8868752fb353d9dd568f2f97f9
     secrets: inherit
 
   repository-contract:
