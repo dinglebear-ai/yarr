@@ -502,7 +502,7 @@ function Nn(e) {
   return ge(e = /* @__PURE__ */ J(e), "iterate", sn), e;
 }
 function Ke(e, t) {
-  return /* @__PURE__ */ at(e) ? Ut(/* @__PURE__ */ Ct(e) ? Ne(t) : t) : Ne(t);
+  return /* @__PURE__ */ at(e) ? Ut(/* @__PURE__ */ St(e) ? Ne(t) : t) : Ne(t);
 }
 const Ji = {
   __proto__: null,
@@ -706,7 +706,7 @@ class Vr {
       const o = l && gs(n) ? a : a.value;
       return r && Z(o) ? /* @__PURE__ */ os(o) : o;
     }
-    return Z(a) ? r ? /* @__PURE__ */ os(a) : /* @__PURE__ */ Ss(a) : a;
+    return Z(a) ? r ? /* @__PURE__ */ os(a) : /* @__PURE__ */ Cs(a) : a;
   }
 }
 class Fr extends Vr {
@@ -859,7 +859,7 @@ function io(e, t) {
     n[r] = ro(r, e, t);
   }), n;
 }
-function Cs(e, t) {
+function Ss(e, t) {
   const n = io(e, t);
   return (s, r, i) => r === "__v_isReactive" ? !e : r === "__v_isReadonly" ? e : r === "__v_raw" ? s : Reflect.get(
     z(n, r) && r in s ? n : s,
@@ -868,11 +868,11 @@ function Cs(e, t) {
   );
 }
 const oo = {
-  get: /* @__PURE__ */ Cs(!1, !1)
+  get: /* @__PURE__ */ Ss(!1, !1)
 }, lo = {
-  get: /* @__PURE__ */ Cs(!1, !0)
+  get: /* @__PURE__ */ Ss(!1, !0)
 }, ao = {
-  get: /* @__PURE__ */ Cs(!0, !1)
+  get: /* @__PURE__ */ Ss(!0, !1)
 };
 const Hr = /* @__PURE__ */ new WeakMap(), jr = /* @__PURE__ */ new WeakMap(), Kr = /* @__PURE__ */ new WeakMap(), uo = /* @__PURE__ */ new WeakMap();
 function co(e) {
@@ -890,7 +890,7 @@ function co(e) {
   }
 }
 // @__NO_SIDE_EFFECTS__
-function Ss(e) {
+function Cs(e) {
   return /* @__PURE__ */ at(e) ? e : As(
     e,
     !1,
@@ -935,8 +935,8 @@ function As(e, t, n, s, r) {
   return r.set(e, a), a;
 }
 // @__NO_SIDE_EFFECTS__
-function Ct(e) {
-  return /* @__PURE__ */ at(e) ? /* @__PURE__ */ Ct(e.__v_raw) : !!(e && e.__v_isReactive);
+function St(e) {
+  return /* @__PURE__ */ at(e) ? /* @__PURE__ */ St(e.__v_raw) : !!(e && e.__v_isReactive);
 }
 // @__NO_SIDE_EFFECTS__
 function at(e) {
@@ -958,7 +958,7 @@ function J(e) {
 function ho(e) {
   return !z(e, "__v_skip") && Object.isExtensible(e) && Tr(e, "__v_skip", !0), e;
 }
-const Ne = (e) => Z(e) ? /* @__PURE__ */ Ss(e) : e, Ut = (e) => Z(e) ? /* @__PURE__ */ os(e) : e;
+const Ne = (e) => Z(e) ? /* @__PURE__ */ Cs(e) : e, Ut = (e) => Z(e) ? /* @__PURE__ */ os(e) : e;
 // @__NO_SIDE_EFFECTS__
 function ve(e) {
   return e ? e.__v_isRef === !0 : !1;
@@ -993,7 +993,7 @@ const bo = {
   }
 };
 function Wr(e) {
-  return /* @__PURE__ */ Ct(e) ? e : new Proxy(e, bo);
+  return /* @__PURE__ */ St(e) ? e : new Proxy(e, bo);
 }
 class vo {
   constructor(t, n, s) {
@@ -1031,10 +1031,10 @@ function mo(e, t = !1, n = _t) {
 function _o(e, t, n = te) {
   const { immediate: s, deep: r, once: i, scheduler: l, augmentJob: a, call: o } = n, u = (v) => r ? v : /* @__PURE__ */ Pe(v) || r === !1 || r === 0 ? nt(v, 1) : nt(v);
   let c, p, y, b, I = !1, P = !1;
-  if (/* @__PURE__ */ ve(e) ? (p = () => e.value, I = /* @__PURE__ */ Pe(e)) : /* @__PURE__ */ Ct(e) ? (p = () => u(e), I = !0) : B(e) ? (P = !0, I = e.some((v) => /* @__PURE__ */ Ct(v) || /* @__PURE__ */ Pe(v)), p = () => e.map((v) => {
+  if (/* @__PURE__ */ ve(e) ? (p = () => e.value, I = /* @__PURE__ */ Pe(e)) : /* @__PURE__ */ St(e) ? (p = () => u(e), I = !0) : B(e) ? (P = !0, I = e.some((v) => /* @__PURE__ */ St(v) || /* @__PURE__ */ Pe(v)), p = () => e.map((v) => {
     if (/* @__PURE__ */ ve(v))
       return v.value;
-    if (/* @__PURE__ */ Ct(v))
+    if (/* @__PURE__ */ St(v))
       return u(v);
     if (j(v))
       return o ? o(v, 2) : v();
@@ -1187,12 +1187,12 @@ let je = -1;
 const Pt = [];
 let ht = null, It = 0;
 const Gr = /* @__PURE__ */ Promise.resolve();
-let Cn = null;
+let Sn = null;
 function fn(e) {
-  const t = Cn || Gr;
+  const t = Sn || Gr;
   return e ? t.then(this ? e.bind(this) : e) : t;
 }
-function Co(e) {
+function So(e) {
   let t = je + 1, n = _e.length;
   for (; t < n; ) {
     const s = t + n >>> 1, r = _e[s], i = rn(r);
@@ -1204,13 +1204,13 @@ function Rs(e) {
   if (!(e.flags & 1)) {
     const t = rn(e), n = _e[_e.length - 1];
     !n || // fast path when the job id is larger than the tail
-    !(e.flags & 2) && t >= rn(n) ? _e.push(e) : _e.splice(Co(t), 0, e), e.flags |= 1, zr();
+    !(e.flags & 2) && t >= rn(n) ? _e.push(e) : _e.splice(So(t), 0, e), e.flags |= 1, zr();
   }
 }
 function zr() {
-  Cn || (Cn = Gr.then(Qr));
+  Sn || (Sn = Gr.then(Qr));
 }
-function So(e) {
+function Co(e) {
   B(e) ? Pt.push(...e) : ht && e.id === -1 ? ht.splice(It + 1, 0, e) : e.flags & 1 || (Pt.push(e), e.flags |= 1), zr();
 }
 function Ks(e, t, n = je + 1) {
@@ -1255,11 +1255,11 @@ function Qr(e) {
       const t = _e[je];
       t && (t.flags &= -2);
     }
-    je = -1, _e.length = 0, Jr(), Cn = null, (_e.length || Pt.length) && Qr();
+    je = -1, _e.length = 0, Jr(), Sn = null, (_e.length || Pt.length) && Qr();
   }
 }
 let be = null, Xr = null;
-function Sn(e) {
+function Cn(e) {
   const t = be;
   return be = e, Xr = e && e.type.__scopeId || null, t;
 }
@@ -1268,19 +1268,19 @@ function At(e, t = be, n) {
     return e;
   const s = (...r) => {
     s._d && sr(-1);
-    const i = Sn(t), l = rt.length;
+    const i = Cn(t), l = rt.length;
     let a;
     try {
       a = e(...r);
     } finally {
       for (let o = rt.length; o > l; o--) Is();
-      Sn(i), s._d && sr(1);
+      Cn(i), s._d && sr(1);
     }
     return a;
   };
   return s._n = !0, s._c = !0, s._d = !0, s;
 }
-function St(e, t) {
+function Ct(e, t) {
   if (be === null)
     return e;
   const n = Hn(be), s = e.dirs || (e.dirs = []);
@@ -1352,7 +1352,7 @@ function Zr(e, t, n = te) {
   a.call = (b, I, P) => De(b, c, I, P);
   let p = !1;
   i === "post" ? a.scheduler = (b) => {
-    Ce(b, c && c.suspense);
+    Se(b, c && c.suspense);
   } : i !== "sync" && (p = !0, a.scheduler = (b, I) => {
     I ? b() : Rs(b);
   }), a.augmentJob = (b) => {
@@ -1451,7 +1451,7 @@ function Xt(e, t, n, s, r = !1) {
         const x = () => {
           K(), An.delete(e);
         };
-        x.id = -1, An.set(e, x), Ce(x, n);
+        x.id = -1, An.set(e, x), Se(x, n);
       } else
         Ws(e), K();
     }
@@ -1525,7 +1525,7 @@ function st(e, t, n, s) {
   let r;
   const i = n, l = B(e);
   if (l || ie(e)) {
-    const a = l && /* @__PURE__ */ Ct(e);
+    const a = l && /* @__PURE__ */ St(e);
     let o = !1, u = !1;
     a && (o = !/* @__PURE__ */ Pe(e), u = /* @__PURE__ */ at(e), e = Nn(e)), r = new Array(e.length);
     for (let c = 0, p = e.length; c < p; c++)
@@ -1560,7 +1560,7 @@ function st(e, t, n, s) {
 function Gs(e, t, n = {}, s, r, i) {
   if (be.ce || be.parent && Mt(be.parent) && be.parent.ce) {
     const u = n, c = Object.keys(u).length > 0;
-    return t !== "default" && (u.name = t), S(), Re(
+    return t !== "default" && (u.name = t), C(), Re(
       ne,
       null,
       [ue("slot", u, s)],
@@ -1570,7 +1570,7 @@ function Gs(e, t, n = {}, s, r, i) {
   let l = e[t];
   l && l._c && (l._d = !1);
   const a = rt.length;
-  S();
+  C();
   let o;
   try {
     const u = l && oi(l(n)), c = n.key || i || // slot content array of a dynamic conditional slot may have a branch
@@ -1729,7 +1729,7 @@ function Fo(e) {
     }
   if (r) {
     const se = r.call(n, n);
-    Z(se) && (e.data = /* @__PURE__ */ Ss(se));
+    Z(se) && (e.data = /* @__PURE__ */ Cs(se));
   }
   if (as = !0, i)
     for (const se in i) {
@@ -2054,7 +2054,7 @@ function Zs(e) {
     setupState: b,
     ctx: I,
     inheritAttrs: P
-  } = e, q = Sn(e);
+  } = e, q = Cn(e);
   let K, x;
   try {
     if (n.shapeFlag & 4) {
@@ -2093,7 +2093,7 @@ function Zs(e) {
       i
     )), k = Nt(k, x, !1, !0));
   }
-  return n.dirs && (k = Nt(k, null, !1, !0), k.dirs = k.dirs ? k.dirs.concat(n.dirs) : n.dirs), n.transition && xs(k, n.transition), K = k, Sn(q), K;
+  return n.dirs && (k = Nt(k, null, !1, !0), k.dirs = k.dirs ? k.dirs.concat(n.dirs) : n.dirs), n.transition && xs(k, n.transition), K = k, Cn(q), K;
 }
 const Xo = (e) => {
   let t;
@@ -2371,7 +2371,7 @@ const Ts = (e) => e === "_" || e === "_ctx" || e === "$stable", $s = (e) => B(e)
   if (i)
     for (const a in r)
       !Ts(a) && l[a] == null && delete r[a];
-}, Ce = dl;
+}, Se = dl;
 function al(e) {
   return ul(e);
 }
@@ -2391,27 +2391,27 @@ function ul(e, t) {
     nextSibling: y,
     setScopeId: b = ze,
     insertStaticContent: I
-  } = e, P = (f, h, g, C = null, w = null, m = null, $ = void 0, E = null, A = !!h.dynamicChildren) => {
+  } = e, P = (f, h, g, S = null, w = null, m = null, $ = void 0, E = null, A = !!h.dynamicChildren) => {
     if (f === h)
       return;
-    f && !Kt(f, h) && (C = de(f), Oe(f, w, m, !0), f = null), h.patchFlag === -2 && (A = !1, h.dynamicChildren = null);
+    f && !Kt(f, h) && (S = de(f), Oe(f, w, m, !0), f = null), h.patchFlag === -2 && (A = !1, h.dynamicChildren = null);
     const { type: _, ref: Y, shapeFlag: O } = h;
     switch (_) {
       case Fn:
-        q(f, h, g, C);
+        q(f, h, g, S);
         break;
       case ut:
-        K(f, h, g, C);
+        K(f, h, g, S);
         break;
       case Zn:
-        f == null && x(h, g, C, $);
+        f == null && x(h, g, S, $);
         break;
       case ne:
         xt(
           f,
           h,
           g,
-          C,
+          S,
           w,
           m,
           $,
@@ -2424,7 +2424,7 @@ function ul(e, t) {
           f,
           h,
           g,
-          C,
+          S,
           w,
           m,
           $,
@@ -2434,7 +2434,7 @@ function ul(e, t) {
           f,
           h,
           g,
-          C,
+          S,
           w,
           m,
           $,
@@ -2444,7 +2444,7 @@ function ul(e, t) {
           f,
           h,
           g,
-          C,
+          S,
           w,
           m,
           $,
@@ -2454,48 +2454,48 @@ function ul(e, t) {
         );
     }
     Y != null && w ? Xt(Y, f && f.ref, m, h || f, !h) : Y == null && f && f.ref != null && Xt(f.ref, null, m, f, !0);
-  }, q = (f, h, g, C) => {
+  }, q = (f, h, g, S) => {
     if (f == null)
       s(
         h.el = a(h.children),
         g,
-        C
+        S
       );
     else {
       const w = h.el = f.el;
       h.children !== f.children && u(w, h.children);
     }
-  }, K = (f, h, g, C) => {
+  }, K = (f, h, g, S) => {
     f == null ? s(
       h.el = o(h.children || ""),
       g,
-      C
+      S
     ) : h.el = f.el;
-  }, x = (f, h, g, C) => {
+  }, x = (f, h, g, S) => {
     [f.el, f.anchor] = I(
       f.children,
       h,
       g,
-      C,
+      S,
       f.el,
       f.anchor
     );
-  }, k = ({ el: f, anchor: h }, g, C) => {
+  }, k = ({ el: f, anchor: h }, g, S) => {
     let w;
     for (; f && f !== h; )
-      w = y(f), s(f, g, C), f = w;
-    s(h, g, C);
+      w = y(f), s(f, g, S), f = w;
+    s(h, g, S);
   }, v = ({ el: f, anchor: h }) => {
     let g;
     for (; f && f !== h; )
       g = y(f), r(f), f = g;
     r(h);
-  }, U = (f, h, g, C, w, m, $, E, A) => {
+  }, U = (f, h, g, S, w, m, $, E, A) => {
     if (h.type === "svg" ? $ = "svg" : h.type === "math" && ($ = "mathml"), f == null)
       F(
         h,
         g,
-        C,
+        S,
         w,
         m,
         $,
@@ -2518,7 +2518,7 @@ function ul(e, t) {
         _ && _._endPatch();
       }
     }
-  }, F = (f, h, g, C, w, m, $, E) => {
+  }, F = (f, h, g, S, w, m, $, E) => {
     let A, _;
     const { props: Y, shapeFlag: O, transition: D, dirs: V } = f;
     if (A = f.el = l(
@@ -2530,31 +2530,31 @@ function ul(e, t) {
       f.children,
       A,
       null,
-      C,
+      S,
       w,
       Xn(f, m),
       $,
       E
-    ), V && yt(f, null, C, "created"), ye(A, f, f.scopeId, $, C), Y) {
+    ), V && yt(f, null, S, "created"), ye(A, f, f.scopeId, $, S), Y) {
       for (const ee in Y)
-        ee !== "value" && !zt(ee) && i(A, ee, null, Y[ee], m, C);
-      "value" in Y && i(A, "value", null, Y.value, m), (_ = Y.onVnodeBeforeMount) && He(_, C, f);
+        ee !== "value" && !zt(ee) && i(A, ee, null, Y[ee], m, S);
+      "value" in Y && i(A, "value", null, Y.value, m), (_ = Y.onVnodeBeforeMount) && He(_, S, f);
     }
-    V && yt(f, null, C, "beforeMount");
+    V && yt(f, null, S, "beforeMount");
     const W = cl(w, D);
-    W && D.beforeEnter(A), s(A, h, g), ((_ = Y && Y.onVnodeMounted) || W || V) && Ce(() => {
+    W && D.beforeEnter(A), s(A, h, g), ((_ = Y && Y.onVnodeMounted) || W || V) && Se(() => {
       try {
-        _ && He(_, C, f), W && D.enter(A), V && yt(f, null, C, "mounted");
+        _ && He(_, S, f), W && D.enter(A), V && yt(f, null, S, "mounted");
       } finally {
       }
     }, w);
-  }, ye = (f, h, g, C, w) => {
-    if (g && b(f, g), C)
-      for (let m = 0; m < C.length; m++)
-        b(f, C[m]);
+  }, ye = (f, h, g, S, w) => {
+    if (g && b(f, g), S)
+      for (let m = 0; m < S.length; m++)
+        b(f, S[m]);
     if (w) {
       let m = w.subTree;
-      if (h === m || Si(m.type) && (m.ssContent === h || m.ssFallback === h)) {
+      if (h === m || Ci(m.type) && (m.ssContent === h || m.ssFallback === h)) {
         const $ = w.vnode;
         ye(
           f,
@@ -2565,7 +2565,7 @@ function ul(e, t) {
         );
       }
     }
-  }, le = (f, h, g, C, w, m, $, E, A = 0) => {
+  }, le = (f, h, g, S, w, m, $, E, A = 0) => {
     for (let _ = A; _ < f.length; _++) {
       const Y = f[_] = E ? et(f[_]) : qe(f[_]);
       P(
@@ -2573,14 +2573,14 @@ function ul(e, t) {
         Y,
         h,
         g,
-        C,
+        S,
         w,
         m,
         $,
         E
       );
     }
-  }, gt = (f, h, g, C, w, m, $) => {
+  }, gt = (f, h, g, S, w, m, $) => {
     const E = h.el = f.el;
     let { patchFlag: A, dynamicChildren: _, dirs: Y } = h;
     A |= f.patchFlag & 16;
@@ -2593,7 +2593,7 @@ function ul(e, t) {
       _,
       E,
       g,
-      C,
+      S,
       Xn(h, w),
       m
     ) : $ || Q(
@@ -2602,7 +2602,7 @@ function ul(e, t) {
       E,
       null,
       g,
-      C,
+      S,
       Xn(h, w),
       m,
       !1
@@ -2618,10 +2618,10 @@ function ul(e, t) {
       }
       A & 1 && f.children !== h.children && c(E, h.children);
     } else !$ && _ == null && ft(E, O, D, g, w);
-    ((V = D.onVnodeUpdated) || Y) && Ce(() => {
+    ((V = D.onVnodeUpdated) || Y) && Se(() => {
       V && He(V, g, h, f), Y && yt(h, f, g, "updated");
-    }, C);
-  }, Me = (f, h, g, C, w, m, $) => {
+    }, S);
+  }, Me = (f, h, g, S, w, m, $) => {
     for (let E = 0; E < h.length; E++) {
       const A = f[E], _ = h[E], Y = (
         // oldVNode may be an errored async setup() component inside Suspense
@@ -2642,14 +2642,14 @@ function ul(e, t) {
         _,
         Y,
         null,
-        C,
+        S,
         w,
         m,
         $,
         !0
       );
     }
-  }, ft = (f, h, g, C, w) => {
+  }, ft = (f, h, g, S, w) => {
     if (h !== g) {
       if (h !== te)
         for (const m in h)
@@ -2659,19 +2659,19 @@ function ul(e, t) {
             h[m],
             null,
             w,
-            C
+            S
           );
       for (const m in g) {
         if (zt(m)) continue;
         const $ = g[m], E = h[m];
-        $ !== E && m !== "value" && i(f, m, E, $, w, C);
+        $ !== E && m !== "value" && i(f, m, E, $, w, S);
       }
       "value" in g && i(f, "value", h.value, g.value, w);
     }
-  }, xt = (f, h, g, C, w, m, $, E, A) => {
+  }, xt = (f, h, g, S, w, m, $, E, A) => {
     const _ = h.el = f ? f.el : a(""), Y = h.anchor = f ? f.anchor : a("");
     let { patchFlag: O, dynamicChildren: D, slotScopeIds: V } = h;
-    V && (E = E ? E.concat(V) : V), f == null ? (s(_, g, C), s(Y, g, C), le(
+    V && (E = E ? E.concat(V) : V), f == null ? (s(_, g, S), s(Y, g, S), le(
       // #10007
       // such fragment like `<></>` will be compiled into
       // a fragment which doesn't have a children.
@@ -2714,26 +2714,26 @@ function ul(e, t) {
       E,
       A
     );
-  }, Tt = (f, h, g, C, w, m, $, E, A) => {
+  }, Tt = (f, h, g, S, w, m, $, E, A) => {
     h.slotScopeIds = E, f == null ? h.shapeFlag & 512 ? w.ctx.activate(
       h,
       g,
-      C,
+      S,
       $,
       A
     ) : Vt(
       h,
       g,
-      C,
+      S,
       w,
       m,
       $,
       A
     ) : bt(f, h, A);
-  }, Vt = (f, h, g, C, w, m, $) => {
+  }, Vt = (f, h, g, S, w, m, $) => {
     const E = f.component = yl(
       f,
-      C,
+      S,
       w
     );
     if (si(f) && (E.ctx.renderer = Ft), ml(E, !1, $), E.asyncDep) {
@@ -2752,16 +2752,16 @@ function ul(e, t) {
         $
       );
   }, bt = (f, h, g) => {
-    const C = h.component = f.component;
+    const S = h.component = f.component;
     if (el(f, h, g))
-      if (C.asyncDep && !C.asyncResolved) {
-        se(C, h, g);
+      if (S.asyncDep && !S.asyncResolved) {
+        se(S, h, g);
         return;
       } else
-        C.next = h, C.update();
+        S.next = h, S.update();
     else
-      h.el = f.el, C.vnode = h;
-  }, fe = (f, h, g, C, w, m, $) => {
+      h.el = f.el, S.vnode = h;
+  }, fe = (f, h, g, S, w, m, $) => {
     const E = () => {
       if (f.isMounted) {
         let { next: O, bu: D, u: V, parent: W, vnode: ee } = f;
@@ -2769,7 +2769,7 @@ function ul(e, t) {
           const Ve = wi(f);
           if (Ve) {
             O && (O.el = ee.el, se(f, O, $)), Ve.asyncDep.then(() => {
-              Ce(() => {
+              Se(() => {
                 f.isUnmounted || _();
               }, w);
             });
@@ -2789,7 +2789,7 @@ function ul(e, t) {
           f,
           w,
           m
-        ), O.el = he.el, X === null && tl(f, he.el), V && Ce(V, w), (ae = O.props && O.props.onVnodeUpdated) && Ce(
+        ), O.el = he.el, X === null && tl(f, he.el), V && Se(V, w), (ae = O.props && O.props.onVnodeUpdated) && Se(
           () => He(ae, W, O, ee),
           w
         );
@@ -2807,20 +2807,20 @@ function ul(e, t) {
             null,
             Ve,
             g,
-            C,
+            S,
             f,
             w,
             m
           ), h.el = Ve.el;
         }
-        if (ee && Ce(ee, w), !Be && (O = V && V.onVnodeMounted)) {
+        if (ee && Se(ee, w), !Be && (O = V && V.onVnodeMounted)) {
           const Ve = h;
-          Ce(
+          Se(
             () => He(O, X, Ve),
             w
           );
         }
-        (h.shapeFlag & 256 || X && Mt(X.vnode) && X.vnode.shapeFlag & 256) && f.a && Ce(f.a, w), f.isMounted = !0, h = g = C = null;
+        (h.shapeFlag & 256 || X && Mt(X.vnode) && X.vnode.shapeFlag & 256) && f.a && Se(f.a, w), f.isMounted = !0, h = g = S = null;
       }
     };
     f.scope.on();
@@ -2830,9 +2830,9 @@ function ul(e, t) {
     Y.i = f, Y.id = f.uid, A.scheduler = () => Rs(Y), mt(f, !0), _();
   }, se = (f, h, g) => {
     h.component = f;
-    const C = f.vnode.props;
-    f.vnode = h, f.next = null, sl(f, h.props, C, g), ll(f, h.children, g), ot(), Ks(f), lt();
-  }, Q = (f, h, g, C, w, m, $, E, A = !1) => {
+    const S = f.vnode.props;
+    f.vnode = h, f.next = null, sl(f, h.props, S, g), ll(f, h.children, g), ot(), Ks(f), lt();
+  }, Q = (f, h, g, S, w, m, $, E, A = !1) => {
     const _ = f && f.children, Y = f ? f.shapeFlag : 0, O = h.children, { patchFlag: D, shapeFlag: V } = h;
     if (D > 0) {
       if (D & 128) {
@@ -2840,7 +2840,7 @@ function ul(e, t) {
           _,
           O,
           g,
-          C,
+          S,
           w,
           m,
           $,
@@ -2853,7 +2853,7 @@ function ul(e, t) {
           _,
           O,
           g,
-          C,
+          S,
           w,
           m,
           $,
@@ -2867,7 +2867,7 @@ function ul(e, t) {
       _,
       O,
       g,
-      C,
+      S,
       w,
       m,
       $,
@@ -2876,14 +2876,14 @@ function ul(e, t) {
     ) : L(_, w, m, !0) : (Y & 8 && c(g, ""), V & 16 && le(
       O,
       g,
-      C,
+      S,
       w,
       m,
       $,
       E,
       A
     ));
-  }, Qe = (f, h, g, C, w, m, $, E, A) => {
+  }, Qe = (f, h, g, S, w, m, $, E, A) => {
     f = f || Ot, h = h || Ot;
     const _ = f.length, Y = h.length, O = Math.min(_, Y);
     let D;
@@ -2911,7 +2911,7 @@ function ul(e, t) {
     ) : le(
       h,
       g,
-      C,
+      S,
       w,
       m,
       $,
@@ -2919,7 +2919,7 @@ function ul(e, t) {
       A,
       O
     );
-  }, vt = (f, h, g, C, w, m, $, E, A) => {
+  }, vt = (f, h, g, S, w, m, $, E, A) => {
     let _ = 0;
     const Y = h.length;
     let O = f.length - 1, D = Y - 1;
@@ -2961,7 +2961,7 @@ function ul(e, t) {
     }
     if (_ > O) {
       if (_ <= D) {
-        const V = D + 1, W = V < Y ? h[V].el : C;
+        const V = D + 1, W = V < Y ? h[V].el : S;
         for (; _ <= D; )
           P(
             null,
@@ -3020,8 +3020,8 @@ function ul(e, t) {
       for (X = Ns.length - 1, _ = he - 1; _ >= 0; _--) {
         const Ee = W + _, Fe = h[Ee], Ds = h[Ee + 1], Ys = Ee + 1 < Y ? (
           // #13559, #14173 fallback to el placeholder for unresolved async component
-          Ds.el || Ci(Ds)
-        ) : C;
+          Ds.el || Si(Ds)
+        ) : S;
         Ht[_] === 0 ? P(
           null,
           Fe,
@@ -3035,14 +3035,14 @@ function ul(e, t) {
         ) : Be && (X < 0 || _ !== Ns[X] ? Ye(Fe, g, Ys, 2) : X--);
       }
     }
-  }, Ye = (f, h, g, C, w = null) => {
+  }, Ye = (f, h, g, S, w = null) => {
     const { el: m, type: $, transition: E, children: A, shapeFlag: _ } = f;
     if (_ & 6) {
-      Ye(f.component.subTree, h, g, C);
+      Ye(f.component.subTree, h, g, S);
       return;
     }
     if (_ & 128) {
-      f.suspense.move(h, g, C);
+      f.suspense.move(h, g, S);
       return;
     }
     if (_ & 64) {
@@ -3052,7 +3052,7 @@ function ul(e, t) {
     if ($ === ne) {
       s(m, h, g);
       for (let O = 0; O < A.length; O++)
-        Ye(A[O], h, g, C);
+        Ye(A[O], h, g, S);
       s(f.anchor, h, g);
       return;
     }
@@ -3060,9 +3060,9 @@ function ul(e, t) {
       k(f, h, g);
       return;
     }
-    if (C !== 2 && _ & 1 && E)
-      if (C === 0)
-        E.persisted && !m[Jn] ? s(m, h, g) : (E.beforeEnter(m), s(m, h, g), Ce(() => E.enter(m), w));
+    if (S !== 2 && _ & 1 && E)
+      if (S === 0)
+        E.persisted && !m[Jn] ? s(m, h, g) : (E.beforeEnter(m), s(m, h, g), Se(() => E.enter(m), w));
       else {
         const { leave: O, delayLeave: D, afterLeave: V } = E, W = () => {
           f.ctx.isUnmounted ? r(m) : s(m, h, g);
@@ -3079,7 +3079,7 @@ function ul(e, t) {
       }
     else
       s(m, h, g);
-  }, Oe = (f, h, g, C = !1, w = !1) => {
+  }, Oe = (f, h, g, S = !1, w = !1) => {
     const {
       type: m,
       props: $,
@@ -3099,10 +3099,10 @@ function ul(e, t) {
     const ee = Y & 1 && D, X = !Mt(f);
     let ae;
     if (X && (ae = $ && $.onVnodeBeforeUnmount) && He(ae, h, f), Y & 6)
-      R(f.component, g, C);
+      R(f.component, g, S);
     else {
       if (Y & 128) {
-        f.suspense.unmount(g, C);
+        f.suspense.unmount(g, S);
         return;
       }
       ee && yt(f, null, h, "beforeUnmount"), Y & 64 ? f.type.remove(
@@ -3110,7 +3110,7 @@ function ul(e, t) {
         h,
         g,
         Ft,
-        C
+        S
       ) : _ && // #5154
       // when v-once is used inside a block, setBlockTracking(-1) marks the
       // parent block with hasOnce: true
@@ -3123,16 +3123,16 @@ function ul(e, t) {
         g,
         !1,
         !0
-      ) : (m === ne && O & 384 || !w && Y & 16) && L(A, h, g), C && hn(f);
+      ) : (m === ne && O & 384 || !w && Y & 16) && L(A, h, g), S && hn(f);
     }
     const he = W != null && V == null;
-    (X && (ae = $ && $.onVnodeUnmounted) || ee || he) && Ce(() => {
+    (X && (ae = $ && $.onVnodeUnmounted) || ee || he) && Se(() => {
       ae && He(ae, h, f), ee && yt(f, null, h, "unmounted"), he && (f.el = null);
     }, g);
   }, hn = (f) => {
-    const { type: h, el: g, anchor: C, transition: w } = f;
+    const { type: h, el: g, anchor: S, transition: w } = f;
     if (h === ne) {
-      N(g, C);
+      N(g, S);
       return;
     }
     if (h === Zn) {
@@ -3153,13 +3153,13 @@ function ul(e, t) {
       g = y(f), r(f), f = g;
     r(h);
   }, R = (f, h, g) => {
-    const { bum: C, scope: w, job: m, subTree: $, um: E, m: A, a: _ } = f;
-    nr(A), nr(_), C && vn(C), w.stop(), m && (m.flags |= 8, Oe($, f, h, g)), E && Ce(E, h), Ce(() => {
+    const { bum: S, scope: w, job: m, subTree: $, um: E, m: A, a: _ } = f;
+    nr(A), nr(_), S && vn(S), w.stop(), m && (m.flags |= 8, Oe($, f, h, g)), E && Se(E, h), Se(() => {
       f.isUnmounted = !0;
     }, h);
-  }, L = (f, h, g, C = !1, w = !1, m = 0) => {
+  }, L = (f, h, g, S = !1, w = !1, m = 0) => {
     for (let $ = m; $ < f.length; $++)
-      Oe(f[$], h, g, C, w);
+      Oe(f[$], h, g, S, w);
   }, de = (f) => {
     if (f.shapeFlag & 6)
       return de(f.component.subTree);
@@ -3170,8 +3170,8 @@ function ul(e, t) {
   };
   let dt = !1;
   const Us = (f, h, g) => {
-    let C;
-    f == null ? h._vnode && (Oe(h._vnode, null, null, !0), C = h._vnode.component) : P(
+    let S;
+    f == null ? h._vnode && (Oe(h._vnode, null, null, !0), S = h._vnode.component) : P(
       h._vnode || null,
       f,
       h,
@@ -3179,7 +3179,7 @@ function ul(e, t) {
       null,
       null,
       g
-    ), h._vnode = f, dt || (dt = !0, Ks(C), Jr(), dt = !1);
+    ), h._vnode = f, dt || (dt = !0, Ks(S), Jr(), dt = !1);
   }, Ft = {
     p: P,
     um: Oe,
@@ -3246,19 +3246,19 @@ function nr(e) {
     for (let t = 0; t < e.length; t++)
       e[t].flags |= 8;
 }
-function Ci(e) {
+function Si(e) {
   if (e.placeholder)
     return e.placeholder;
   const t = e.component;
-  return t ? Ci(t.subTree) : null;
+  return t ? Si(t.subTree) : null;
 }
-const Si = (e) => e.__isSuspense;
+const Ci = (e) => e.__isSuspense;
 function dl(e, t) {
-  t && t.pendingBranch ? B(e) ? t.effects.push(...e) : t.effects.push(e) : So(e);
+  t && t.pendingBranch ? B(e) ? t.effects.push(...e) : t.effects.push(e) : Co(e);
 }
 const ne = /* @__PURE__ */ Symbol.for("v-fgt"), Fn = /* @__PURE__ */ Symbol.for("v-txt"), ut = /* @__PURE__ */ Symbol.for("v-cmt"), Zn = /* @__PURE__ */ Symbol.for("v-stc"), rt = [];
 let xe = null;
-function S(e = !1) {
+function C(e = !1) {
   rt.push(xe = e ? null : []);
 }
 function Is() {
@@ -3358,12 +3358,12 @@ function hl(e, t = null, n = null, s = 0, r = null, i = !1) {
     );
     return n && Rn(a, n), on > 0 && !i && xe && (a.shapeFlag & 6 ? xe[xe.indexOf(e)] = a : xe.push(a)), a.patchFlag = -2, a;
   }
-  if (Sl(e) && (e = e.__vccOpts), t) {
+  if (Cl(e) && (e = e.__vccOpts), t) {
     t = pl(t);
     let { class: a, style: o } = t;
     a && !ie(a) && (t.class = Et(a)), Z(o) && (/* @__PURE__ */ Es(o) && !B(o) && (o = oe({}, o)), t.style = bs(o));
   }
-  const l = ie(e) ? 1 : Si(e) ? 128 : $o(e) ? 64 : Z(e) ? 4 : j(e) ? 2 : 0;
+  const l = ie(e) ? 1 : Ci(e) ? 128 : $o(e) ? 64 : Z(e) ? 4 : j(e) ? 2 : 0;
   return d(
     e,
     t,
@@ -3432,7 +3432,7 @@ function ce(e = " ", t = 0) {
   return ue(Fn, null, e, t);
 }
 function G(e = "", t = !1) {
-  return t ? (S(), Re(ut, null, e)) : ue(ut, null, e);
+  return t ? (C(), Re(ut, null, e)) : ue(ut, null, e);
 }
 function qe(e) {
   return e == null || typeof e == "boolean" ? ue(ut) : B(e) ? ue(
@@ -3620,7 +3620,7 @@ function _l(e, t) {
   const { setup: s } = n;
   if (s) {
     ot();
-    const r = e.setupContext = s.length > 1 ? Cl(e) : null, i = dn(e), l = cn(
+    const r = e.setupContext = s.length > 1 ? Sl(e) : null, i = dn(e), l = cn(
       s,
       e,
       0,
@@ -3663,7 +3663,7 @@ const wl = {
     return ge(e, "get", ""), e[t];
   }
 };
-function Cl(e) {
+function Sl(e) {
   const t = (n) => {
     e.exposed = n || {};
   };
@@ -3687,7 +3687,7 @@ function Hn(e) {
     }
   })) : e.proxy;
 }
-function Sl(e) {
+function Cl(e) {
   return j(e) && "__vccOpts" in e;
 }
 const Ge = (e, t) => /* @__PURE__ */ yo(e, t, ln), Al = "3.5.40";
@@ -4388,7 +4388,7 @@ function ea(e) {
 function ta(e) {
   return ie(e) ? document.querySelector(e) : e;
 }
-const na = 8e3, sa = 2e3, Cr = 1e6, Se = "Unable to complete this request.", Sr = "Request timed out.", en = "Request cancelled.", Pi = `
+const na = 8e3, sa = 2e3, Sr = 1e6, Ce = "Unable to complete this request.", Cr = "Request timed out.", en = "Request cancelled.", Pi = `
   state pid version bindAddress port ready healthMessage uptimeSeconds
 `, Mi = `
   plugin { enabled dashboardWidgetEnable bindMode customHost port authMode tailscaleServe tailscaleHostname logLevel updateChannel }
@@ -4447,16 +4447,16 @@ async function va(e) {
 }
 async function ya(e) {
   const t = e.body;
-  if (!t) throw new Error(Se);
+  if (!t) throw new Error(Ce);
   const n = e.headers.get("content-length");
   if (n && /^(?:0|[1-9]\d*)$/.test(n)) {
     const o = Number(n);
-    if (Number.isSafeInteger(o) && o > Cr) {
+    if (Number.isSafeInteger(o) && o > Sr) {
       try {
         await t.cancel();
       } catch {
       }
-      throw new Error(Se);
+      throw new Error(Ce);
     }
   }
   const s = t.getReader(), r = [];
@@ -4465,17 +4465,17 @@ async function ya(e) {
     for (; ; ) {
       const { done: o, value: u } = await s.read();
       if (o) break;
-      if (i += u.byteLength, i > Cr) {
+      if (i += u.byteLength, i > Sr) {
         try {
           await s.cancel();
         } catch {
         }
-        throw new Error(Se);
+        throw new Error(Ce);
       }
       r.push(u);
     }
   } catch (o) {
-    throw o instanceof Error && o.message === Se ? o : new Error(Se);
+    throw o instanceof Error && o.message === Ce ? o : new Error(Ce);
   } finally {
     s.releaseLock();
   }
@@ -4485,10 +4485,10 @@ async function ya(e) {
     l.set(o, a), a += o.byteLength;
   try {
     const o = JSON.parse(new TextDecoder("utf-8", { fatal: !0 }).decode(l));
-    if (!Ms(o)) throw new Error(Se);
+    if (!Ms(o)) throw new Error(Ce);
     return o;
   } catch {
-    throw new Error(Se);
+    throw new Error(Ce);
   }
 }
 async function ma(e) {
@@ -4502,7 +4502,7 @@ async function $e(e, t, n) {
   const s = new AbortController();
   let r = !1, i = !1;
   const l = window.setTimeout(() => {
-    r = !0, s.abort(tn(Sr));
+    r = !0, s.abort(tn(Cr));
   }, na), a = () => s.abort(tn(en));
   n != null && n.aborted ? a() : n == null || n.addEventListener("abort", a, { once: !0 });
   try {
@@ -4518,20 +4518,20 @@ async function $e(e, t, n) {
       signal: s.signal
     });
     if (!o.ok)
-      throw i = !0, await ma(o.body), s.abort(), new Error(Se);
+      throw i = !0, await ma(o.body), s.abort(), new Error(Ce);
     const u = await ya(o);
-    if (Array.isArray(u.errors) && u.errors.length > 0) throw new Error(Se);
-    if (!Ms(u.data)) throw new Error(Se);
+    if (Array.isArray(u.errors) && u.errors.length > 0) throw new Error(Ce);
+    if (!Ms(u.data)) throw new Error(Ce);
     return u.data;
   } catch (o) {
-    throw r ? new Error(Sr) : i ? new Error(Se) : s.signal.aborted ? new Error(en) : o instanceof Error && o.message === Se ? o : new Error(Se);
+    throw r ? new Error(Cr) : i ? new Error(Ce) : s.signal.aborted ? new Error(en) : o instanceof Error && o.message === Ce ? o : new Error(Ce);
   } finally {
     window.clearTimeout(l), n == null || n.removeEventListener("abort", a);
   }
 }
 function Ie(e, t) {
   const n = e[t];
-  if (!Ms(n)) throw new Error(Se);
+  if (!Ms(n)) throw new Error(Ce);
   return n;
 }
 async function _a(e) {
@@ -4540,13 +4540,13 @@ async function _a(e) {
 async function wa(e) {
   return Ie(await $e(ia, void 0, e), "yarrConfig");
 }
-async function Ca(e, t) {
+async function Sa(e, t) {
   return Ie(
     await $e(oa, { input: e }, t),
     "saveYarrConfig"
   );
 }
-async function Sa(e, t) {
+async function Ca(e, t) {
   return Ie(
     await $e(la, { action: e }, t),
     "controlYarr"
@@ -4669,7 +4669,7 @@ const Pa = {
       l = document.activeElement instanceof HTMLElement ? document.activeElement : null, document.addEventListener("keydown", c), document.addEventListener("focusin", p), await fn(), (I = u()) == null || I.focus();
     }, { immediate: !0 }), Rt(() => {
       y(), l == null || l.focus();
-    }), (b, I) => e.open ? (S(), T("div", Pa, [
+    }), (b, I) => e.open ? (C(), T("div", Pa, [
       d("section", {
         ref_key: "panel",
         ref: r,
@@ -4693,7 +4693,7 @@ const Pa = {
         d("div", Na, [
           Gs(b.$slots, "default")
         ]),
-        b.$slots.footer ? (S(), T("footer", Da, [
+        b.$slots.footer ? (C(), T("footer", Da, [
           Gs(b.$slots, "footer")
         ])) : G("", !0)
       ], 8, Ma)
@@ -4765,7 +4765,7 @@ const Pa = {
     }
     return Je(() => n.open, (x) => {
       x ? (b(), P()) : b();
-    }), Je(a, (x) => s("busy", x)), Rt(b), (x, k) => (S(), Re(Ls, {
+    }), Je(a, (x) => s("busy", x)), Rt(b), (x, k) => (C(), Re(Ls, {
       open: e.open,
       title: "Discover Docker services",
       busy: a.value,
@@ -4788,8 +4788,8 @@ const Pa = {
       ]),
       default: At(() => [
         k[2] || (k[2] = d("p", null, "Yarr reads bounded container identity and endpoint metadata. Select each candidate explicitly.", -1)),
-        a.value && !r.value ? (S(), T("p", Ba, "Inspecting Docker services...")) : G("", !0),
-        o.value ? (S(), T("div", Va, [
+        a.value && !r.value ? (C(), T("p", Ba, "Inspecting Docker services...")) : G("", !0),
+        o.value ? (C(), T("div", Va, [
           d("p", null, M(o.value), 1),
           d("button", {
             type: "button",
@@ -4798,22 +4798,22 @@ const Pa = {
             onClick: P
           }, "Retry discovery", 8, Fa)
         ])) : G("", !0),
-        r.value ? (S(), T(ne, { key: 2 }, [
-          r.value.errors.length ? (S(), T("ul", Ha, [
-            (S(!0), T(ne, null, st(r.value.errors, (v) => (S(), T("li", {
+        r.value ? (C(), T(ne, { key: 2 }, [
+          r.value.errors.length ? (C(), T("ul", Ha, [
+            (C(!0), T(ne, null, st(r.value.errors, (v) => (C(), T("li", {
               key: v.code
             }, [
               d("strong", null, M(v.code), 1),
               ce(": " + M(v.message), 1)
             ]))), 128))
           ])) : G("", !0),
-          r.value.candidates.length === 0 ? (S(), T("p", ja, "No supported Docker services were found.")) : G("", !0),
-          (S(!0), T(ne, null, st(r.value.candidates, (v) => (S(), T("fieldset", {
+          r.value.candidates.length === 0 ? (C(), T("p", ja, "No supported Docker services were found.")) : G("", !0),
+          (C(!0), T(ne, null, st(r.value.candidates, (v) => (C(), T("fieldset", {
             key: v.candidateId,
             class: "yarr-choice-row"
           }, [
             d("label", null, [
-              St(d("input", {
+              Ct(d("input", {
                 "onUpdate:modelValue": k[0] || (k[0] = (U) => i.value = U),
                 type: "checkbox",
                 name: `discovery-candidate-${v.candidateId}`,
@@ -4828,11 +4828,11 @@ const Pa = {
             d("span", null, M(v.baseUrl) + " · " + M(v.confidence) + "% confidence", 1),
             d("small", null, M(v.reasons.join("; ")), 1)
           ]))), 128)),
-          (S(!0), T(ne, null, st([...new Set(r.value.candidates.filter((v) => v.hasCredential).map((v) => v.serviceId))], (v) => St((S(), T("label", {
+          (C(!0), T(ne, null, st([...new Set(r.value.candidates.filter((v) => v.hasCredential).map((v) => v.serviceId))], (v) => Ct((C(), T("label", {
             key: v,
             class: "yarr-consent-row"
           }, [
-            St(d("input", {
+            Ct(d("input", {
               "onUpdate:modelValue": (U) => l.value[v] = U,
               type: "checkbox",
               disabled: a.value
@@ -4929,7 +4929,7 @@ const Pa = {
     }
     return Je(() => n.open, (x) => {
       x ? y() : r.value = "";
-    }), Je(o, (x) => s("busy", x)), Rt(y), (x, k) => (S(), Re(Ls, {
+    }), Je(o, (x) => s("busy", x)), Rt(y), (x, k) => (C(), Re(Ls, {
       open: e.open,
       title: "Import configuration",
       busy: o.value,
@@ -4943,13 +4943,13 @@ const Pa = {
           disabled: o.value,
           onClick: b
         }, "Cancel", 8, au),
-        i.value ? (S(), T("button", {
+        i.value ? (C(), T("button", {
           key: 1,
           type: "button",
           class: "yarr-button",
           disabled: !p.value,
           onClick: K
-        }, M(o.value ? "Applying..." : "Apply selected"), 9, cu)) : (S(), T("button", {
+        }, M(o.value ? "Applying..." : "Apply selected"), 9, cu)) : (C(), T("button", {
           key: 0,
           type: "button",
           class: "yarr-button",
@@ -4958,17 +4958,17 @@ const Pa = {
         }, M(o.value ? "Previewing..." : "Preview import"), 9, uu))
       ]),
       default: At(() => [
-        i.value ? (S(), T("div", Za, [
+        i.value ? (C(), T("div", Za, [
           k[5] || (k[5] = d("p", null, "Select at least one service. Credential permission is separate for each selected service.", -1)),
-          i.value.warnings.length ? (S(), T("ul", eu, [
-            (S(!0), T(ne, null, st(i.value.warnings, (v) => (S(), T("li", { key: v }, M(v), 1))), 128))
+          i.value.warnings.length ? (C(), T("ul", eu, [
+            (C(!0), T(ne, null, st(i.value.warnings, (v) => (C(), T("li", { key: v }, M(v), 1))), 128))
           ])) : G("", !0),
-          (S(!0), T(ne, null, st(i.value.mappings, (v) => (S(), T("fieldset", {
+          (C(!0), T(ne, null, st(i.value.mappings, (v) => (C(), T("fieldset", {
             key: v.serviceId,
             class: "yarr-choice-row"
           }, [
             d("label", null, [
-              St(d("input", {
+              Ct(d("input", {
                 "onUpdate:modelValue": k[1] || (k[1] = (U) => l.value = U),
                 type: "checkbox",
                 name: `import-service-${v.serviceId}`,
@@ -4980,9 +4980,9 @@ const Pa = {
               k[4] || (k[4] = ce()),
               d("strong", null, M(I(v.serviceId)), 1)
             ]),
-            v.baseUrl ? (S(), T("span", nu, M(v.baseUrl), 1)) : v.urlRequired ? (S(), T("span", su, "URL required before this service can be imported.")) : (S(), T("span", ru, "Uses the existing configured URL.")),
-            l.value.includes(v.serviceId) && P(v) ? (S(), T("label", iu, [
-              St(d("input", {
+            v.baseUrl ? (C(), T("span", nu, M(v.baseUrl), 1)) : v.urlRequired ? (C(), T("span", su, "URL required before this service can be imported.")) : (C(), T("span", ru, "Uses the existing configured URL.")),
+            l.value.includes(v.serviceId) && P(v) ? (C(), T("label", iu, [
+              Ct(d("input", {
                 "onUpdate:modelValue": (U) => a.value[v.serviceId] = U,
                 type: "checkbox",
                 disabled: o.value
@@ -4992,12 +4992,12 @@ const Pa = {
               ce(" Import credentials for " + M(I(v.serviceId)), 1)
             ])) : G("", !0)
           ]))), 128)),
-          u.value ? (S(), T("p", lu, M(u.value), 1)) : G("", !0)
-        ])) : (S(), T("div", Ja, [
+          u.value ? (C(), T("p", lu, M(u.value), 1)) : G("", !0)
+        ])) : (C(), T("div", Ja, [
           k[3] || (k[3] = d("p", null, "Paste .env assignments or Yarr TOML. Yarr returns only mapped service metadata and warnings, never values.", -1)),
           d("label", null, [
             k[2] || (k[2] = ce("Paste .env or Yarr TOML", -1)),
-            St(d("textarea", {
+            Ct(d("textarea", {
               "onUpdate:modelValue": k[0] || (k[0] = (v) => r.value = v),
               rows: "9",
               disabled: o.value,
@@ -5007,7 +5007,7 @@ const Pa = {
               [Jl, r.value]
             ])
           ]),
-          u.value ? (S(), T("p", Xa, M(u.value), 1)) : G("", !0)
+          u.value ? (C(), T("p", Xa, M(u.value), 1)) : G("", !0)
         ]))
       ]),
       _: 1
@@ -5026,7 +5026,7 @@ const Pa = {
 }, wu = {
   class: "yarr-log",
   "aria-label": "Yarr log output"
-}, Cu = /* @__PURE__ */ Te({
+}, Su = /* @__PURE__ */ Te({
   __name: "LogsPanel",
   setup(e) {
     const t = /* @__PURE__ */ H(200), n = /* @__PURE__ */ H(), s = /* @__PURE__ */ H(!1), r = /* @__PURE__ */ H("");
@@ -5046,7 +5046,7 @@ const Pa = {
     }
     return Bn(a), Rt(() => {
       l += 1, i == null || i.abort();
-    }), (o, u) => (S(), T("section", {
+    }), (o, u) => (C(), T("section", {
       class: "yarr-panel",
       "aria-labelledby": "logs-heading",
       "aria-busy": s.value
@@ -5059,7 +5059,7 @@ const Pa = {
         d("div", pu, [
           d("label", null, [
             u[2] || (u[2] = ce("Lines", -1)),
-            St(d("select", {
+            Ct(d("select", {
               "onUpdate:modelValue": u[0] || (u[0] = (c) => t.value = c),
               disabled: s.value
             }, [...u[1] || (u[1] = [
@@ -5083,7 +5083,7 @@ const Pa = {
           }, "Refresh logs", 8, bu)
         ])
       ]),
-      r.value ? (S(), T("div", vu, [
+      r.value ? (C(), T("div", vu, [
         d("p", null, M(r.value), 1),
         d("button", {
           type: "button",
@@ -5091,16 +5091,16 @@ const Pa = {
           disabled: s.value,
           onClick: a
         }, "Retry log request", 8, yu)
-      ])) : n.value ? (S(), T(ne, { key: 2 }, [
-        n.value.truncated ? (S(), T("p", _u, "Older lines were omitted. Increase the bounded line count if needed.")) : G("", !0),
+      ])) : n.value ? (C(), T(ne, { key: 2 }, [
+        n.value.truncated ? (C(), T("p", _u, "Older lines were omitted. Increase the bounded line count if needed.")) : G("", !0),
         d("pre", wu, [
-          (S(!0), T(ne, null, st(n.value.lines, (c, p) => (S(), T("span", { key: p }, M(c) + M(`
+          (C(!0), T(ne, null, st(n.value.lines, (c, p) => (C(), T("span", { key: p }, M(c) + M(`
 `), 1))), 128))
         ])
-      ], 64)) : (S(), T("p", mu, "Loading logs..."))
+      ], 64)) : (C(), T("p", mu, "Loading logs..."))
     ], 8, du));
   }
-}), Su = {
+}), Cu = {
   class: "yarr-panel",
   "aria-labelledby": "overview-heading"
 }, Au = { class: "yarr-section-heading" }, Eu = { class: "yarr-actions" }, Ru = ["disabled"], xu = ["disabled"], Tu = ["disabled"], $u = { class: "yarr-detail-list" }, Iu = { class: "yarr-operation-row" }, Ou = { class: "yarr-actions" }, ku = ["disabled"], Pu = ["disabled"], Mu = /* @__PURE__ */ Te({
@@ -5113,27 +5113,27 @@ const Pa = {
   emits: ["control", "import", "discover"],
   setup(e, { emit: t }) {
     const n = t;
-    return (s, r) => (S(), T("section", Su, [
+    return (s, r) => (C(), T("section", Cu, [
       d("div", Au, [
         d("div", null, [
           r[5] || (r[5] = d("h2", { id: "overview-heading" }, "Current operation", -1)),
           d("p", null, M(e.runtime.healthMessage), 1)
         ]),
         d("div", Eu, [
-          e.runtime.state !== "running" ? (S(), T("button", {
+          e.runtime.state !== "running" ? (C(), T("button", {
             key: 0,
             type: "button",
             class: "yarr-button",
             disabled: e.busy,
             onClick: r[0] || (r[0] = (i) => n("control", "START"))
-          }, "Start Yarr", 8, Ru)) : (S(), T("button", {
+          }, "Start Yarr", 8, Ru)) : (C(), T("button", {
             key: 1,
             type: "button",
             class: "yarr-button",
             disabled: e.busy,
             onClick: r[1] || (r[1] = (i) => n("control", "RESTART"))
           }, "Restart Yarr", 8, xu)),
-          e.runtime.state === "running" ? (S(), T("button", {
+          e.runtime.state === "running" ? (C(), T("button", {
             key: 2,
             type: "button",
             class: "yarr-button is-quiet",
@@ -5196,7 +5196,7 @@ const Pa = {
   emits: ["close", "confirm"],
   setup(e, { emit: t }) {
     const n = t;
-    return (s, r) => (S(), Re(Ls, {
+    return (s, r) => (C(), Re(Ls, {
       open: e.open,
       title: e.title,
       busy: e.busy,
@@ -5260,7 +5260,7 @@ const Pa = {
     function p() {
       l.value = !1, o("CLEAR");
     }
-    return (y, b) => (S(), T(ne, null, [
+    return (y, b) => (C(), T(ne, null, [
       d("fieldset", Nu, [
         d("legend", null, M(e.label), 1),
         d("p", Du, M(e.configured ? "Configured" : "Not configured"), 1),
@@ -5284,18 +5284,18 @@ const Pa = {
           }, null, 40, Bu),
           b[6] || (b[6] = ce(" Set a new value", -1))
         ]),
-        e.generate ? (S(), T("button", {
+        e.generate ? (C(), T("button", {
           key: 0,
           type: "button",
           class: "yarr-button is-quiet",
           disabled: e.disabled,
           onClick: c
         }, "Generate secure " + M(e.label.toLowerCase()), 9, Vu)) : G("", !0),
-        r.value === "SET" ? (S(), T("label", {
+        r.value === "SET" ? (C(), T("label", {
           key: 1,
           for: a
         }, "New " + M(e.label), 1)) : G("", !0),
-        r.value === "SET" ? (S(), T("input", {
+        r.value === "SET" ? (C(), T("input", {
           key: 2,
           id: a,
           name: `${e.name}-new-value`,
@@ -5307,8 +5307,8 @@ const Pa = {
           value: i.value,
           onInput: b[2] || (b[2] = (I) => u(I.target.value))
         }, null, 40, Fu)) : G("", !0),
-        r.value === "CLEAR" ? (S(), T("p", Hu, "This value will be cleared when changes are saved.")) : G("", !0),
-        e.configured ? (S(), T("button", {
+        r.value === "CLEAR" ? (C(), T("p", Hu, "This value will be cleared when changes are saved.")) : G("", !0),
+        e.configured ? (C(), T("button", {
           key: 4,
           type: "button",
           class: "yarr-button is-danger is-quiet",
@@ -5362,7 +5362,7 @@ const Pa = {
     function l(a, o) {
       i({ [a]: o });
     }
-    return (a, o) => (S(), T("section", Ku, [
+    return (a, o) => (C(), T("section", Ku, [
       o[30] || (o[30] = d("div", { class: "yarr-section-heading" }, [
         d("div", null, [
           d("h2", { id: "server-heading" }, "Server & Auth"),
@@ -5409,7 +5409,7 @@ const Pa = {
             d("option", { value: "CUSTOM" }, "Custom address", -1)
           ])], 40, Xu)
         ]),
-        e.plugin.bindMode === "CUSTOM" ? (S(), T("label", Zu, [
+        e.plugin.bindMode === "CUSTOM" ? (C(), T("label", Zu, [
           o[18] || (o[18] = d("span", null, [
             d("strong", null, "Custom bind address"),
             d("small", null, "Use an IP address owned by this server.")
@@ -5455,7 +5455,7 @@ const Pa = {
         ])
       ]),
       d("div", oc, [
-        e.plugin.authMode === "BEARER" ? (S(), Re(In, {
+        e.plugin.authMode === "BEARER" ? (C(), Re(In, {
           key: 0,
           name: "bearer-token",
           label: "Bearer token",
@@ -5464,7 +5464,7 @@ const Pa = {
           disabled: e.disabled,
           generate: "",
           onUpdate: o[6] || (o[6] = (u) => l("bearerToken", u))
-        }, null, 8, ["configured", "intent", "disabled"])) : e.plugin.authMode === "GOOGLE_OAUTH" ? (S(), T(ne, { key: 1 }, [
+        }, null, 8, ["configured", "intent", "disabled"])) : e.plugin.authMode === "GOOGLE_OAUTH" ? (C(), T(ne, { key: 1 }, [
           d("label", null, [
             o[23] || (o[23] = ce("Google client ID", -1)),
             d("input", {
@@ -5483,7 +5483,7 @@ const Pa = {
             disabled: e.disabled,
             onUpdate: o[8] || (o[8] = (u) => l("googleClientSecret", u))
           }, null, 8, ["configured", "intent", "disabled"])
-        ], 64)) : (S(), T("div", ac, [
+        ], 64)) : (C(), T("div", ac, [
           o[26] || (o[26] = d("p", null, "Trusted gateway accepts provenance only from a same-host proxy while Yarr is bound to loopback. Direct-client Host and Origin headers are not authentication.", -1)),
           d("label", null, [
             o[24] || (o[24] = ce("Trusted gateway hosts", -1)),
@@ -5518,7 +5518,7 @@ const Pa = {
             onChange: o[11] || (o[11] = (u) => r({ tailscaleServe: u.target.checked }))
           }, null, 40, hc)
         ]),
-        e.plugin.tailscaleServe ? (S(), T("label", pc, [
+        e.plugin.tailscaleServe ? (C(), T("label", pc, [
           o[28] || (o[28] = d("span", null, [
             d("strong", null, "Tailscale hostname"),
             d("small", null, "DNS-label service name.")
@@ -5540,7 +5540,7 @@ const Pa = {
             disabled: e.disabled,
             onChange: o[13] || (o[13] = (u) => r({ logLevel: u.target.value }))
           }, [
-            (S(), T(ne, null, st(["TRACE", "DEBUG", "INFO", "WARN", "ERROR"], (u) => d("option", {
+            (C(), T(ne, null, st(["TRACE", "DEBUG", "INFO", "WARN", "ERROR"], (u) => d("option", {
               key: u,
               value: u
             }, M(u), 9, yc)), 64))
@@ -5555,7 +5555,7 @@ const Pa = {
 }, wc = {
   key: 0,
   class: "yarr-empty"
-}, Cc = ["aria-labelledby"], Sc = { class: "yarr-service-row__identity" }, Ac = ["id"], Ec = { class: "yarr-switch" }, Rc = ["checked", "disabled", "onChange"], xc = { class: "yarr-form-grid" }, Tc = ["value", "disabled", "onInput"], $c = { key: 0 }, Ic = ["value", "disabled", "onInput"], Oc = { class: "yarr-secret-grid" }, kc = /* @__PURE__ */ Te({
+}, Sc = ["aria-labelledby"], Cc = { class: "yarr-service-row__identity" }, Ac = ["id"], Ec = { class: "yarr-switch" }, Rc = ["checked", "disabled", "onChange"], xc = { class: "yarr-form-grid" }, Tc = ["value", "disabled", "onInput"], $c = { key: 0 }, Ic = ["value", "disabled", "onInput"], Oc = { class: "yarr-secret-grid" }, kc = /* @__PURE__ */ Te({
   __name: "ServicesPanel",
   props: {
     services: {},
@@ -5568,13 +5568,17 @@ const Pa = {
       radarr: "Radarr",
       prowlarr: "Prowlarr",
       tautulli: "Tautulli",
-      overseerr: "Overseerr",
+      seerr: "Seerr",
       bazarr: "Bazarr",
       tracearr: "Tracearr",
       sabnzbd: "SABnzbd",
       qbittorrent: "qBittorrent",
       plex: "Plex",
-      jellyfin: "Jellyfin"
+      jellyfin: "Jellyfin",
+      shelfmark: "Shelfmark",
+      metube: "MeTube",
+      audiobookshelf: "Audiobookshelf",
+      silo: "Silo"
     };
     function i(o) {
       return r[o] ?? o;
@@ -5586,20 +5590,20 @@ const Pa = {
     function a(o, u, c) {
       l(o, { [u]: c });
     }
-    return (o, u) => (S(), T("section", _c, [
+    return (o, u) => (C(), T("section", _c, [
       u[1] || (u[1] = d("div", { class: "yarr-section-heading" }, [
         d("div", null, [
           d("h2", { id: "services-heading" }, "Services"),
           d("p", null, "Enable only the integrations Yarr should contact.")
         ])
       ], -1)),
-      e.services.length === 0 ? (S(), T("p", wc, "No service definitions are available.")) : G("", !0),
-      (S(!0), T(ne, null, st(e.services, (c, p) => (S(), T("section", {
+      e.services.length === 0 ? (C(), T("p", wc, "No service definitions are available.")) : G("", !0),
+      (C(!0), T(ne, null, st(e.services, (c, p) => (C(), T("section", {
         key: c.service,
         class: "yarr-service-row",
         "aria-labelledby": `service-${c.service}`
       }, [
-        d("div", Sc, [
+        d("div", Cc, [
           d("h3", {
             id: `service-${c.service}`
           }, M(i(c.service)), 9, Ac),
@@ -5623,7 +5627,7 @@ const Pa = {
               onInput: (y) => l(p, { baseUrl: y.target.value })
             }, null, 40, Tc)
           ]),
-          c.username !== null ? (S(), T("label", $c, [
+          c.username !== null ? (C(), T("label", $c, [
             ce(M(i(c.service)) + " username", 1),
             d("input", {
               type: "text",
@@ -5652,7 +5656,7 @@ const Pa = {
             onUpdate: (y) => a(p, "apiKey", y)
           }, null, 8, ["name", "label", "configured", "intent", "disabled", "onUpdate"])
         ])
-      ], 8, Cc))), 128))
+      ], 8, Sc))), 128))
     ]));
   }
 }), Pc = ["aria-label"], Mc = {
@@ -5671,7 +5675,7 @@ const Pa = {
       danger: "Unavailable",
       neutral: "Unknown"
     }[t.state]);
-    return (s, r) => (S(), T("span", {
+    return (s, r) => (C(), T("span", {
       class: Et(["yarr-status-badge", `is-${e.state}`]),
       "aria-label": `Status: ${n.value}`
     }, [
@@ -5753,7 +5757,7 @@ const Pa = {
       c += 1, u == null || u.abort(), n("busy", !1);
     }), (U, F) => {
       var ye;
-      return S(), T("section", {
+      return C(), T("section", {
         class: "yarr-panel",
         "aria-labelledby": "updates-heading",
         "aria-busy": i.value
@@ -5770,9 +5774,9 @@ const Pa = {
             onClick: K
           }, "Check again", 8, Dc)
         ]),
-        r.value ? (S(), T("div", Yc, [
+        r.value ? (C(), T("div", Yc, [
           d("p", null, M(r.value), 1),
-          s.value ? G("", !0) : (S(), T("button", {
+          s.value ? G("", !0) : (C(), T("button", {
             key: 0,
             type: "button",
             class: "yarr-button",
@@ -5780,8 +5784,8 @@ const Pa = {
             onClick: K
           }, "Retry update check", 8, Bc))
         ])) : G("", !0),
-        !s.value && !r.value ? (S(), T("p", Vc, "Checking update status...")) : G("", !0),
-        s.value ? (S(), T(ne, { key: 2 }, [
+        !s.value && !r.value ? (C(), T("p", Vc, "Checking update status...")) : G("", !0),
+        s.value ? (C(), T(ne, { key: 2 }, [
           d("dl", Fc, [
             d("div", null, [
               F[7] || (F[7] = d("dt", null, "Installed", -1)),
@@ -5805,24 +5809,24 @@ const Pa = {
             role: "status"
           }, [
             ce(M(s.value.message) + " ", 1),
-            s.value.rolledBack ? (S(), T("strong", Hc, M(P.value ? " The current version was restored." : " The previous version was restored."), 1)) : G("", !0),
-            b.value ? (S(), T("strong", jc, " The prior binary and runtime state were not confirmed restored. Inspect the retained recovery snapshots before retrying.")) : G("", !0),
-            s.value.cleanupPending && I.value ? (S(), T("strong", Kc, " No live binary mutation was committed.")) : G("", !0),
-            s.value.cleanupPending ? (S(), T("strong", qc, [
+            s.value.rolledBack ? (C(), T("strong", Hc, M(P.value ? " The current version was restored." : " The previous version was restored."), 1)) : G("", !0),
+            b.value ? (C(), T("strong", jc, " The prior binary and runtime state were not confirmed restored. Inspect the retained recovery snapshots before retrying.")) : G("", !0),
+            s.value.cleanupPending && I.value ? (C(), T("strong", Kc, " No live binary mutation was committed.")) : G("", !0),
+            s.value.cleanupPending ? (C(), T("strong", qc, [
               F[11] || (F[11] = ce(" Retained recovery snapshots ", -1)),
               d("code", null, M(s.value.recoveryIdentifier), 1),
               F[12] || (F[12] = ce(" under /mnt/user/appdata/yarr/bin require operator cleanup.", -1))
             ])) : G("", !0)
           ], 2),
           d("div", Wc, [
-            s.value.updateAvailable ? (S(), T("button", {
+            s.value.updateAvailable ? (C(), T("button", {
               key: 0,
               type: "button",
               class: "yarr-button",
               disabled: i.value,
               onClick: F[0] || (F[0] = (le) => l.value = !0)
             }, "Install " + M(s.value.availableVersion), 9, Gc)) : G("", !0),
-            s.value.rollbackAvailable ? (S(), T("button", {
+            s.value.rollbackAvailable ? (C(), T("button", {
               key: 1,
               type: "button",
               class: "yarr-button is-quiet",
@@ -5974,7 +5978,7 @@ const Pa = {
       }
       U == null || U.abort(), U = new AbortController(), p.value = !0, I.value = "", P.value = "";
       try {
-        const R = await Ca(fe(), U.signal);
+        const R = await Sa(fe(), U.signal);
         Me(R.config), P.value = se(R);
       } catch {
         U.signal.aborted || (I.value = "Save result was not confirmed. Refresh current state before retrying.");
@@ -5985,7 +5989,7 @@ const Pa = {
     async function Qe(N) {
       U == null || U.abort(), U = new AbortController(), p.value = !0, I.value = "";
       try {
-        s.value = await Sa(N, U.signal), P.value = N === "STOP" ? "Yarr stopped." : N === "START" ? "Yarr started." : "Yarr restarted.";
+        s.value = await Ca(N, U.signal), P.value = N === "STOP" ? "Yarr stopped." : N === "START" ? "Yarr started." : "Yarr restarted.";
       } catch {
         U.signal.aborted || (I.value = "Control result was not confirmed. Refresh current state before retrying.");
       } finally {
@@ -6015,7 +6019,7 @@ const Pa = {
     }
     return Bn(ft), Rt(() => {
       F += 1, v == null || v.abort(), U == null || U.abort();
-    }), (N, R) => (S(), T("section", {
+    }), (N, R) => (C(), T("section", {
       class: "yarr-shell yarr-settings",
       "aria-labelledby": "yarr-settings-title",
       "aria-busy": c.value || p.value
@@ -6023,7 +6027,7 @@ const Pa = {
       d("aside", Zc, [
         R[10] || (R[10] = d("p", { class: "yarr-shell__eyebrow" }, "Unraid service", -1)),
         R[11] || (R[11] = d("h1", { id: "yarr-settings-title" }, "Yarr", -1)),
-        s.value ? (S(), Re(Lc, {
+        s.value ? (C(), Re(Lc, {
           key: 0,
           state: s.value.ready ? "success" : s.value.state === "running" ? "warning" : "neutral",
           label: s.value.ready ? "Ready" : s.value.state
@@ -6031,7 +6035,7 @@ const Pa = {
         R[12] || (R[12] = d("p", null, "Media service operations", -1))
       ]),
       d("main", ef, [
-        b.value ? (S(), T("div", tf, [
+        b.value ? (C(), T("div", tf, [
           d("p", null, M(b.value), 1),
           d("button", {
             type: "button",
@@ -6039,7 +6043,7 @@ const Pa = {
             disabled: c.value,
             onClick: ft
           }, "Retry", 8, nf)
-        ])) : ye.value ? (S(), T(ne, { key: 2 }, [
+        ])) : ye.value ? (C(), T(ne, { key: 2 }, [
           d("ol", {
             class: Et(["yarr-signal-rail", { "is-refreshing": x.value }]),
             "aria-label": "Yarr lifecycle signals"
@@ -6063,7 +6067,7 @@ const Pa = {
           ], 2),
           d("div", rf, [
             d("div", of, [
-              (S(), T(ne, null, st(t, (L, de) => d("button", {
+              (C(), T(ne, null, st(t, (L, de) => d("button", {
                 id: `yarr-tab-${de}`,
                 key: L,
                 ref_for: !0,
@@ -6085,7 +6089,7 @@ const Pa = {
             "aria-labelledby": `yarr-tab-${t.indexOf(u.value)}`,
             tabindex: "0"
           }, [
-            u.value === "Overview" ? (S(), Re(Mu, {
+            u.value === "Overview" ? (C(), Re(Mu, {
               key: 0,
               runtime: s.value,
               config: n.value,
@@ -6093,12 +6097,12 @@ const Pa = {
               onControl: Qe,
               onImport: R[0] || (R[0] = (L) => q.value = !0),
               onDiscover: R[1] || (R[1] = (L) => K.value = !0)
-            }, null, 8, ["runtime", "config", "busy"])) : u.value === "Services" ? (S(), Re(kc, {
+            }, null, 8, ["runtime", "config", "busy"])) : u.value === "Services" ? (C(), Re(kc, {
               key: 1,
               services: l.value,
               disabled: le.value,
               onUpdate: R[2] || (R[2] = (L) => l.value = L)
-            }, null, 8, ["services", "disabled"])) : u.value === "Server & Auth" ? (S(), Re(mc, {
+            }, null, 8, ["services", "disabled"])) : u.value === "Server & Auth" ? (C(), Re(mc, {
               key: 2,
               plugin: r.value,
               auth: i.value,
@@ -6107,14 +6111,14 @@ const Pa = {
               disabled: le.value,
               onPlugin: R[3] || (R[3] = (L) => r.value = L),
               onAuth: R[4] || (R[4] = (L) => i.value = L)
-            }, null, 8, ["plugin", "auth", "bearer-configured", "google-secret-configured", "disabled"])) : u.value === "Updates" ? (S(), Re(Qc, {
+            }, null, 8, ["plugin", "auth", "bearer-configured", "google-secret-configured", "disabled"])) : u.value === "Updates" ? (C(), Re(Qc, {
               key: 3,
               onBusy: R[5] || (R[5] = (L) => y.value = L)
-            })) : (S(), Re(Cu, { key: 4 }))
+            })) : (C(), Re(Su, { key: 4 }))
           ], 8, af),
           d("div", uf, [
             d("div", cf, [
-              I.value ? (S(), T("p", ff, M(I.value), 1)) : P.value ? (S(), T("p", df, M(P.value), 1)) : (S(), T("p", hf, "Changes are validated again by the Yarr service before they are applied."))
+              I.value ? (C(), T("p", ff, M(I.value), 1)) : P.value ? (C(), T("p", df, M(P.value), 1)) : (C(), T("p", hf, "Changes are validated again by the Yarr service before they are applied."))
             ]),
             d("button", {
               type: "button",
@@ -6123,7 +6127,7 @@ const Pa = {
               onClick: Q
             }, M(p.value ? "Saving..." : "Save changes"), 9, pf)
           ])
-        ], 64)) : (S(), T("p", sf, "Loading Yarr operations..."))
+        ], 64)) : (C(), T("p", sf, "Loading Yarr operations..."))
       ]),
       ue(fu, {
         open: q.value,
