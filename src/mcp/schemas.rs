@@ -48,6 +48,8 @@ pub(super) const SERVICE_TOOL_KINDS: &[ServiceKind] = &[
     ServiceKind::Qbittorrent,
     ServiceKind::Jellyfin,
     ServiceKind::Bazarr,
+    ServiceKind::Shelfmark,
+    ServiceKind::Ytdl,
 ];
 
 /// Return the JSON schema definitions for all tools (cached after first call).
@@ -62,7 +64,7 @@ pub(super) fn tool_definitions() -> &'static Vec<Value> {
 
 /// Tool definitions for exactly the given service kinds — the `flat`
 /// [`crate::config::ToolMode`]'s `list_tools` surface. Unlike [`tool_definitions`]
-/// (all 11 kinds, used by the schema resource as a reference of the full
+/// (all 13 kinds, used by the schema resource as a reference of the full
 /// theoretical surface), this only advertises a tool for a kind actually present
 /// in the deployment's configured services, so an instance with just Sonarr and
 /// Radarr configured doesn't advertise nine tools it can't serve.
@@ -85,7 +87,7 @@ fn build_tool_definitions() -> Vec<Value> {
 
 /// The single MCP tool name. The entire media fleet is reached *inside* a `yarr`
 /// script (via `callTool`/`api.<service>`/discovery) rather than through one tool
-/// per service — so the agent carries one tool schema, not eleven.
+/// per service — so the agent carries one tool schema, not thirteen.
 pub(super) const YARR_TOOL_NAME: &str = "yarr";
 
 /// The one MCP tool: `yarr`. Takes a single `code` script (the codemode action);
@@ -93,7 +95,7 @@ pub(super) const YARR_TOOL_NAME: &str = "yarr";
 pub(super) fn yarr_tool() -> Value {
     let description = format!(
         "yarr — ONE tool for the whole media-automation fleet (Sonarr, Radarr, Prowlarr, \
-         Overseerr, Tautulli, Plex, Jellyfin, SABnzbd, qBittorrent, Bazarr, Tracearr). {}",
+         Overseerr, Tautulli, Plex, Jellyfin, SABnzbd, qBittorrent, Bazarr, Tracearr, Shelfmark, YTDL). {}",
         action_spec("codemode").map_or("Run Code Mode.", |spec| spec.description)
     );
     json!({

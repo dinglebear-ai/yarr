@@ -166,6 +166,43 @@ Tools: tracearr.
 | `trace_history` | optional `page`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v1/public/history[?page=&pageSize=]` |  |
 | `trace_terminate_stream` | `id`, optional `reason` | yarr:write | yes | tracearr: `POST /api/v1/public/streams/{id}/terminate` | Optional JSON `reason`; destructive, so MCP elicits the connected client for confirmation before dispatch. |
 
+## Shelfmark Actions
+
+Upstream: Shelfmark 1.9.2. `X-Api-Key` is injected from the configured API key.
+The read-only upstream key permits only `shelfmark_stats` and unauthenticated
+health; other actions need the regular upstream key. The gateway's read/write
+authorization is checked independently.
+
+| Action | Params | Scope | Mutates | Upstream call |
+|---|---|---|---|---|
+| `shelfmark_stats` | none | yarr:read | no | GET /api/stats |
+| `shelfmark_queue` | none | yarr:read | no | GET /api/status |
+| `shelfmark_active` | none | yarr:read | no | GET /api/downloads/active |
+| `shelfmark_providers` | none | yarr:read | no | GET /api/metadata/providers |
+| `shelfmark_search` | query; optional provider, content_type, limit, page | yarr:read | no | GET /api/metadata/search |
+| `shelfmark_requests` | optional limit, offset | yarr:read | no | GET /api/requests |
+| `shelfmark_add_request` | title, author, provider, provider_id, content_type; optional source, note | yarr:write | yes | POST /api/requests (book-level, upstream policy) |
+| `shelfmark_cancel` | id | yarr:write | yes, destructive confirmation | DELETE /api/download/{id}/cancel |
+
+## YTDL Actions
+
+Upstream: Rytdl's local stdio MCP service. Configure the operator-owned
+executable with `YARR_YTDL_URL=stdio:///absolute/path/to/rytdl`. No HTTP
+passthrough, arbitrary tool name, executable arguments, destination override,
+or HTTP credentials. URL actions accept public HTTPS YouTube media URLs only.
+Download applies the upstream configured output settings.
+
+| Action | Params | Scope | Mutates | Upstream MCP tool |
+|---|---|---|---|---|
+| `ytdl_stats` | optional limit | yarr:read | no | youtube_stats |
+| `ytdl_search` | query; optional limit | yarr:read | no | youtube_search |
+| `ytdl_probe` | url | yarr:read | no | youtube_probe |
+| `ytdl_download` | url; optional mode, audio_format, max_height, use_archive | yarr:write | yes | youtube_download |
+
+The CLI `yarr ytdl download` may wait longer than Code Mode's bounded script
+deadline; an uncertain outcome must be inspected before retrying. No live
+download operation is used by unit/integration tests.
+
 ## Additional Generic Passthrough Families
 
 In addition to their curated actions above, `bazarr` and `tracearr` support

@@ -34,6 +34,8 @@ fn service_named_tools_are_advertised() {
             "qbittorrent",
             "jellyfin",
             "bazarr",
+            "shelfmark",
+            "ytdl",
         ]
     );
 }

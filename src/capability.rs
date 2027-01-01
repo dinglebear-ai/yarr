@@ -35,6 +35,10 @@ pub enum Capability {
     Subtitles,
     /// Tracearr — public stream/activity analytics.
     Trace,
+    /// Shelfmark — book metadata and download queue.
+    Shelfmark,
+    /// Local rytdl stdio MCP.
+    Ytdl,
     /// Kinds with no curated command surface yet — generic passthrough only.
     GenericOnly,
 }
@@ -54,6 +58,8 @@ pub enum AuthStyle {
     JellyfinToken,
     /// `Authorization: Bearer ...` header.
     BearerToken,
+    /// Local subprocess, no HTTP credential.
+    LocalProcess,
 }
 
 /// Static, per-kind description of api versioning, auth, and resource shape.
@@ -181,6 +187,23 @@ impl ServiceKind {
                 auth_style: AuthStyle::BearerToken,
                 resource_noun: None,
                 path_allowlist: &["/health", "/api/v1"],
+                has_metadata_profiles: false,
+            },
+            Self::Ytdl => KindDescriptor {
+                capability: Capability::Ytdl,
+                api_prefix: "",
+                auth_style: AuthStyle::LocalProcess,
+                resource_noun: None,
+                path_allowlist: &[],
+                has_metadata_profiles: false,
+            },
+            Self::Shelfmark => KindDescriptor {
+                capability: Capability::Shelfmark,
+                api_prefix: "/api",
+                auth_style: AuthStyle::ApiKeyHeader,
+                resource_noun: None,
+                // No broad /api passthrough: upstream GET /api/restart mutates.
+                path_allowlist: &["/api/health", "/api/stats"],
                 has_metadata_profiles: false,
             },
             Self::Bazarr => KindDescriptor {

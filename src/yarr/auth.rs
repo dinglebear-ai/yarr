@@ -160,7 +160,7 @@ pub fn apply_auth(
         AuthStyle::PlexToken => request,
         // apikey is injected in the query string / cookie session is established
         // separately.
-        AuthStyle::QueryApiKey | AuthStyle::CookieSession => request,
+        AuthStyle::QueryApiKey | AuthStyle::CookieSession | AuthStyle::LocalProcess => request,
     }
 }
 

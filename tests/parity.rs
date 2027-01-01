@@ -65,6 +65,21 @@ fn minimal_flags(action: &str) -> &'static [&'static str] {
         "request_approve" | "request_decline" => &["--id", "1"],
         "request_search" => &["--query", "foo"],
         // Tracearr.
+        "shelfmark_search" | "ytdl_search" => &["--query", "foo"],
+        "shelfmark_add_request" => &[
+            "--title",
+            "Book",
+            "--author",
+            "Author",
+            "--provider",
+            "openlibrary",
+            "--provider-id",
+            "book-1",
+            "--content-type",
+            "ebook",
+        ],
+        "shelfmark_cancel" => &["--id", "task-1"],
+        "ytdl_probe" | "ytdl_download" => &["--url", "https://example.invalid/video"],
         "trace_terminate_stream" => &["--id", "stream-1"],
         _ => &[],
     }

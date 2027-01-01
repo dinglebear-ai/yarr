@@ -11,14 +11,18 @@
 // capabilities (ArrManager, Indexer, Requests, MediaServer) are fully served by
 // generated OpenAPI operations via Code Mode — no curated commands.
 pub mod download;
+pub mod shelfmark;
 pub mod stats;
 pub mod subtitles;
 pub mod trace;
+pub mod ytdl;
 
 pub use download::DOWNLOAD_COMMANDS;
+pub use shelfmark::SHELFMARK_COMMANDS;
 pub use stats::STATS_COMMANDS;
 pub use subtitles::SUBTITLES_COMMANDS;
 pub use trace::TRACE_COMMANDS;
+pub use ytdl::YTDL_COMMANDS;
 
 #[cfg(test)]
 #[path = "commands_tests.rs"]

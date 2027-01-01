@@ -84,7 +84,11 @@ pub fn build_preamble(services: &[(String, ServiceKind)]) -> String {
     let mut out = String::with_capacity(RUNTIME_JS.len() + 4096);
     out.push_str(RUNTIME_JS);
     out.push_str(&render_service_namespaces(services));
-    let service_names: Vec<String> = services.iter().map(|(name, _)| name.clone()).collect();
+    let service_names: Vec<String> = services
+        .iter()
+        .filter(|(_, kind)| *kind != ServiceKind::Ytdl)
+        .map(|(name, _)| name.clone())
+        .collect();
     out.push_str(&render_api_namespace(&service_names));
     // Discovery: inject the per-service ACTION catalog + the per-service TYPE
     // catalog (response-shape TS interfaces), then the pure-JS search/describe

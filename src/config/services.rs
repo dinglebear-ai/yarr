@@ -41,6 +41,8 @@ pub enum ServiceKind {
     Overseerr,
     Bazarr,
     Tracearr,
+    Shelfmark,
+    Ytdl,
     Sabnzbd,
     Qbittorrent,
     Plex,
@@ -63,7 +65,7 @@ struct KindRow {
     aliases: &'static [&'static str],
 }
 
-static KIND_ROWS: [KindRow; 11] = [
+static KIND_ROWS: [KindRow; 13] = [
     KindRow {
         kind: ServiceKind::Sonarr,
         as_str: "sonarr",
@@ -107,6 +109,18 @@ static KIND_ROWS: [KindRow; 11] = [
         aliases: &[],
     },
     KindRow {
+        kind: ServiceKind::Shelfmark,
+        as_str: "shelfmark",
+        default_status_path: "/api/health",
+        aliases: &[],
+    },
+    KindRow {
+        kind: ServiceKind::Ytdl,
+        as_str: "ytdl",
+        default_status_path: "",
+        aliases: &["rytdl"],
+    },
+    KindRow {
         kind: ServiceKind::Sabnzbd,
         as_str: "sabnzbd",
         default_status_path: "/api?mode=version",
@@ -134,7 +148,7 @@ static KIND_ROWS: [KindRow; 11] = [
 
 impl ServiceKind {
     /// Every known kind, in declaration order. Derived from `KIND_ROWS`.
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 13] = [
         Self::Sonarr,
         Self::Radarr,
         Self::Prowlarr,
@@ -142,6 +156,8 @@ impl ServiceKind {
         Self::Overseerr,
         Self::Bazarr,
         Self::Tracearr,
+        Self::Shelfmark,
+        Self::Ytdl,
         Self::Sabnzbd,
         Self::Qbittorrent,
         Self::Plex,

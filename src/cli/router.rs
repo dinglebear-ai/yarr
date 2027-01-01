@@ -199,6 +199,8 @@ pub fn parse_capability_command(
         Capability::Stats => super::commands::stats::parse(kind, verb, rest)?,
         Capability::Subtitles => super::commands::subtitles::parse(kind, verb, rest)?,
         Capability::Trace => super::commands::trace::parse(kind, verb, rest)?,
+        Capability::Shelfmark => super::commands::shelfmark::parse(kind, verb, rest)?,
+        Capability::Ytdl => super::commands::ytdl::parse(kind, verb, rest)?,
         _ => None,
     } {
         return Ok(command);

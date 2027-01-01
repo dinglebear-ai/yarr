@@ -70,7 +70,11 @@ fn is_infra_action(action: &str) -> bool {
 #[allow(dead_code)]
 pub fn allowed_kind_names_for_action(action: &str) -> Vec<&'static str> {
     if is_infra_action(action) {
-        return ServiceKind::ALL.iter().map(|kind| kind.as_str()).collect();
+        return ServiceKind::ALL
+            .iter()
+            .filter(|kind| action_allowed_for_kind(action, **kind))
+            .map(|kind| kind.as_str())
+            .collect();
     }
     curated_command(action).map_or_else(Vec::new, |command| {
         ServiceKind::ALL
@@ -89,6 +93,8 @@ pub fn capability_digest() -> Option<String> {
         (Capability::MediaServer, "media_server"),
         (Capability::Requests, "requests"),
         (Capability::Stats, "stats"),
+        (Capability::Shelfmark, "shelfmark"),
+        (Capability::Ytdl, "ytdl"),
     ];
 
     let segments = ORDER
@@ -118,12 +124,21 @@ pub fn capability_digest() -> Option<String> {
 }
 
 pub fn action_allowed_for_kind(action: &str, kind: ServiceKind) -> bool {
+    if kind == ServiceKind::Ytdl
+        && matches!(
+            action,
+            "api_get" | "api_post" | "api_put" | "api_delete" | "op"
+        )
+    {
+        return false;
+    }
     is_infra_action(action)
         || curated_command(action).is_some_and(|command| command.capability == kind.capability())
 }
 
 pub fn valid_actions_for_kind(kind: ServiceKind) -> Vec<&'static str> {
     let mut names = action_names();
+    names.retain(|action| action_allowed_for_kind(action, kind));
     names.extend(
         curated_commands()
             .iter()

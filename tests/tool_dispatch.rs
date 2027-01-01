@@ -312,3 +312,32 @@ async fn snippet_save_run_delete_follow_the_mcp_dispatch_lifecycle() {
     .expect("snippet_delete should dispatch");
     assert_eq!(deleted["deleted"], true);
 }
+
+#[tokio::test]
+async fn shelfmark_dispatch_rejects_wrong_kind_before_upstream() {
+    let state = loopback_state();
+    let error =
+        execute_tool_without_peer_for_test(&state, "sonarr", json!({"action":"shelfmark_stats"}))
+            .await
+            .unwrap_err();
+    assert!(error.to_string().contains("not valid"), "{error}");
+}
+
+#[test]
+fn shelfmark_and_ytdl_commands_have_explicit_read_write_scopes() {
+    use yarr::{action_is_destructive, required_scope_for_action};
+    assert_eq!(
+        required_scope_for_action("shelfmark_search"),
+        Some("yarr:read")
+    );
+    assert_eq!(
+        required_scope_for_action("shelfmark_cancel"),
+        Some("yarr:write")
+    );
+    assert!(action_is_destructive("shelfmark_cancel"));
+    assert_eq!(required_scope_for_action("ytdl_probe"), Some("yarr:read"));
+    assert_eq!(
+        required_scope_for_action("ytdl_download"),
+        Some("yarr:write")
+    );
+}

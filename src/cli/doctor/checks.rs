@@ -178,6 +178,7 @@ pub fn check_service_url(service_name: &str, base_url: &str) -> DoctorCheck {
         // can embed credentials in userinfo (`http://user:pass@host`) or a token in
         // the query string. This detail is printed verbatim, including under `--json`.
         let display = match url::Url::parse(base_url) {
+            Ok(u) if u.scheme() == "stdio" => "<local stdio executable>".into(),
             Ok(u) => match u.host_str() {
                 Some(host) => match u.port() {
                     Some(port) => format!("{}://{host}:{port}", u.scheme()),

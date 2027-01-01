@@ -5,8 +5,8 @@ use super::*;
 use std::str::FromStr;
 
 #[test]
-fn service_kind_all_has_11_entries() {
-    assert_eq!(ServiceKind::ALL.len(), 11);
+fn service_kind_all_has_13_entries() {
+    assert_eq!(ServiceKind::ALL.len(), 13);
 }
 
 /// Golden-value pin for every kind's `as_str` + `default_status_path`. Guards the
@@ -27,6 +27,8 @@ fn kind_rows_pin_exact_values() {
         (ServiceKind::Overseerr, "overseerr", "/api/v1/status"),
         (ServiceKind::Bazarr, "bazarr", "/api/system/status"),
         (ServiceKind::Tracearr, "tracearr", "/health"),
+        (ServiceKind::Shelfmark, "shelfmark", "/api/health"),
+        (ServiceKind::Ytdl, "ytdl", ""),
         (ServiceKind::Sabnzbd, "sabnzbd", "/api?mode=version"),
         (
             ServiceKind::Qbittorrent,
@@ -104,10 +106,14 @@ fn resolve_data_dir_uses_legacy_rustarr_home_when_yarr_home_is_absent() {
 #[test]
 fn all_kinds_match_kind_rows_table() {
     // Every kind in ALL must round-trip through the declarative table without
-    // panicking and yield a non-empty status path — guards table/enum drift.
+    // panicking and yield an appropriate status path — guards table/enum drift.
     for kind in ServiceKind::ALL {
         assert!(!kind.as_str().is_empty());
-        assert!(kind.default_status_path().starts_with('/'));
+        if kind == ServiceKind::Ytdl {
+            assert!(kind.default_status_path().is_empty());
+        } else {
+            assert!(kind.default_status_path().starts_with('/'));
+        }
     }
 }
 
