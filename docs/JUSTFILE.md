@@ -72,18 +72,6 @@ current list.
 | `just test-mcporter` | Run live MCP integration tests. |
 | `just repair` | Rebuild and restart via systemd or Docker when available. |
 
-## Unraid distribution recipes
-
-| Recipe | Purpose |
-|---|---|
-| `just unraid-test` | Run lifecycle, updater, classic install/API loader, package, workflow, and negative contracts. |
-| `just unraid-build VERSION BUILD` | Build and verify the deterministic classic `.txz`. |
-| `just unraid-release-check` | Verify committed package, manifest, `.plg`, workflow, and release identity. |
-
-These recipes are manual/CI release gates, not pre-commit hooks. The package
-build requires the exact checksummed upstream native release assets and must
-remain byte-identical across the CI umasks.
-
 ## Plugin and xtask recipes
 
 | Recipe | Purpose |

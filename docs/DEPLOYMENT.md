@@ -16,7 +16,6 @@ upstream_refs:
   - "docker-compose.prod.yml"
   - ".github/workflows/release.yml"
   - "install.sh"
-  - "unraid-plugin/README.md"
 last_reviewed: "2026-07-27"
 ---
 
@@ -45,7 +44,7 @@ and the command parser for supported flags.
 | Contributor checkout | `cargo build --release --locked` | Uses committed Rust lockfile |
 | Node-managed client | Exact `@dinglebear/yarr@VERSION` | Use only after `npm view` proves that exact version exists |
 | Container | Immutable GHCR digest | Never deploy mutable `latest` as rollback state |
-| Unraid | Classic `.plg` package | Independent checksummed `unraid-vVERSION-BUILD` release |
+| Unraid | Docker container | Use the same verified GHCR image and container configuration |
 
 ### Native installer
 
@@ -73,18 +72,6 @@ the native binary instead.
 cargo build --release --locked
 install -m 755 target/release/yarr "$HOME/.local/bin/yarr"
 ```
-
-### Unraid
-
-Install this URL under **Plugins > Install Plugin**:
-
-```text
-https://raw.githubusercontent.com/dinglebear-ai/yarr/main/unraid-plugin/yarr.plg
-```
-
-The Unraid distribution embeds the native runtime and does not depend on the
-npm launcher. Its persistence, auth, GraphQL, update, rollback, and release
-contracts are documented in the [Unraid operator guide](../unraid-plugin/README.md).
 
 ## Configuration preflight
 
@@ -206,7 +193,7 @@ If GitHub is public while npm is absent, the normal invariant is already
 broken. Preserve evidence, do not publish another version or move the tag, and
 follow [partial-release.md](runbooks/partial-release.md). Changing a public
 release back to draft or publishing npm requires explicit release-operator
-authorization. The Unraid package release remains independent.
+authorization.
 
 ## Deployment evidence
 

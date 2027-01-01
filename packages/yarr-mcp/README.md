@@ -20,7 +20,6 @@ kinds it knows about, and only does what you or your agent ask it to do.
 - [Naming](#naming)
 - [Capabilities And Boundaries](#capabilities-and-boundaries)
 - [Install](#install)
-- [Unraid Plugin](#unraid-plugin)
 - [Quickstart](#quickstart)
 - [Client Configuration](#client-configuration)
 - [Runtime Surfaces](#runtime-surfaces)
@@ -114,28 +113,7 @@ npm i -g "@dinglebear/yarr@${YARR_VERSION}"
 Never use an unpinned `npx @dinglebear/yarr` or `@latest` in an MCP manifest: npm may
 still point at an older launcher after a partial release. If the exact version
 does not resolve, use the native installer, a verified release archive, a source
-build, or the independent Unraid package instead of loosening the pin.
-
-## Unraid Plugin
-
-The coordinated Unraid distribution lives under
-[`unraid-plugin/`](https://github.com/dinglebear-ai/yarr/tree/main/unraid-plugin). It combines the classic `.plg`
-installer and privileged service lifecycle, an external NestJS GraphQL
-extension, and Vue settings/dashboard custom elements.
-
-Install the plugin URL from Unraid's **Plugins > Install Plugin** page:
-
-```text
-https://raw.githubusercontent.com/dinglebear-ai/yarr/main/unraid-plugin/yarr.plg
-```
-
-Fresh installs bind Yarr to loopback. LAN or custom-address binding is rejected
-until authentication is configured; Tailscale Serve is the supported
-tailnet-only option. Service credentials stay in server-side boot
-configuration and are never returned to the browser. See the
-[Unraid operator and release guide](https://github.com/dinglebear-ai/yarr/blob/main/unraid-plugin/README.md) for persistence,
-discovery, updates, rollback, uninstall retention, troubleshooting, and
-release gates.
+build, or the Docker distribution instead of loosening the pin.
 
 ## Quickstart
 
@@ -258,7 +236,7 @@ calls; a raw one-shot `tools/call` is not a complete MCP session.
 | MCP | Required | One default `yarr` Code Mode tool over the whole fleet |
 | CLI | Required | Scriptable parity surface for debugging and automation |
 | REST | Not shipped | Upstream-client servers do not expose a local REST action API |
-| Web | Core: not shipped | The core server has no embedded UI; the classic Unraid distribution ships a separate settings/dashboard web surface |
+| Web | Not shipped | The server has no embedded UI; use an MCP client or the CLI |
 
 Set `YARR_MCP_TOOL_MODE=flat` to advertise one action-dispatched MCP tool per
 configured service instead of the single Code Mode tool. That mode is useful
@@ -727,7 +705,7 @@ The source of truth docs split is:
 - `docs/API.md` covers action contracts and Code Mode call shape.
 - `docs/CONFIG.md`, `docs/ENV.md`, and `docs/AUTH.md` cover configuration,
   environment variables, auth states, and tool modes.
-- `docs/QUICKSTART.md` covers native, source, exact-version npm, and Unraid
+- `docs/QUICKSTART.md` covers native, source, and exact-version npm
   first-run paths.
 - `docs/MCP_SCHEMA.md` and `docs/TOOLS_ACTIONS_ENDPOINTS.md` are checked
   schema/action references.
@@ -738,8 +716,6 @@ The source of truth docs split is:
 - `docs/PATTERNS.md` holds conventions shared across the RMCP server family.
 - `docs/PLUGINS.md`, `plugins/README.md`, and `plugins/yarr/README.md` cover
   marketplace packaging and launcher availability.
-- `unraid-plugin/README.md` is the operator, API, recovery, verification, and
-  release guide for the classic Unraid distribution.
 - `CLAUDE.md` holds repo-local agent memory and the "How to add an action"
   checklist.
 
