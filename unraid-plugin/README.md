@@ -134,7 +134,7 @@ after manual file edits; the browser warning is not the security control.
 
 ## Credentials and service import
 
-Each Sonarr, Radarr, Prowlarr, Tautulli, Seerr, Bazarr, Tracearr, SABnzbd,
+Each Sonarr, Radarr, Prowlarr, Tautulli, Overseerr, Bazarr, Tracearr, SABnzbd,
 qBittorrent, Plex, and Jellyfin credential is stored independently in:
 
 ```text

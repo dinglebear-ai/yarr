@@ -8,17 +8,13 @@ exports.SERVICE_CATALOG = [
     service("radarr", "Radarr", 7878, ["radarr"], [], [], ["RADARR_API_KEY", "RADARR_APIKEY"], []),
     service("prowlarr", "Prowlarr", 9696, ["prowlarr"], [], [], ["PROWLARR_API_KEY", "PROWLARR_APIKEY"], []),
     service("tautulli", "Tautulli", 8181, ["tautulli"], [], [], ["TAUTULLI_API_KEY", "TAUTULLI_APIKEY"], []),
-    service("seerr", "Seerr", 5055, ["seerr"], [], [], ["SEERR_API_KEY", "SEERR_APIKEY"], []),
+    service("overseerr", "Overseerr", 5055, ["overseerr"], [], [], ["OVERSEERR_API_KEY", "OVERSEERR_APIKEY"], []),
     service("bazarr", "Bazarr", 6767, ["bazarr"], [], [], ["BAZARR_API_KEY", "BAZARR_APIKEY"], []),
-    service("tracearr", "Tracearr", 3000, ["tracearr"], [], [], ["TRACEARR_API_KEY"], []),
+    service("tracearr", "Tracearr", 3000, ["tracearr"], [], [], [], []),
     service("sabnzbd", "SABnzbd", 8080, ["sabnzbd", "sab"], [], [], ["SABNZBD_API_KEY", "SABNZBD_APIKEY"], []),
     service("qbittorrent", "qBittorrent", 8080, ["qbittorrent", "qbit"], ["QBITTORRENT_USERNAME", "QBIT_USERNAME"], ["QBITTORRENT_PASSWORD", "QBIT_PASSWORD"], [], []),
     service("plex", "Plex", 32400, ["plex", "plexmediaserver"], [], [], ["PLEX_TOKEN"], []),
     service("jellyfin", "Jellyfin", 8096, ["jellyfin"], [], [], ["JELLYFIN_API_KEY", "JELLYFIN_APIKEY"], []),
-    service("shelfmark", "Shelfmark", 8084, ["shelfmark"], [], [], ["SHELFMARK_API_KEY"], []),
-    service("metube", "MeTube", 8081, ["metube"], [], [], ["METUBE_TOKEN"], []),
-    service("audiobookshelf", "Audiobookshelf", 80, ["audiobookshelf"], [], [], ["AUDIOBOOKSHELF_TOKEN"], []),
-    service("silo", "Silo (Jellyfin compatibility)", null, ["silo"], [], [], ["SILO_TOKEN"], []),
 ];
 const YARR_CONTROL_PUBLIC_EXTRA_KEYS = [
     "YARR_MCP_ALLOWED_HOSTS",
@@ -101,7 +97,7 @@ function service(id, displayName, defaultPort, containerHints, usernameAliases, 
             ? [`YARR_${prefix}_PASSWORD`, ...passwordAliases]
             : [],
         apiKeyKeys: apiKeyAliases.length > 0
-            ? [["plex", "metube", "audiobookshelf", "silo"].includes(id) ? `YARR_${prefix}_TOKEN` : `YARR_${prefix}_API_KEY`, ...apiKeyAliases]
+            ? [id === "plex" ? "YARR_PLEX_TOKEN" : `YARR_${prefix}_API_KEY`, ...apiKeyAliases]
             : [],
         publicExtraKeys,
         defaultPort,

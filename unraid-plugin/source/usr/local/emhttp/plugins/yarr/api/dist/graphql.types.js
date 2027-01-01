@@ -16,8 +16,8 @@ const graphql_1 = require("@nestjs/graphql");
 const update_service_1 = require("./update.service");
 exports.MAX_IMPORT_TEXT_LENGTH = 256 * 1024;
 const SERVICE_IDS = [
-    "sonarr", "radarr", "prowlarr", "tautulli", "seerr", "bazarr", "tracearr",
-    "sabnzbd", "qbittorrent", "plex", "jellyfin", "shelfmark", "metube", "audiobookshelf", "silo",
+    "sonarr", "radarr", "prowlarr", "tautulli", "overseerr", "bazarr", "tracearr",
+    "sabnzbd", "qbittorrent", "plex", "jellyfin",
 ];
 const OPAQUE_ID_LENGTH = 32;
 const SERVICE_ID_MIN_LENGTH = 4;

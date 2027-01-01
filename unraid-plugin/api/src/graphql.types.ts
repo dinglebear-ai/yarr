@@ -23,8 +23,8 @@ import { UpdateOperation, UpdateOutcome } from "./update.service";
 
 export const MAX_IMPORT_TEXT_LENGTH = 256 * 1024;
 const SERVICE_IDS = [
-  "sonarr", "radarr", "prowlarr", "tautulli", "seerr", "bazarr", "tracearr",
-  "sabnzbd", "qbittorrent", "plex", "jellyfin", "shelfmark", "metube", "audiobookshelf", "silo",
+  "sonarr", "radarr", "prowlarr", "tautulli", "overseerr", "bazarr", "tracearr",
+  "sabnzbd", "qbittorrent", "plex", "jellyfin",
 ] as const;
 const OPAQUE_ID_LENGTH = 32;
 const SERVICE_ID_MIN_LENGTH = 4;

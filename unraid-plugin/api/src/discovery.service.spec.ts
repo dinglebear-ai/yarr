@@ -433,7 +433,7 @@ describe("DiscoveryService", () => {
   });
 
   it("enforces aggregate byte bounds again while re-inspecting selected apply candidates", async () => {
-    const serviceIds = ["sonarr", "radarr", "prowlarr", "tautulli", "seerr"];
+    const serviceIds = ["sonarr", "radarr", "prowlarr", "tautulli", "overseerr"];
     let applying = false;
     const details = Object.fromEntries(serviceIds.map((serviceId) => [
       serviceId,

@@ -329,17 +329,3 @@ describe("Yarr configuration codec", () => {
     expect(merged.env.values.YARR_SONARR_API_KEY).toBe("sonarr-private");
   });
 });
-
-describe("new service credentials", () => {
-  it("stores Tracearr API keys and token-based service credentials in the canonical env names", () => {
-    const current = {plugin: codec.parsePluginConfig(pluginConfig), env: codec.parseYarrEnvironment("")};
-    const merged = codec.mergeConfigInput(current, {services: [
-      { service:"tracearr", apiKey:{kind:"set",value:"fixture-trace"} },
-      { service:"metube", apiKey:{kind:"set",value:"fixture-metube"} },
-      { service:"audiobookshelf", apiKey:{kind:"set",value:"fixture-abs"} },
-      { service:"silo", apiKey:{kind:"set",value:"fixture-silo"} },
-    ]});
-    expect(merged.env.values).toMatchObject({YARR_TRACEARR_API_KEY:"fixture-trace",YARR_METUBE_TOKEN:"fixture-metube",YARR_AUDIOBOOKSHELF_TOKEN:"fixture-abs",YARR_SILO_TOKEN:"fixture-silo"});
-    expect(JSON.stringify(codec.toPublicConfig(merged.plugin, merged.env))).not.toContain("fixture-");
-  });
-});
