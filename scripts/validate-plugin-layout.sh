@@ -66,7 +66,7 @@ check "Codex plugin manifest is valid JSON" "jq empty '${CODEX_PLUGIN_JSON}'"
 check "Codex plugin name is yarr-mcp" "test \"\$(jq -er '.name' '${CODEX_PLUGIN_JSON}')\" = 'yarr-mcp'"
 check "Codex plugin has no version field" "test \"\$(jq -er 'has(\"version\")' '${CODEX_PLUGIN_JSON}')\" = 'false'"
 check "Codex loads the local MCP manifest" "jq -er '.mcpServers == \"./mcp.json\"' '${CODEX_PLUGIN_JSON}'"
-check "Codex runs native yarr" "jq -er '.mcpServers.yarr == {command: \"yarr\", args: [\"mcp\"]}' '${PLUGIN_ROOT}/mcp.json'"
+check "Codex uses pinned npm launcher" "jq -er --arg spec '${EXPECTED_LAUNCHER}' '.mcpServers.yarr == {command: \"npx\", args: [\"-y\", \$spec, \"mcp\"]}' '${PLUGIN_ROOT}/mcp.json'"
 check "Codex plugin points to skills directory" "test \"\$(jq -er '.skills' '${CODEX_PLUGIN_JSON}')\" = './skills/'"
 
 check "Gemini extension manifest exists" "test -f '${GEMINI_EXTENSION_JSON}'"

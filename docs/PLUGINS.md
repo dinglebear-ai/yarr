@@ -37,8 +37,8 @@ per-service helpers when MCP is not the selected path.
 
 ## Full Yarr plugin
 
-Codex reads `plugins/yarr/mcp.json` and runs `yarr mcp` from PATH. Configure your local binary first. Claude uses `plugins/yarr/.mcp.json`; Gemini carries the equivalent
-`mcpServers` block in `plugins/yarr/gemini-extension.json`. Claude and Gemini start
+Codex reads `plugins/yarr/mcp.json` and uses local Yarr configuration without Claude substitutions. Claude uses `plugins/yarr/.mcp.json`; Gemini carries the equivalent
+`mcpServers` block in `plugins/yarr/gemini-extension.json`. All three start
 stdio through the same exact launcher specification:
 
 ```json

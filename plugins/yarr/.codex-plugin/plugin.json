@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Yarr",
     "shortDescription": "One tool surface for the *arr media fleet",
-    "longDescription": "Manage media services, including Seerr, Plex, Jellyfin, MeTube, Shelfmark, Silo and Audiobookshelf, through Yarr. Use the configured local yarr binary and discover available operations before requesting changes.",
+    "longDescription": "Manage media services, including Seerr, Plex, Jellyfin, MeTube, Shelfmark, Silo and Audiobookshelf, through Yarr. Use the pinned npm launcher and discover available operations before requesting changes.",
     "developerName": "Jacob Magar",
     "category": "Infrastructure",
     "capabilities": [

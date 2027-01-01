@@ -33,6 +33,7 @@ jobs:
         uses: ./.github/actions/setup-rust-kache
         with:
           toolchain: "1.99.1"
+          s3-endpoint: ${{ vars.KACHE_S3_ENDPOINT }}
 
       - name: cargo check (MSRV)
         run: cargo check --all-targets --locked

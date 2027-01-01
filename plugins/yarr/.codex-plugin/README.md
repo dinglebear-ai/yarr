@@ -1,7 +1,7 @@
 # Codex Plugin Manifest
 
 This directory contains the Codex manifest for the Yarr MCP plugin. It is the
-Codex sibling of `../.claude-plugin/plugin.json` and uses `../mcp.json`. Install yarr on PATH and configure it before starting Codex. This launcher does not require Claude user settings.
+Codex sibling of `../.claude-plugin/plugin.json` and uses `../mcp.json`. Install Node.js and configure your services before starting Codex. The pinned npm launcher supplies Yarr. This launcher does not require Claude user settings.
 
 Keep these files aligned when editing plugin metadata:
 

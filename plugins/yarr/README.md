@@ -22,7 +22,7 @@ plugins/yarr/
 
 ## Platform manifests
 
-Codex runs `yarr mcp` on PATH with your normal local configuration. Claude Code and Gemini use the pinned
+Codex uses your normal local configuration. All three platforms use the pinned
 `@dinglebear/yarr@3.0.0` npm launcher. No Linux-only binary is committed. Claude Code reads `.mcp.json`; Gemini CLI declares the equivalent block inline in
 `gemini-extension.json`. All three share the same `skills/` directory.
 
