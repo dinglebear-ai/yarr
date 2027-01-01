@@ -50,7 +50,7 @@ service actions remain: `service_status`, `api_get`, `api_post`, `api_put`,
 `api_delete`, `help`.
 
 The fleet kinds are `sonarr`, `radarr`, `prowlarr`, `seerr`, `tautulli`,
-`plex`, `tracearr`, `sabnzbd`, `qbittorrent`, `jellyfin`, and `bazarr`.
+`plex`, `tracearr`, `sabnzbd`, `qbittorrent`, `jellyfin`, `bazarr`, `silo`, `shelfmark`, `metube`, and `audiobookshelf`.
 
 ---
 
@@ -70,10 +70,10 @@ async () => {
 ### Per-service callables (Tier 2)
 
 Every example below is a `yarr({ code })` call — `code` is one async arrow fn.
-For the 6 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex)
-prefer the **generated callables** (full upstream API); fall back to
-`api.<service>.get/post/...(path, body)` for anything not covered and for the
-doc-based services (tautulli/sabnzbd/qbittorrent/bazarr/tracearr). Run
+For spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex and the
+Silo compatibility subset), prefer the **generated callables**. Other services
+provide reviewed curated operations. Raw passthrough is limited by each service's
+path allowlist; omitted operations are not implicitly safe to invoke directly. Run
 `codemode.search("...")` to find the exact callable + signature, and
 `codemode.describe("sonarr.SeriesResource")` for a response type.
 
@@ -182,16 +182,18 @@ async () => ({
 
 3. **There is no caller-supplied confirm parameter.** Direct trusted CLI writes
    run immediately. On MCP, every inner Code Mode call is independently
-   reauthorized, and destructive deletes (DELETE ops, `api_delete`, curated
-   deletes like `download_remove`) require a real interactive elicitation prompt.
-   Missing elicitation capability, cancellation, timeout, or refusal fails closed.
+   reauthorized, and destructive operations require confirmation by default (including classified
+   non-DELETE methods). Missing confirmation capability, cancellation, timeout, or
+   refusal fails closed. An operator may explicitly disable these prompts on a
+   trusted server; do not assume prompts are disabled.
 
 4. **Never include credentials in `path`.** Configured service credentials live in
    server environment variables; the server injects auth automatically. Do not
    append `?apikey=...` or `&X-Api-Key=...`.
 
 5. **`service` names are exact.** Use `sonarr`, `radarr`, `prowlarr`, `tautulli`,
-   `seerr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`, `bazarr`, `tracearr`.
+   `seerr`, `sabnzbd`, `qbittorrent`, `plex`, `jellyfin`, `bazarr`, `tracearr`,
+   `silo`, `shelfmark`, `metube`, and `audiobookshelf`.
    An unknown name returns a structured `unknown_service` error listing the
    configured names.
 

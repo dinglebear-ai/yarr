@@ -13,7 +13,7 @@ Rust MCP and CLI server for a media automation fleet. It wraps **15 service kind
 | Service port | `40070` (`YARR_MCP_PORT`) |
 | npm launcher | `@dinglebear/yarr@<Cargo version>`, pinned — never `latest` |
 
-The MCP surface is a single `yarr` tool that runs Code Mode (the `codemode` action). The 6 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex) are reached through **generated** per-service callables (from vendored OpenAPI specs); download/stats/subtitles/trace keep curated commands; every service also has `service_status` + the `api_get/post/put/delete` generic passthrough. Services are declared via `YARR_SERVICES` plus per-service env (see Environment variables).
+The MCP surface is a single `yarr` tool that runs Code Mode (the `codemode` action). The 7 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex/silo) are reached through **generated** per-service callables (from vendored OpenAPI specs); download/stats/subtitles/trace keep curated commands; every service also has `service_status` + the `api_get/post/put/delete` generic passthrough. Services are declared via `YARR_SERVICES` plus per-service env (see Environment variables).
 
 Yarr explicitly owns the MCP revisions it advertises in `SUPPORTED_PROTOCOL_VERSIONS`; never replace that with `rmcp::ProtocolVersion::KNOWN_VERSIONS`, because an SDK update must not silently opt the server into a new protocol contract. For `2026-07-28`, Streamable HTTP is stateless and destructive confirmation uses SEP-2322 MRTR: direct calls and nested Code Mode return `InputRequiredResult`, bind opaque one-time `requestState` to the authenticated caller and exact destructive target occurrences, then consume it before dispatch. Code Mode first runs a side-effect-free preflight with real reads so destructive targets are known before the real script executes. Pre-`2026-07-28` peers retain legacy elicitation when the connected peer supports it; otherwise destructive calls fail closed.
 
@@ -41,14 +41,14 @@ Yarr explicitly owns the MCP revisions it advertises in `SUPPORTED_PROTOCOL_VERS
 | File | Role |
 |------|------|
 | `src/app.rs` | `YarrService` — business-layer facade; `execute_service_action` shared dispatch entry |
-| `src/app/openapi_ops.rs` + `app/openapi_ops/` | Generated-operation executor: one `(service, op, args)` → upstream request for the 6 spec-backed kinds (sonarr/radarr/prowlarr/seerr/jellyfin/plex). No per-op code — see `src/openapi*` |
+| `src/app/openapi_ops.rs` + `app/openapi_ops/` | Generated-operation executor: one `(service, op, args)` → upstream request for the 7 spec-backed kinds (sonarr/radarr/prowlarr/seerr/jellyfin/plex/silo). No per-op code — see `src/openapi*` |
 | `src/app/download.rs` + `app/download/{sab,qbit}.rs` | DownloadClient — per-client implementations (SAB query API, qBittorrent v2 REST/cookie) |
 | `src/app/stats.rs` | Stats (tautulli) activity/history/users/libraries plus maintenance writes, all run immediately (`delete_image_cache` is destructive — elicited on MCP); `{response}` envelope unwrap |
 | `src/app/subtitles.rs` | Bazarr subtitle status, inventory, wanted, provider, and language reads |
 | `src/app/trace.rs` | Tracearr health, analytics, streams, users, violations, history, and elicited stream termination |
 | `src/app/codemode_{runtime,dispatch,artifacts,snippets}.rs` | Bounded Code Mode orchestration, independently authorized inner dispatch, quota-managed artifacts, and atomic snippet lifecycle |
 
-The 6 spec-backed kinds have **no hand-written app modules** (the old `arr`/`indexer`/
+The generated operations have no per-operation handwritten modules; portable adapters are separate. The former services have **no hand-written per-operation app modules** (the old `arr`/`indexer`/
 `media_server`/`requests` capability handlers were removed) — their entire API is
 generated. The four doc-backed capabilities keep curated commands: `download`
 (sabnzbd/qbittorrent), `stats` (tautulli), `subtitles` (bazarr), and `trace`
@@ -56,8 +56,8 @@ generated. The four doc-backed capabilities keep curated commands: `download`
 
 **Generated OpenAPI surface (`src/openapi*` + `specs/`)**
 
-The 6 spec-backed services are generated from the vendored OpenAPI specs under
-`specs/` by `cargo xtask gen-openapi` — 1,352 supported operations + 808 component types
+The 7 spec-backed services are generated from the vendored OpenAPI specs under
+`specs/` by `cargo xtask gen-openapi` — see generated endpoint matrix for supported and omitted operations and type catalog
 total. Inside Code Mode they are per-service callables (`sonarr.get_series()`,
 `radarr.post_movie({body})`, …) dispatched through the `op` action; component types
 are surfaced via `codemode.describe`.
@@ -70,7 +70,7 @@ are surfaced via `codemode.describe`.
 
 **Code Mode (`src/codemode*` + `src/app/codemode.rs`)**
 
-Run a JS async arrow fn that calls yarr actions — port of lab's gateway Code Mode. The `codemode` action (the single MCP `yarr` tool) / `yarr codemode --code|--file` (CLI) take a `code` string; the script gets **per-service callables `<service>.<verb>(params)`** with the service baked in (generated OpenAPI operations for the 6 spec-backed kinds via the `op` action, curated commands for download/stats/subtitles/trace), a typed `api.<service>.get/post/put/delete(path, body)` client, `callTool(action, params)` escape hatch, `codemode.search`/`describe` discovery, `codemode.run(name, input)`/`codemode.snippets()`, and `writeArtifact(path, content, options?)`. Returns `{result, calls, logs, artifacts, artifactsRunId?}`. Engine is in-process QuickJS via `rquickjs` (no wasmtime/subprocess), with four concurrent runtimes, a 500 ms admission timeout, and a 30 s absolute deadline. It runs on a `spawn_blocking` thread; `callTool`/`writeArtifact`/the internal embed bridge are synchronous native fns that block on a channel round-trip to the async dispatcher, so JS `async`/`await` is driven by a microtask pump. Requires `yarr:write`. Every inner action is independently reauthorized; destructive inner calls require MCP elicitation and fail closed when the peer cannot elicit. Direct trusted CLI execution has no elicitation channel. `YarrService.data_dir` (set from `resolve_data_dir()` in main.rs/cli.rs) roots both quota-managed artifacts and the atomic snippet store; `None` disables both.
+Run a JS async arrow fn that calls yarr actions — port of lab's gateway Code Mode. The `codemode` action (the single MCP `yarr` tool) / `yarr codemode --code|--file` (CLI) take a `code` string; the script gets **per-service callables `<service>.<verb>(params)`** with the service baked in (generated OpenAPI operations for the 7 spec-backed kinds via the `op` action, curated commands for download/stats/subtitles/trace), a typed `api.<service>.get/post/put/delete(path, body)` client, `callTool(action, params)` escape hatch, `codemode.search`/`describe` discovery, `codemode.run(name, input)`/`codemode.snippets()`, and `writeArtifact(path, content, options?)`. Returns `{result, calls, logs, artifacts, artifactsRunId?}`. Engine is in-process QuickJS via `rquickjs` (no wasmtime/subprocess), with four concurrent runtimes, a 500 ms admission timeout, and a 30 s absolute deadline. It runs on a `spawn_blocking` thread; `callTool`/`writeArtifact`/the internal embed bridge are synchronous native fns that block on a channel round-trip to the async dispatcher, so JS `async`/`await` is driven by a microtask pump. Requires `yarr:write`. Every inner action is independently reauthorized; destructive inner calls require MCP elicitation and fail closed when the peer cannot elicit. Direct trusted CLI execution has no elicitation channel. `YarrService.data_dir` (set from `resolve_data_dir()` in main.rs/cli.rs) roots both quota-managed artifacts and the atomic snippet store; `None` disables both.
 
 `codemode.search` is lexical (token/substring) by default. Setting `YARR_CODEMODE_TEI_URL` blends in a semantic-similarity score (see `src/codemode/semantic.rs`) computed via a TEI (Text Embeddings Inference) server, so a query sharing no tokens with the right catalog entry (a synonym) can still surface it. Unset by default (no network call ever attempted); fails open to today's lexical-only ranking on any TEI error/timeout/cooldown. Catalog embeddings are computed lazily on first use and cached for the process's lifetime on `YarrService.semantic_cache` (`Arc<SemanticCache>`, shared across every clone).
 
@@ -81,14 +81,14 @@ Run a JS async arrow fn that calls yarr actions — port of lab's gateway Code M
 | `src/codemode/proxy.rs` | Cached preamble builder — `callTool`, `console`, `__yarrRun`, per-service generated/curated callables, `api.<service>`, and discovery/snippet helpers |
 | `src/codemode/semantic.rs` | `SemanticCache` (catalog-embedding cache + failure cooldown) and `semantic_scores(cache, tei_url, catalog, query)` — the TEI HTTP client + cosine-similarity ranking behind `codemode.search`'s blend. Fails open, always |
 | `src/codemode/catalog.rs` | Registry-derived discovery catalog (`catalog_json()`), one entry per action — name/kind/scope/destructive/required_params/capability/allowed_kinds |
-| `src/codemode/dts.rs` | JsonSchema→TypeScript converter for the **5 doc-based** `src/models` contracts → `service.TypeName` entries; `type_catalog_json_for(services)` MERGES these with the **generated** TS for the 6 spec-backed kinds, injected as `__codemodeTypes` and surfaced ON DEMAND via `codemode.describe`/`search` (configured-service-scoped) |
+| `src/codemode/dts.rs` | JsonSchema→TypeScript converter for the **5 doc-based** `src/models` contracts → `service.TypeName` entries; `type_catalog_json_for(services)` MERGES these with the **generated** TS for the 7 spec-backed kinds, injected as `__codemodeTypes` and surfaced ON DEMAND via `codemode.describe`/`search` (configured-service-scoped) |
 | `src/codemode/artifact.rs` | Pure fail-closed artifact-path validation (`validate_artifact_path`, `resolve_under_root`) + content-type inference |
 | `src/codemode/store.rs` | Snippet store: `validate_snippet_name` (allowlist), `list`/`save`/`load_source`/`delete` under `<data_dir>/codemode/snippets` |
 | `src/app/codemode.rs` | `YarrService::run_script` (shared executor; `codemode` = `run_script(code,None,false)`), dual-channel drain loop (calls + artifacts), `codemode_dispatch` (boxed recursion; refuses self/`snippet_run`-in-snippet — destructive actions dispatch normally), `snippet_list/save/run/delete`, `write_codemode_artifact` |
 
 **Typed upstream contracts (`src/models*`)** — the **5 doc-based** services only
 
-The 6 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex) no longer
+The 7 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex/silo) no longer
 have hand-written models — their types are **generated** from `specs/` into
 `src/openapi/generated/` (see Generated OpenAPI surface above). The 5 doc-based
 services (no machine-readable spec) keep hand-modeled `Debug/Clone/PartialEq/Serialize/
@@ -184,7 +184,7 @@ If you find yourself computing, filtering, transforming, or validating data in `
 
 ## How to add an action (checklist)
 
-New surface for the 6 spec-backed services is added by **regenerating** from the
+New surface for the 7 spec-backed services is added by **regenerating** from the
 specs (`cargo xtask gen-openapi`), not hand-written. Curated commands remain only for
 the doc-based download/stats/subtitles/trace capabilities (descriptor-table driven). The generic
 `ACTION_SPECS` set (`service_status`, `api_get/post/put/delete`, `help`, `codemode`,
@@ -345,7 +345,7 @@ Grammar: the CLI is **service-grouped** (`yarr <service> <command> [flags]`).
 By default (`YARR_MCP_TOOL_MODE=codemode`) **the MCP surface is a single tool,
 `yarr`** (`schemas::yarr_tool()`), taking one `code` param — it dispatches the
 `codemode` action, and the whole fleet is reached inside the script via per-service
-callables `<service>.<verb>()` (generated ops for the 6 spec-backed kinds; curated
+callables `<service>.<verb>()` (generated ops for the 7 spec-backed kinds; curated
 for download/stats/subtitles/trace) plus `api.<service>`/`callTool` + `codemode.search`/`describe`.
 So the agent carries one tool schema, not one per service. Every action is still
 reachable (from inside `yarr`, and from the CLI); the per-service action dispatch
