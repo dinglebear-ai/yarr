@@ -28,8 +28,8 @@ endpoint mappings are rendered from `xtask/src/tool_docs/endpoints.rs`.
 
 There is one published MCP tool (`yarr`). The table below lists the service
 *kinds* a configured service can take — each kind's capability, upstream API
-prefix, and path allowlist (from `ServiceKind::descriptor()`). The 7 spec-backed
-kinds (sonarr/radarr/prowlarr/overseerr/seerr/jellyfin/plex) expose supported upstream
+prefix, and path allowlist (from `ServiceKind::descriptor()`). Spec-backed
+kinds expose supported upstream
 operations as generated operations, with explicit omissions in the matrix below;
 the rest keep curated commands and/or generic passthrough.
 
@@ -43,10 +43,14 @@ the rest keep curated commands and/or generic passthrough.
 | `seerr` | Requests | `/api/v1` | `/api/v1` |
 | `bazarr` | Subtitles | `/api` | `/api, /api/v2` |
 | `tracearr` | Trace | `/api/v1` | `/health, /api/v1, /api/v2/public` |
+| `shelfmark` | Shelfmark | `/api` | `/api/health, /api/stats` |
+| `metube` | Metube | `(none)` | `/version` |
+| `audiobookshelf` | Audiobookshelf | `/api` | `/status` |
 | `sabnzbd` | DownloadClient | `/api` | `/api, /api/v2` |
 | `qbittorrent` | DownloadClient | `/api/v2` | `/api/v2` |
 | `plex` | MediaServer | `(none)` | `/identity, /library, /status, /servers` |
 | `jellyfin` | MediaServer | `(none)` | `/System, /Items, /Users, /Library, /Sessions` |
+| `silo` | MediaServer | `(none)` | `/System/Info/Public, /Items, /UserViews, /Search/Hints, /UserItems/Resume, /Shows, /Sessions` |
 
 ## Action Schema Metadata
 
@@ -82,8 +86,7 @@ scraping prose:
 
 ## Generated Operations (spec-backed services)
 
-`sonarr`, `radarr`, `prowlarr`, `overseerr`, `seerr`, `jellyfin`, and `plex` are generated
-from their vendored OpenAPI specs (`cargo xtask gen-openapi` →
+The kinds listed below use generated operations from their OpenAPI specs (`cargo xtask gen-openapi` →
 `src/openapi/generated/`). Every supported spec operation becomes a per-service callable
 (`sonarr.get_series()`, `radarr.post_movie({ body })`) dispatched via the `op`
 action; unsupported rows are explicitly omitted below. There are no hand-written
@@ -95,12 +98,14 @@ client elicitation for DELETEs; clients without elicitation support fail closed.
 
 | Kind | Supported callables | Explicitly omitted operations |
 |---|---:|---|
-| `sonarr` | 233 | `get_by_path` (`GET /`): path parameter `path` has no matching placeholder |
-| `radarr` | 236 | `get_by_path` (`GET /`): path parameter `path` has no matching placeholder |
+| `sonarr` | 234 | `get_by_path` (`GET /`): path parameter `path` has no matching placeholder<br>`get_loggedout` (`GET /loggedout`): browser or identity provider flow<br>`get_login_sso` (`GET /login/sso`): browser or identity provider flow<br>`post_logout_backchannel` (`POST /logout/backchannel`): browser or identity provider flow<br>`post_reset_password` (`POST /reset-password`): browser or identity provider flow<br>`post_reset_password_request` (`POST /reset-password/request`): browser or identity provider flow |
+| `radarr` | 236 | `get_by_path` (`GET /`): path parameter `path` has no matching placeholder<br>`get_loggedout` (`GET /loggedout`): browser or identity provider flow<br>`get_login_sso` (`GET /login/sso`): browser or identity provider flow<br>`post_logout_backchannel` (`POST /logout/backchannel`): browser or identity provider flow |
 | `prowlarr` | 127 | `get_by_path` (`GET /`): path parameter `path` has no matching placeholder |
 | `overseerr` | 169 | `get_settings_plex_library` (`GET /api/v1/settings/plex/library`): parameter `enable` requires allowReserved serialization |
+| `seerr` | 217 | none |
 | `plex` | 341 | `accept_invite` (`PUT /api/invites/requests/{inviteId}`): alternate server (not local PMS)<br>`add_to_watchlist` (`POST /actions/addToWatchlist`): alternate server (not local PMS)<br>`add_user_webhook` (`POST /api/v2/user/webhooks`): alternate server (not local PMS)<br>`add_webhook` (`POST /webhooks`): alternate server (not local PMS)<br>`browse_filesystem` (`GET /services/browse`): server files outside media scope<br>`browse_filesystem_path` (`GET /services/browse/{base64path}`): server files outside media scope<br>`change_password` (`POST /users/password`): alternate server (not local PMS)<br>`claim_server` (`POST /myplex/claim`): Plex account management<br>`create_home_user` (`POST /home/users`): alternate server (not local PMS)<br>`create_legacy_pin` (`POST /pins.xml`): alternate server (not local PMS)<br>`create_o_auth_pin` (`POST /pins`): alternate server (not local PMS)<br>`delete_home_user` (`DELETE /home/users/{userId}`): alternate server (not local PMS)<br>`download_database_diagnostics` (`GET /diagnostics/databases`): server files outside media scope<br>`download_log_bundle` (`GET /diagnostics/logs`): server files outside media scope<br>`empty_trash_get` (`GET /library/sections/{sectionId}/emptyTrash`): GET can modify the library<br>`empty_trash_post` (`POST /library/sections/{sectionId}/emptyTrash`): use the existing PUT operation<br>`exchange_jwt_token` (`POST /auth/token`): alternate server (not local PMS)<br>`get_account_json` (`GET /users/account.json`): alternate server (not local PMS)<br>`get_account_xml` (`GET /users/account`): alternate server (not local PMS)<br>`get_auth_keys` (`GET /auth/keys`): alternate server (not local PMS)<br>`get_auth_nonce` (`GET /auth/nonce`): alternate server (not local PMS)<br>`get_claim_token` (`GET /claim/token.json`): alternate server (not local PMS)<br>`get_cloud_server` (`GET /cloud_server`): alternate server (not local PMS)<br>`get_features` (`GET /features`): alternate server (not local PMS)<br>`get_friends` (`GET /friends`): alternate server (not local PMS)<br>`get_geo_ip` (`GET /geoip`): alternate server (not local PMS)<br>`get_home` (`GET /home`): alternate server (not local PMS)<br>`get_home_users` (`GET /home/users`): alternate server (not local PMS)<br>`get_ip` (`GET /ip`): alternate server (not local PMS)<br>`get_legacy_resources` (`GET /api/resources`): alternate server (not local PMS)<br>`get_legacy_users` (`GET /api/users/`): alternate server (not local PMS)<br>`get_my_plex_account` (`GET /myplex/account`): Plex account management<br>`get_o_auth_pin` (`GET /pins/{pinId}`): alternate server (not local PMS)<br>`get_plex_downloads` (`GET /downloads/{channel}.json`): alternate server (not local PMS)<br>`get_progress` (`GET /:/progress`): GET can modify the library<br>`get_server_access_tokens` (`GET /server/access_tokens`): alternate server (not local PMS)<br>`get_server_details` (`GET /servers/{machineId}`): alternate server (not local PMS)<br>`get_server_resources` (`GET /resources`): alternate server (not local PMS)<br>`get_server_user_features` (`GET /server/users/features`): alternate server (not local PMS)<br>`get_token_details` (`GET /user`): alternate server (not local PMS)<br>`get_user_opt_outs` (`GET /user/{uuid}/settings/opt_outs`): alternate server (not local PMS)<br>`get_user_server` (`GET /server`): alternate server (not local PMS)<br>`get_user_webhooks` (`GET /api/v2/user/webhooks`): alternate server (not local PMS)<br>`get_users` (`GET /users`): alternate server (not local PMS)<br>`get_watchlist` (`GET /library/sections/watchlist/all`): alternate server (not local PMS)<br>`get_webhooks` (`GET /webhooks`): alternate server (not local PMS)<br>`get_websocket_notifications` (`GET /:/websockets/notifications`): requires a websocket<br>`link_o_auth_pin` (`PUT /pins/link`): alternate server (not local PMS)<br>`match_section_items` (`GET /library/sections/{sectionId}/match`): GET can modify the library<br>`optimize_library` (`GET /library/optimize`): GET can modify the library<br>`optimize_section` (`GET /library/sections/{sectionId}/optimize`): GET can modify the library<br>`ping` (`GET /ping`): alternate server (not local PMS)<br>`post_users_sign_in_data` (`POST /users/signin`): alternate server (not local PMS)<br>`refresh_section_get` (`GET /library/sections/{sectionId}/refresh`): GET can modify the library<br>`register_device_jwk` (`POST /auth/jwk`): alternate server (not local PMS)<br>`remove_from_watchlist` (`POST /actions/removeFromWatchlist`): alternate server (not local PMS)<br>`remove_share` (`DELETE /sharings/{userId}`): alternate server (not local PMS)<br>`search_discover` (`GET /library/search`): alternate server (not local PMS)<br>`share_server` (`POST /shared_servers`): alternate server (not local PMS)<br>`share_server_legacy` (`POST /servers/{machineId}/shared_servers`): alternate server (not local PMS)<br>`sign_out` (`DELETE /users/signout`): alternate server (not local PMS)<br>`switch_home_user` (`POST /home/users/{id}/switch`): alternate server (not local PMS)<br>`unmatch_section_items` (`GET /library/sections/{sectionId}/unmatch`): GET can modify the library<br>`update_home_user` (`PUT /home/users/{userId}`): alternate server (not local PMS)<br>`update_restricted_user` (`PUT /home/users/restricted/{userId}`): alternate server (not local PMS)<br>`update_share` (`PUT /sharings/{userId}`): alternate server (not local PMS)<br>`update_view_state_sync` (`PUT /user/view_state_sync`): alternate server (not local PMS) |
 | `jellyfin` | 346 | none |
+| `silo` | 12 | none |
 
 The generator omits an operation only when its OpenAPI serialization cannot be represented losslessly. Omitted rows are not callable through `op`; use a reviewed generic passthrough only when the service path allowlist permits it.
 
@@ -180,71 +185,6 @@ Tools: tracearr.
 | `trace_history` | optional `page`, optional `page_size` | yarr:read | no | tracearr: `GET /api/v1/public/history[?page=&pageSize=]` |  |
 | `trace_terminate_stream` | `id`, optional `reason` | yarr:write | yes | tracearr: `POST /api/v1/public/streams/{id}/terminate` | Optional JSON `reason`; destructive, so MCP elicits the connected client for confirmation before dispatch. |
 
-## Shelfmark Actions
-
-Upstream: Shelfmark 1.9.2. `X-Api-Key` is injected from the configured API key.
-The read-only upstream key permits only `shelfmark_stats` and unauthenticated
-health; other actions need the regular upstream key. The gateway's read/write
-authorization is checked independently.
-
-| Action | Params | Scope | Mutates | Upstream call |
-|---|---|---|---|---|
-| `shelfmark_stats` | none | yarr:read | no | GET /api/stats |
-| `shelfmark_queue` | none | yarr:read | no | GET /api/status |
-| `shelfmark_active` | none | yarr:read | no | GET /api/downloads/active |
-| `shelfmark_providers` | none | yarr:read | no | GET /api/metadata/providers |
-| `shelfmark_search` | query; optional provider, content_type, limit, page | yarr:read | no | GET /api/metadata/search |
-| `shelfmark_requests` | optional limit, offset | yarr:read | no | GET /api/requests |
-| `shelfmark_add_request` | title, author, provider, provider_id, content_type; optional source, note | yarr:write | yes | POST /api/requests (book-level, upstream policy) |
-| `shelfmark_cancel` | id | yarr:write | yes, destructive confirmation | DELETE /api/download/{id}/cancel |
-
-See [Shelfmark v1.9.2 route coverage](SHELFMARK_API.md) for the additional curated actions and excluded endpoints.
-
-## MeTube Actions
-
-Upstream: [MeTube](https://github.com/alexta69/metube) HTTP API. Configure
-`YARR_METUBE_URL=http://metube:8081`; `service_status` uses `GET /version`.
-URL actions accept public HTTPS YouTube media URLs only and the configured
-output location. Raw HTTP passthrough, arbitrary options, cookies and file
-removal are not exposed. All queue operations target a single item.
-
-| Action | Params | Scope | Mutates | Upstream call |
-|---|---|---|---|---|
-| `metube_history` | none | yarr:read | no | GET /history |
-| `metube_formats` | none | yarr:read | no | GET /formats |
-| `metube_presets` | none | yarr:read | no | GET /presets |
-| `metube_subscriptions` | none | yarr:read | no | GET /subscriptions |
-| `metube_add` | url; optional download_type, format, quality, pending | yarr:write | yes | POST /add |
-| `metube_start` | id | yarr:write | yes | POST /start |
-| `metube_cancel` | id | yarr:write | yes, destructive confirmation | POST /delete (queue) |
-| `metube_clear` | id | yarr:write | yes, destructive confirmation | POST /delete (done, delete_files=false) |
-
-`metube_formats` exposes the current upstream format catalog. Enqueue defaults
-to video, best quality; `--pending` leaves the item pending rather than starting.
-A request timeout does not prove that an enqueue failed; inspect history before
-retrying. Tests use a local HTTP fixture, not a live media download.
-
-## Audiobookshelf Actions
-
-Upstream: [Audiobookshelf API reference](https://api.audiobookshelf.org/) and
-[v3.0.1](https://github.com/advplyr/audiobookshelf/tree/v3.0.1). Configure URL
-and a least-privileged user's bearer API token. Status uses `GET /status`.
-No account administration, arbitrary raw HTTP, or media file access is exposed.
-
-| Action | Params | Scope | Mutates | Upstream call |
-|---|---|---|---|---|
-| `abs_libraries` | none | yarr:read | no | GET /api/libraries |
-| `abs_items` | library_id; optional limit, page (zero-based) | yarr:read | no | GET /api/libraries/{id}/items |
-| `abs_search` | library_id, query; optional limit | yarr:read | no | GET /api/libraries/{id}/search |
-| `abs_item` | id; optional episode_id | yarr:read | no | GET /api/items/{id} (expanded, progress) |
-| `abs_in_progress` | optional limit | yarr:read | no | GET /api/me/items-in-progress |
-| `abs_progress` | id; optional episode_id | yarr:read | no | GET /api/me/progress/{id}[/{episode}] |
-| `abs_set_progress` | id, position_seconds, duration_seconds; optional episode_id | yarr:write | yes | PATCH /api/me/progress/{id}[/{episode}] |
-
-Position and duration are integer seconds. The exact end marks complete;
-Audiobookshelf also applies its own completion behavior near the end. Progress
-is always scoped to the configured authenticated user. All tests use a fixture.
-
 ## Additional Generic Passthrough Families
 
 In addition to their curated actions above, `bazarr` and `tracearr` support
@@ -273,3 +213,6 @@ capabilities below have friendly verbs; the spec-backed services use
 | Stats | `activity`, `history`, `users`, `libraries`, `refresh-libraries`, `refresh-users`, `delete-image-cache` |
 | Subtitles | `status-info`, `movies`, `episodes`, `wanted-episodes`, `wanted-movies`, `providers`, `languages` |
 | Trace | `v2-servers`, `v2-libraries`, `v2-streams`, `v2-violations`, `v2-violation`, `v2-history`, `v2-users`, `v2-user`, `v2-user-stats`, `v2-user-history`, `v2-media`, `v2-media-children`, `v2-media-stats`, `v2-media-history`, `v2-media-watchers`, `v2-recently-added`, `v2-watched-media`, `v2-top-media`, `health`, `stats`, `today`, `activity`, `streams`, `users`, `violations`, `history`, `terminate-stream` |
+| Shelfmark | `stats`, `queue`, `active`, `providers`, `search`, `requests`, `cancel`, `add-request`, `health`, `config`, `metadata-config`, `field-options`, `book`, `book-targets`, `book-targets-batch`, `book-target-set`, `queue-order`, `retry`, `priority`, `reorder`, `activity`, `history`, `dismiss`, `dismiss-many`, `clear-history`, `request-policy`, `cancel-request`, `request-counts`, `release-sources`, `releases`, `source-record`, `release-inspect`, `download-release`, `cross-format`, `cross-format-tags-preview`, `cross-format-tags-apply`, `series-gaps` |
+| Metube | `history`, `formats`, `presets`, `subscriptions`, `enqueue`, `start`, `cancel`, `clear` |
+| Audiobookshelf | `libraries`, `items`, `search`, `item`, `in-progress`, `progress`, `set-progress` |
