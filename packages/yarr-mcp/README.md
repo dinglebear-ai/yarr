@@ -4,7 +4,7 @@ Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps
 
 If you run Claude Code, Codex, or Gemini CLI against a self-hosted media stack,
 `yarr` gives an agent one consistent way to query and control all of it instead
-of eleven different ad hoc integrations. It is an upstream-client MCP server:
+of maintaining separate ad hoc integrations. It is an upstream-client MCP server:
 it does not replace those applications or mirror every REST endpoint as a web
 UI. Its job is to provide one consistent tool surface for agents and one
 equivalent CLI surface for operators.
@@ -67,7 +67,7 @@ Primary capabilities:
 - Fleet status checks across the configured services.
 - Credentialed upstream API passthrough for known service kinds.
 - Table-driven OpenAPI operation metadata for Sonarr, Radarr, Prowlarr,
-  Overseerr, Jellyfin, and Plex. The executor preserves the declared parameter,
+  Overseerr, Seerr, Jellyfin, Silo (compatibility subset), and Plex. The executor preserves the declared parameter,
   request-media, and successful-response transport contract; unsupported rows
   are excluded and listed in the generated
   [capability matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services).
@@ -395,15 +395,33 @@ YARR_PLEX_TOKEN=...
 ```
 
 Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
-`overseerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
-`jellyfin`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
+`overseerr`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
+`jellyfin`, `silo`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
+
+For **Seerr**, set `YARR_SEERR_URL` and `YARR_SEERR_API_KEY` and add `seerr`
+to `YARR_SERVICES`. To migrate an existing `overseerr` instance without
+renaming its tools, keep its service name and connection settings and add
+`YARR_OVERSEERR_KIND=seerr`. These catalogs are not interchangeable. In
+particular, Plex library sync uses a separate POST in Seerr and LunaSea
+is no longer available. Use the [Seerr migration guide](https://docs.seerr.dev/migration-guide/)
+before switching an existing server.
+
+For **Silo**, add `silo` to `YARR_SERVICES`, set `YARR_SILO_URL` to the Jellyfin
+compatibility listener (not the native v2 API), and set `YARR_SILO_TOKEN`
+to a compatibility token. Scoped v2 API keys are not accepted there.
+`yarr silo status` checks authenticated item counts. Public server info shows
+the **emulated** Jellyfin version, not Silo's version. For example, in Code Mode
+use `await silo.get_items({searchTerm: "Planet", limit: 5})`.
+The generated operations cover catalog reads, search, shows, continue watching
+and playback sessions for this token only. The generic API passthrough is
+separate and can still write; these are not all of Jellyfin's operations.
 
 `*_API_KEY` covers most Arr-style services. qBittorrent uses username/password
 login. Plex and Jellyfin token headers are handled separately.
 
 ### Optional Shelfmark, MeTube, and Audiobookshelf services
 
-Add these names to your existing `YARR_SERVICES` list; neither is enabled by default.
+Add these names to your existing `YARR_SERVICES` list; none are enabled by default.
 
 ```dotenv
 YARR_SHELFMARK_URL=http://shelfmark:8084
@@ -418,8 +436,9 @@ via the X-Api-Key header. The latter permits only dashboard stats; the other
 curated commands require the regular key and upstream authentication. Example:
 `yarr shelfmark stats`, `yarr shelfmark search --query "A Christmas Carol"`,
 `yarr shelfmark queue`, or `shelfmark.shelfmark_requests({limit:20})` in Code Mode.
-Cancel targets an exact task ID and requires write scope plus destructive
-confirmation through MCP. Raw passthrough is intentionally limited to health
+See the [Shelfmark route matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/SHELFMARK_API.md)
+for the exact supported subset and required permissions. Cancellation requires
+write scope and, by default, MCP confirmation. Raw passthrough is intentionally limited to health
 and stats: Shelfmark's broader HTTP API includes a restart operation on GET.
 
 MeTube uses its HTTP API. Examples: `yarr metube history`, `yarr metube formats`,
@@ -427,7 +446,9 @@ MeTube uses its HTTP API. Examples: `yarr metube history`, `yarr metube formats`
 `metube.metube_history({})` in Code Mode. Use a private network or an authenticated
 reverse proxy (optional `YARR_METUBE_TOKEN` bearer credential). Queue writes are
 limited to public HTTPS YouTube media URLs and the configured download location;
-raw HTTP passthrough, arbitrary yt-dlp options, and file deletion are unavailable.
+arbitrary yt-dlp options are unavailable. Treat the native MeTube history
+clear action as destructive: MeTube can remove files when its own
+`DELETE_FILE_ON_TRASHCAN` setting is enabled.
 See [all curated actions](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
 
 Audiobookshelf uses its authenticated API and the configured user's playback
