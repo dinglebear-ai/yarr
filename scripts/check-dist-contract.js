@@ -82,6 +82,9 @@ for (const required of ["packages/yarr-mcp/package.json", "server.json"]) {
 }
 
 const workflow = read(".github/workflows/release.yml");
+const npmJob = workflow.split("\n  npm:\n")[1].split("\n  finalize:\n")[0];
+assert.match(npmJob, /id-token: write/);
+assert.doesNotMatch(npmJob, /NPM_TOKEN|NODE_AUTH_TOKEN|npm whoami/);
 const installer = read("install.sh");
 assert.equal(installer, read("scripts/install.sh"), "published shell installers must remain byte-identical");
 for (const target of contract.targets) {
