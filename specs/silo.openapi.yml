@@ -185,6 +185,13 @@ components:
         Type: { type: string }
         SeriesId: { type: string }
         SeasonId: { type: string }
+        RunTimeTicks: { type: integer, format: int64 }
+        UserData: { $ref: "#/components/schemas/ItemUserData" }
+    ItemUserData:
+      type: object
+      properties:
+        PlaybackPositionTicks: { type: integer, format: int64 }
+        Played: { type: boolean }
     ItemCounts:
       type: object
       properties:
