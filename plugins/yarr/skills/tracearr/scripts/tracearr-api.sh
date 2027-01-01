@@ -69,7 +69,7 @@ esac
 load_config
 
 case "$cmd" in
-  health) curl -sS -o /dev/null -w 'HTTP %{http_code}\n' "${TRACEARR_URL}/" ;;
+  health) curl -sS -o /dev/null -w 'HTTP %{http_code}\n' "${TRACEARR_URL}/health" ;;
   api-docs) curl -sS "${TRACEARR_URL}/api-docs" ;;
   get)
     path="${1:?API path required}"

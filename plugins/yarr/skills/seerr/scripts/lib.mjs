@@ -17,6 +17,7 @@ async function loadEnv() {
       }
     }
   } catch (error) {
+    if (error?.code === "ENOENT") return;
     throw new Error(`Failed to load plugin config from ${CONFIG_PATH}: ${error.message}`);
   }
 }

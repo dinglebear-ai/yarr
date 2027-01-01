@@ -12,7 +12,7 @@
 //! `POST /api/v2/torrents/start`. The v4 `pause`/`resume` paths are GONE, so this
 //! module targets the v5 `stop`/`start` names.
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use serde_json::{Value, json};
 
 use crate::app::YarrService;
@@ -82,7 +82,10 @@ pub(super) async fn pause(
 ) -> Result<Value> {
     let path = qbit_path(config, "/torrents/stop");
     let url = crate::yarr::build_url(config, &path)?;
-    let hashes = id.unwrap_or("all");
+    let hashes = match id {
+        Some(id) => single_hash(id)?,
+        None => "all",
+    };
     let response = svc
         .client_ref()
         .send_form_post(config, url, &[("hashes", hashes)])
@@ -99,12 +102,23 @@ pub(super) async fn resume(
 ) -> Result<Value> {
     let path = qbit_path(config, "/torrents/start");
     let url = crate::yarr::build_url(config, &path)?;
-    let hashes = id.unwrap_or("all");
+    let hashes = match id {
+        Some(id) => single_hash(id)?,
+        None => "all",
+    };
     let response = svc
         .client_ref()
         .send_form_post(config, url, &[("hashes", hashes)])
         .await?;
     Ok(qbit_submitted(response_status(&response)))
+}
+
+fn single_hash(id: &str) -> Result<&str> {
+    if id.trim().is_empty() || id != id.trim() || id.eq_ignore_ascii_case("all") || id.contains('|')
+    {
+        bail!("expected one explicit torrent hash");
+    }
+    Ok(id)
 }
 
 /// POST `/api/v2/torrents/delete` with `hashes=<hash>` and
@@ -115,6 +129,7 @@ pub(super) async fn remove(
     id: &str,
     delete_files: bool,
 ) -> Result<Value> {
+    let id = single_hash(id)?;
     let path = qbit_path(config, "/torrents/delete");
     let url = crate::yarr::build_url(config, &path)?;
     let delete = if delete_files { "true" } else { "false" };

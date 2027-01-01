@@ -3,7 +3,7 @@ use crate::config::{ServiceConfig, ServiceKind, YarrConfig};
 use crate::yarr::{YarrClient, slim};
 use serde_json::json;
 
-use super::{TORRENT_FIELDS, qbit_path};
+use super::{TORRENT_FIELDS, qbit_path, single_hash};
 
 fn qbit_config() -> ServiceConfig {
     ServiceConfig {
@@ -202,4 +202,12 @@ fn queue_slim_keeps_torrent_fields() {
     assert_eq!(row["category"], "linux");
     assert!(row.get("tracker").is_none(), "bulky fields dropped");
     assert!(row.get("magnet_uri").is_none());
+}
+
+#[test]
+fn single_torrent_actions_reject_bulk_selectors() {
+    for id in ["all", "ALL", "", " ", "abc|def", " abc"] {
+        assert!(single_hash(id).is_err());
+    }
+    assert_eq!(single_hash("fixture-hash").unwrap(), "fixture-hash");
 }
