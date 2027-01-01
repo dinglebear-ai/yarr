@@ -23,7 +23,7 @@ plugins/yarr/
 ## Platform manifests
 
 Codex uses your normal local configuration. All three platforms use the pinned
-`@dinglebear/yarr@3.1.1` npm launcher. No Linux-only binary is committed. Claude Code reads `.mcp.json`; Gemini CLI declares the equivalent block inline in
+`@dinglebear/yarr@3.1.2` npm launcher. No Linux-only binary is committed. Claude Code reads `.mcp.json`; Gemini CLI declares the equivalent block inline in
 `gemini-extension.json`. All three share the same `skills/` directory.
 
 | File | Platform | MCP config | Variable syntax |
@@ -44,7 +44,7 @@ Codex uses your normal local configuration. All three platforms use the pinned
     "yarr": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@dinglebear/yarr@3.1.1", "mcp"],
+      "args": ["-y", "@dinglebear/yarr@3.1.2", "mcp"],
       "env": {
         "YARR_SERVICES": "${user_config.yarr_services}",
         "YARR_SONARR_URL": "${user_config.sonarr_url}",
@@ -64,7 +64,7 @@ Codex uses your normal local configuration. All three platforms use the pinned
   "mcpServers": {
     "yarr": {
       "command": "npx",
-      "args": ["-y", "@dinglebear/yarr@3.1.1", "mcp"],
+      "args": ["-y", "@dinglebear/yarr@3.1.2", "mcp"],
       "env": {
         "YARR_SONARR_URL": "$YARR_SONARR_URL"
       }
@@ -77,7 +77,7 @@ The full plugin is self-starting only when the exact pinned launcher exists on n
 Verify it before installation or troubleshooting:
 
 ```bash
-npm view @dinglebear/yarr@3.1.1 version
+npm view @dinglebear/yarr@3.1.2 version
 ```
 
 Do not replace the pin with `latest` or an older launcher. Use the native Yarr
