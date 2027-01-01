@@ -210,6 +210,27 @@ to video, best quality; `--pending` leaves the item pending rather than starting
 A request timeout does not prove that an enqueue failed; inspect history before
 retrying. Tests use a local HTTP fixture, not a live media download.
 
+## Audiobookshelf Actions
+
+Upstream: [Audiobookshelf API reference](https://api.audiobookshelf.org/) and
+[v3.0.1](https://github.com/advplyr/audiobookshelf/tree/v3.0.1). Configure URL
+and a least-privileged user's bearer API token. Status uses `GET /status`.
+No account administration, arbitrary raw HTTP, or media file access is exposed.
+
+| Action | Params | Scope | Mutates | Upstream call |
+|---|---|---|---|---|
+| `abs_libraries` | none | yarr:read | no | GET /api/libraries |
+| `abs_items` | library_id; optional limit, page (zero-based) | yarr:read | no | GET /api/libraries/{id}/items |
+| `abs_search` | library_id, query; optional limit | yarr:read | no | GET /api/libraries/{id}/search |
+| `abs_item` | id; optional episode_id | yarr:read | no | GET /api/items/{id} (expanded, progress) |
+| `abs_in_progress` | optional limit | yarr:read | no | GET /api/me/items-in-progress |
+| `abs_progress` | id; optional episode_id | yarr:read | no | GET /api/me/progress/{id}[/{episode}] |
+| `abs_set_progress` | id, position_seconds, duration_seconds; optional episode_id | yarr:write | yes | PATCH /api/me/progress/{id}[/{episode}] |
+
+Position and duration are integer seconds. The exact end marks complete;
+Audiobookshelf also applies its own completion behavior near the end. Progress
+is always scoped to the configured authenticated user. All tests use a fixture.
+
 ## Additional Generic Passthrough Families
 
 In addition to their curated actions above, `bazarr` and `tracearr` support

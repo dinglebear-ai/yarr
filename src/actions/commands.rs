@@ -10,6 +10,7 @@
 // Only the doc-based capabilities keep curated commands. The 4 spec-backed
 // capabilities (ArrManager, Indexer, Requests, MediaServer) are fully served by
 // generated OpenAPI operations via Code Mode — no curated commands.
+pub mod audiobookshelf;
 pub mod download;
 pub mod metube;
 pub mod shelfmark;
@@ -17,6 +18,7 @@ pub mod stats;
 pub mod subtitles;
 pub mod trace;
 
+pub use audiobookshelf::AUDIOBOOKSHELF_COMMANDS;
 pub use download::DOWNLOAD_COMMANDS;
 pub use metube::METUBE_COMMANDS;
 pub use shelfmark::SHELFMARK_COMMANDS;

@@ -201,6 +201,7 @@ pub fn parse_capability_command(
         Capability::Trace => super::commands::trace::parse(kind, verb, rest)?,
         Capability::Shelfmark => super::commands::shelfmark::parse(kind, verb, rest)?,
         Capability::Metube => super::commands::metube::parse(kind, verb, rest)?,
+        Capability::Audiobookshelf => super::commands::audiobookshelf::parse(kind, verb, rest)?,
         _ => None,
     } {
         return Ok(command);

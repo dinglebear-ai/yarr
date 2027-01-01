@@ -153,7 +153,7 @@ fn no_read_only_curated_command_carries_write_scope() {
 fn action_allowed_for_kind_allows_supported_infra_for_all_kinds() {
     for kind in ServiceKind::ALL {
         for action in action_names() {
-            if kind == ServiceKind::Metube
+            if matches!(kind, ServiceKind::Metube | ServiceKind::Audiobookshelf)
                 && matches!(
                     action,
                     "api_get" | "api_post" | "api_put" | "api_delete" | "op"
@@ -250,8 +250,9 @@ fn required_params_mirror_parser_contract() {
 #[test]
 fn allowed_kind_names_covers_all_kinds_for_infra() {
     let all = allowed_kind_names_for_action("api_get");
-    assert_eq!(all.len(), ServiceKind::ALL.len() - 1);
+    assert_eq!(all.len(), ServiceKind::ALL.len() - 2);
     assert!(!all.contains(&"metube"));
+    assert!(!all.contains(&"audiobookshelf"));
     // Unknown action → no allowed kinds (fail closed).
     assert!(allowed_kind_names_for_action("unknown").is_empty());
 }

@@ -9,6 +9,7 @@ use crate::{
     yarr::{YarrClient, validate_safe_path},
 };
 
+pub mod audiobookshelf;
 pub mod codemode;
 pub mod download;
 pub mod metube;

@@ -36,6 +36,7 @@ fn service_named_tools_are_advertised() {
             "bazarr",
             "shelfmark",
             "metube",
+            "audiobookshelf",
         ]
     );
 }

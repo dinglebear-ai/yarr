@@ -71,7 +71,7 @@ Primary capabilities:
   request-media, and successful-response transport contract; unsupported rows
   are excluded and listed in the generated
   [capability matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services).
-- Curated commands for SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr, Shelfmark, and MeTube.
+- Curated commands for SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr, Shelfmark, MeTube, and Audiobookshelf.
 - Code Mode over MCP for multi-step media automation scripts.
 - Snippet storage and execution for repeatable Code Mode workflows.
 - Skills-only direct-HTTP plugin fallbacks for each individual service.
@@ -396,12 +396,12 @@ YARR_PLEX_TOKEN=...
 
 Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
 `overseerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
-`jellyfin`, `shelfmark`, and `metube`.
+`jellyfin`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
 
 `*_API_KEY` covers most Arr-style services. qBittorrent uses username/password
 login. Plex and Jellyfin token headers are handled separately.
 
-### Optional Shelfmark and MeTube services
+### Optional Shelfmark, MeTube, and Audiobookshelf services
 
 Add these names to your existing `YARR_SERVICES` list; neither is enabled by default.
 
@@ -409,6 +409,8 @@ Add these names to your existing `YARR_SERVICES` list; neither is enabled by def
 YARR_SHELFMARK_URL=http://shelfmark:8084
 YARR_SHELFMARK_API_KEY=<Shelfmark API key>
 YARR_METUBE_URL=http://metube:8081
+YARR_AUDIOBOOKSHELF_URL=http://audiobookshelf:80
+YARR_AUDIOBOOKSHELF_TOKEN=<personal API token>
 ```
 
 Shelfmark 1.9.2 accepts `SHELFMARK_API_KEY` (admin) or `SHELFMARK_API_KEY_READONLY`
@@ -427,6 +429,13 @@ reverse proxy (optional `YARR_METUBE_TOKEN` bearer credential). Queue writes are
 limited to public HTTPS YouTube media URLs and the configured download location;
 raw HTTP passthrough, arbitrary yt-dlp options, and file deletion are unavailable.
 See [all curated actions](docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
+
+Audiobookshelf uses its authenticated API and the configured user's playback
+progress. `yarr abs libraries`, `yarr abs search --library-id ID --query "title"`,
+and `yarr abs in-progress` are read operations. `yarr abs set-progress --id ID
+--position-seconds 42 --duration-seconds 100` updates that user's progress. Use a
+least-privileged user token; no raw HTTP passthrough or account administration.
+See [all actions](docs/TOOLS_ACTIONS_ENDPOINTS.md#audiobookshelf-actions).
 
 `YARR_MCP_TOOL_MODE=codemode` is the default. Use
 `YARR_MCP_TOOL_MODE=flat` only when a gateway should see separate per-service

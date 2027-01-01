@@ -39,6 +39,8 @@ pub enum Capability {
     Shelfmark,
     /// MeTube download manager.
     Metube,
+    /// Audiobookshelf library and playback progress.
+    Audiobookshelf,
     /// Kinds with no curated command surface yet — generic passthrough only.
     GenericOnly,
 }
@@ -193,6 +195,14 @@ impl ServiceKind {
                 auth_style: AuthStyle::BearerToken,
                 resource_noun: None,
                 path_allowlist: &["/version"],
+                has_metadata_profiles: false,
+            },
+            Self::Audiobookshelf => KindDescriptor {
+                capability: Capability::Audiobookshelf,
+                api_prefix: "/api",
+                auth_style: AuthStyle::BearerToken,
+                resource_noun: None,
+                path_allowlist: &["/status"],
                 has_metadata_profiles: false,
             },
             Self::Shelfmark => KindDescriptor {

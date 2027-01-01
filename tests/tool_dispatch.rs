@@ -343,3 +343,18 @@ fn shelfmark_and_metube_commands_have_explicit_read_write_scopes() {
     assert!(action_is_destructive("metube_cancel"));
     assert!(action_is_destructive("metube_clear"));
 }
+
+#[test]
+fn audiobookshelf_actions_have_explicit_scopes() {
+    use yarr::{action_is_destructive, required_scope_for_action};
+    assert_eq!(
+        required_scope_for_action("abs_libraries"),
+        Some("yarr:read")
+    );
+    assert_eq!(required_scope_for_action("abs_progress"), Some("yarr:read"));
+    assert_eq!(
+        required_scope_for_action("abs_set_progress"),
+        Some("yarr:write")
+    );
+    assert!(!action_is_destructive("abs_set_progress"));
+}

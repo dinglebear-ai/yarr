@@ -43,6 +43,7 @@ pub enum ServiceKind {
     Tracearr,
     Shelfmark,
     Metube,
+    Audiobookshelf,
     Sabnzbd,
     Qbittorrent,
     Plex,
@@ -65,7 +66,7 @@ struct KindRow {
     aliases: &'static [&'static str],
 }
 
-static KIND_ROWS: [KindRow; 13] = [
+static KIND_ROWS: [KindRow; 14] = [
     KindRow {
         kind: ServiceKind::Sonarr,
         as_str: "sonarr",
@@ -121,6 +122,12 @@ static KIND_ROWS: [KindRow; 13] = [
         aliases: &[],
     },
     KindRow {
+        kind: ServiceKind::Audiobookshelf,
+        as_str: "audiobookshelf",
+        default_status_path: "/status",
+        aliases: &["abs"],
+    },
+    KindRow {
         kind: ServiceKind::Sabnzbd,
         as_str: "sabnzbd",
         default_status_path: "/api?mode=version",
@@ -148,7 +155,7 @@ static KIND_ROWS: [KindRow; 13] = [
 
 impl ServiceKind {
     /// Every known kind, in declaration order. Derived from `KIND_ROWS`.
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::Sonarr,
         Self::Radarr,
         Self::Prowlarr,
@@ -158,6 +165,7 @@ impl ServiceKind {
         Self::Tracearr,
         Self::Shelfmark,
         Self::Metube,
+        Self::Audiobookshelf,
         Self::Sabnzbd,
         Self::Qbittorrent,
         Self::Plex,

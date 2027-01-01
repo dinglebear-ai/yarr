@@ -50,6 +50,7 @@ pub(super) const SERVICE_TOOL_KINDS: &[ServiceKind] = &[
     ServiceKind::Bazarr,
     ServiceKind::Shelfmark,
     ServiceKind::Metube,
+    ServiceKind::Audiobookshelf,
 ];
 
 /// Return the JSON schema definitions for all tools (cached after first call).
@@ -64,7 +65,7 @@ pub(super) fn tool_definitions() -> &'static Vec<Value> {
 
 /// Tool definitions for exactly the given service kinds — the `flat`
 /// [`crate::config::ToolMode`]'s `list_tools` surface. Unlike [`tool_definitions`]
-/// (all 13 kinds, used by the schema resource as a reference of the full
+/// (all 14 kinds, used by the schema resource as a reference of the full
 /// theoretical surface), this only advertises a tool for a kind actually present
 /// in the deployment's configured services, so an instance with just Sonarr and
 /// Radarr configured doesn't advertise nine tools it can't serve.
@@ -95,7 +96,7 @@ pub(super) const YARR_TOOL_NAME: &str = "yarr";
 pub(super) fn yarr_tool() -> Value {
     let description = format!(
         "yarr — ONE tool for the whole media-automation fleet (Sonarr, Radarr, Prowlarr, \
-         Overseerr, Tautulli, Plex, Jellyfin, SABnzbd, qBittorrent, Bazarr, Tracearr, Shelfmark, METUBE). {}",
+         Overseerr, Tautulli, Plex, Jellyfin, SABnzbd, qBittorrent, Bazarr, Tracearr, Shelfmark, MeTube, Audiobookshelf). {}",
         action_spec("codemode").map_or("Run Code Mode.", |spec| spec.description)
     );
     json!({

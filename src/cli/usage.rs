@@ -138,6 +138,7 @@ fn capability_label(cap: Capability) -> &'static str {
         Capability::Trace => "trace",
         Capability::Shelfmark => "shelfmark",
         Capability::Metube => "metube",
+        Capability::Audiobookshelf => "audiobookshelf",
         Capability::GenericOnly => "generic",
     }
 }
