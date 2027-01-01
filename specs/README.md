@@ -22,3 +22,17 @@ omitted from generated Servarr callables. This is not a raw passthrough filter.
 The remaining 5 services (Tautulli, SABnzbd, qBittorrent, Bazarr, Tracearr) have no
 machine-readable spec; their operations are derived from the endpoint annotations in
 `src/models/<svc>.rs` doc comments / published docs.
+
+## Silo
+
+`silo.openapi.yml` is **Yarr-maintained**, not Silo's native v2 OpenAPI
+document. It describes 12 read operations on the Jellyfin compatibility
+listener. Response models list selected fields, not a full wire schema.
+Before extending it, check the [route table](https://github.com/Silo-Server/silo-server/blob/d875cae7d631f32685bc21f40a49b5aa3313de6e/internal/jellycompat/router.go)
+and the corresponding handlers in that folder. Stub handlers are not
+capabilities. In particular:
+
+- `handlers_system.go` reports an emulated server version.
+- `handlers_items.go` and `query.go` define profile-scoped browsing and search.
+- `handlers_sessions.go` limits playback results to the current token.
+- `auth_api_key.go` rejects scoped native API keys on the compatibility routes.

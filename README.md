@@ -67,7 +67,7 @@ Primary capabilities:
 - Fleet status checks across the configured services.
 - Credentialed upstream API passthrough for known service kinds.
 - Table-driven OpenAPI operation metadata for Sonarr, Radarr, Prowlarr,
-  Overseerr, Seerr, Jellyfin, and Plex. The executor preserves the declared parameter,
+  Overseerr, Seerr, Jellyfin, Silo (compatibility subset), and Plex. The executor preserves the declared parameter,
   request-media, and successful-response transport contract; unsupported rows
   are excluded and listed in the generated
   [capability matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services).
@@ -396,7 +396,17 @@ YARR_PLEX_TOKEN=...
 
 Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
 `overseerr`, `seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
-`jellyfin`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
+`jellyfin`, `silo`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
+
+For **Silo**, add `silo` to `YARR_SERVICES`, set `YARR_SILO_URL` to the Jellyfin
+compatibility listener (not the native v2 API), and set `YARR_SILO_TOKEN`
+to a compatibility token. Scoped v2 API keys are not accepted there.
+`yarr silo status` checks authenticated item counts. Public server info shows
+the **emulated** Jellyfin version, not Silo's version. For example, in Code Mode
+use `await silo.get_items({searchTerm: "Planet", limit: 5})`.
+The generated operations cover catalog reads, search, shows, continue watching
+and playback sessions for this token only. The generic API passthrough is
+separate and can still write; these are not all of Jellyfin's operations.
 
 `*_API_KEY` covers most Arr-style services. qBittorrent uses username/password
 login. Plex and Jellyfin token headers are handled separately.

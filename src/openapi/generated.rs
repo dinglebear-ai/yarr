@@ -9,4 +9,5 @@ pub mod plex;
 pub mod prowlarr;
 pub mod radarr;
 pub mod seerr;
+pub mod silo;
 pub mod sonarr;

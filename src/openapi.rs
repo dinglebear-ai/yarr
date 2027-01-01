@@ -1,7 +1,6 @@
 //! Generated OpenAPI operation surface (runtime side).
 //!
-//! For the 7 spec-backed services (Sonarr, Radarr, Prowlarr, Overseerr, Seerr, Jellyfin,
-//! Plex) the entire upstream API — every operation and every component type — is
+//! For spec-backed services, the supported API subset is
 //! **generated from the vendored OpenAPI specs** under `specs/` by
 //! `cargo xtask gen-openapi`, not hand-written. This module holds the runtime
 //! shapes the generated tables fill in ([`OperationSpec`], [`TypeDef`]), the
@@ -197,6 +196,7 @@ pub fn operations_for_kind(kind: ServiceKind) -> &'static [OperationSpec] {
         ServiceKind::Overseerr => generated::overseerr::OPERATIONS,
         ServiceKind::Seerr => generated::seerr::OPERATIONS,
         ServiceKind::Jellyfin => generated::jellyfin::OPERATIONS,
+        ServiceKind::Silo => generated::silo::OPERATIONS,
         ServiceKind::Plex => generated::plex::OPERATIONS,
         _ => &[],
     }
@@ -212,6 +212,7 @@ pub fn omitted_operations_for_kind(kind: ServiceKind) -> &'static [OmittedOperat
         ServiceKind::Overseerr => generated::overseerr::OMITTED_OPERATIONS,
         ServiceKind::Seerr => generated::seerr::OMITTED_OPERATIONS,
         ServiceKind::Jellyfin => generated::jellyfin::OMITTED_OPERATIONS,
+        ServiceKind::Silo => generated::silo::OMITTED_OPERATIONS,
         ServiceKind::Plex => generated::plex::OMITTED_OPERATIONS,
         _ => &[],
     }
@@ -226,6 +227,7 @@ pub fn types_for_kind(kind: ServiceKind) -> &'static [TypeDef] {
         ServiceKind::Overseerr => generated::overseerr::TYPES,
         ServiceKind::Seerr => generated::seerr::TYPES,
         ServiceKind::Jellyfin => generated::jellyfin::TYPES,
+        ServiceKind::Silo => generated::silo::TYPES,
         ServiceKind::Plex => generated::plex::TYPES,
         _ => &[],
     }

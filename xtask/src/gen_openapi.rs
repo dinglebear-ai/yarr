@@ -27,6 +27,7 @@ const SPECS: &[(&str, &str)] = &[
     ("overseerr", "specs/overseerr.openapi.yml"),
     ("seerr", "specs/seerr.openapi.yml"),
     ("jellyfin", "specs/jellyfin.openapi.json"),
+    ("silo", "specs/silo.openapi.yml"),
     ("plex", "specs/plex.openapi.yml"),
 ];
 

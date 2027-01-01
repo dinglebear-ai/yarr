@@ -181,6 +181,22 @@ impl ServiceKind {
                 path_allowlist: &["/System", "/Items", "/Users", "/Library", "/Sessions"],
                 has_metadata_profiles: false,
             },
+            Self::Silo => KindDescriptor {
+                capability: Capability::MediaServer,
+                api_prefix: "",
+                auth_style: AuthStyle::JellyfinToken,
+                resource_noun: None,
+                path_allowlist: &[
+                    "/System/Info/Public",
+                    "/Items",
+                    "/UserViews",
+                    "/Search/Hints",
+                    "/UserItems/Resume",
+                    "/Shows",
+                    "/Sessions",
+                ],
+                has_metadata_profiles: false,
+            },
             Self::Tracearr => KindDescriptor {
                 capability: Capability::Trace,
                 api_prefix: "/api/v1",

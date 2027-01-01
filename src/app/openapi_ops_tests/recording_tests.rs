@@ -284,3 +284,55 @@ async fn sonarr_bulk_preview_serializes_repeated_series_ids() {
     assert_eq!(request.headers["x-api-key"], "secret");
     assert!(request.body.is_empty());
 }
+
+#[tokio::test]
+async fn silo_uses_authenticated_counts_and_the_compat_listener() {
+    let (service, mut requests) = recording_service().await;
+    service.service_status("silo").await.unwrap();
+    let status = requests.recv().await.unwrap();
+    assert_eq!(status.uri, "/Items/Counts");
+    assert_eq!(status.headers["x-emby-token"], "silo-token");
+    assert_eq!(
+        status.headers["authorization"],
+        r#"MediaBrowser Token="silo-token""#
+    );
+
+    service
+        .execute_operation(
+            "silo",
+            "get_search_hints",
+            &json!({"searchTerm":"Up", "limit":5}),
+        )
+        .await
+        .unwrap();
+    let search = requests.recv().await.unwrap();
+    assert_eq!(search.uri, "/Search/Hints?limit=5&searchTerm=Up");
+    assert_eq!(search.headers["x-emby-token"], "silo-token");
+    service
+        .execute_operation(
+            "silo",
+            "get_episodes",
+            &json!({"id":"abc","seasonId":"def"}),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        requests.recv().await.unwrap().uri,
+        "/Shows/abc/Episodes?seasonId=def"
+    );
+
+    assert!(
+        service
+            .execute_operation("silo", "get_search_hints", &json!({}))
+            .await
+            .is_err()
+    );
+    assert!(
+        service
+            .execute_operation("silo", "get_users", &json!({}))
+            .await
+            .is_err()
+    );
+    assert!(service.api_get("silo", "/Users").await.is_err());
+    assert!(requests.try_recv().is_err());
+}

@@ -48,6 +48,7 @@ pub(super) const SERVICE_TOOL_KINDS: &[ServiceKind] = &[
     ServiceKind::Sabnzbd,
     ServiceKind::Qbittorrent,
     ServiceKind::Jellyfin,
+    ServiceKind::Silo,
     ServiceKind::Bazarr,
     ServiceKind::Shelfmark,
     ServiceKind::Metube,
@@ -97,7 +98,7 @@ pub(super) const YARR_TOOL_NAME: &str = "yarr";
 pub(super) fn yarr_tool() -> Value {
     let description = format!(
         "yarr — ONE tool for the whole media-automation fleet (Sonarr, Radarr, Prowlarr, \
-         Overseerr, Seerr, Tautulli, Plex, Jellyfin, SABnzbd, qBittorrent, Bazarr, Tracearr, Shelfmark, MeTube, Audiobookshelf). {}",
+         Overseerr, Seerr, Tautulli, Plex, Jellyfin, Silo, SABnzbd, qBittorrent, Bazarr, Tracearr, Shelfmark, MeTube, Audiobookshelf). {}",
         action_spec("codemode").map_or("Run Code Mode.", |spec| spec.description)
     );
     json!({

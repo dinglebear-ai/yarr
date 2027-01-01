@@ -49,6 +49,7 @@ pub enum ServiceKind {
     Qbittorrent,
     Plex,
     Jellyfin,
+    Silo,
 }
 
 /// One declarative row per [`ServiceKind`]: the canonical kebab-case name, the
@@ -67,7 +68,7 @@ struct KindRow {
     aliases: &'static [&'static str],
 }
 
-static KIND_ROWS: [KindRow; 15] = [
+static KIND_ROWS: [KindRow; 16] = [
     KindRow {
         kind: ServiceKind::Sonarr,
         as_str: "sonarr",
@@ -158,11 +159,19 @@ static KIND_ROWS: [KindRow; 15] = [
         default_status_path: "/System/Info/Public",
         aliases: &[],
     },
+    KindRow {
+        kind: ServiceKind::Silo,
+        as_str: "silo",
+        // The public server-info response reports an emulated Jellyfin
+        // version even without a working credential. Probe catalog access.
+        default_status_path: "/Items/Counts",
+        aliases: &[],
+    },
 ];
 
 impl ServiceKind {
     /// Every known kind, in declaration order. Derived from `KIND_ROWS`.
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 16] = [
         Self::Sonarr,
         Self::Radarr,
         Self::Prowlarr,
@@ -178,6 +187,7 @@ impl ServiceKind {
         Self::Qbittorrent,
         Self::Plex,
         Self::Jellyfin,
+        Self::Silo,
     ];
 
     /// Look up this kind's table row.

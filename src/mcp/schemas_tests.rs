@@ -34,6 +34,7 @@ fn service_named_tools_are_advertised() {
             "sabnzbd",
             "qbittorrent",
             "jellyfin",
+            "silo",
             "bazarr",
             "shelfmark",
             "metube",

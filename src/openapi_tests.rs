@@ -33,6 +33,7 @@ fn generated_registry_exposes_explicit_omission_markers() {
         ServiceKind::Overseerr,
         ServiceKind::Seerr,
         ServiceKind::Jellyfin,
+        ServiceKind::Silo,
         ServiceKind::Plex,
     ] {
         for omitted in omitted_operations_for_kind(kind) {
@@ -58,6 +59,7 @@ fn every_generated_operation_is_well_formed() {
         ServiceKind::Overseerr,
         ServiceKind::Seerr,
         ServiceKind::Jellyfin,
+        ServiceKind::Silo,
         ServiceKind::Plex,
     ];
     for &kind in KINDS {
@@ -227,4 +229,25 @@ fn seerr_and_overseerr_have_distinct_operation_catalogs() {
             &"seasonId"
         }));
     }
+}
+
+#[test]
+fn silo_exposes_only_the_audited_compatibility_reads() {
+    let operations = operations_for_kind(ServiceKind::Silo);
+    assert_eq!(operations.len(), 12);
+    assert!(operations.iter().all(|op| op.method.is_read()));
+    for (name, path) in [
+        ("get_items", "/Items"),
+        ("get_item", "/Items/{id}"),
+        ("get_latest_media", "/Items/Latest"),
+        ("get_next_up", "/Shows/NextUp"),
+        ("get_resume_items", "/UserItems/Resume"),
+        ("get_sessions", "/Sessions"),
+    ] {
+        let op = find_operation(ServiceKind::Silo, name).unwrap();
+        assert_eq!(op.path, path);
+        assert!(!op.responses.is_empty());
+    }
+    assert!(find_operation(ServiceKind::Silo, "get_users").is_none());
+    assert!(find_operation(ServiceKind::Jellyfin, "get_users").is_some());
 }

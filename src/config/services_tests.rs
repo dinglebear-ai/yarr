@@ -5,8 +5,8 @@ use super::*;
 use std::str::FromStr;
 
 #[test]
-fn service_kind_all_has_15_entries() {
-    assert_eq!(ServiceKind::ALL.len(), 15);
+fn service_kind_all_has_16_entries() {
+    assert_eq!(ServiceKind::ALL.len(), 16);
 }
 
 /// Golden-value pin for every kind's `as_str` + `default_status_path`. Guards the
@@ -39,6 +39,7 @@ fn kind_rows_pin_exact_values() {
         ),
         (ServiceKind::Plex, "plex", "/identity"),
         (ServiceKind::Jellyfin, "jellyfin", "/System/Info/Public"),
+        (ServiceKind::Silo, "silo", "/Items/Counts"),
     ];
     assert_eq!(expected.len(), ServiceKind::ALL.len());
     for (kind, as_str, status_path) in expected {
