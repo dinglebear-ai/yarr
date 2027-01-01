@@ -481,7 +481,7 @@ shapes and reports MeTube `queue` and `pending` arrays. Completed MeTube items
 remain in native history. Common remove defaults to retaining files and asks for
 the existing destructive confirmation; MeTube active cancellation may discard
 partial data, and completed history is refused rather than guessing deletion policy.
-See [all curated actions](docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
+See [all curated actions](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
 
 Audiobookshelf uses its authenticated API and the configured user's playback
 progress. `yarr abs libraries`, `yarr abs search --library-id ID --query "title"`,
