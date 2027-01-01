@@ -399,9 +399,9 @@ Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
 `jellyfin`, `silo`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
 
 For **Seerr**, set `YARR_SEERR_URL` and `YARR_SEERR_API_KEY` and add `seerr`
-to `YARR_SERVICES`. To migrate an existing `seerr` instance without
+to `YARR_SERVICES`. To migrate a legacy configured `overseerr` instance without
 renaming its tools, keep its service name and connection settings and add
-`YARR_SEERR_KIND=seerr`. These catalogs are not interchangeable. In
+`YARR_OVERSEERR_KIND=seerr` after migrating the upstream server. The legacy Overseerr kind is no longer supported. In
 particular, Plex library sync uses a separate POST in Seerr and LunaSea
 is no longer available. Use the [Seerr migration guide](https://docs.seerr.dev/migration-guide/)
 before switching an existing server.

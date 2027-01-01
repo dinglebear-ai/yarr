@@ -233,3 +233,35 @@ async fn remove_rejects_partial_missing_or_inconsistent_receipts() {
     );
     assert!(svc.download_remove("sabnzbd", "x,y", false).await.is_ok());
 }
+
+#[tokio::test]
+async fn mutations_require_positive_and_exact_receipts() {
+    let (base, _rx) = stub_get(r#"{"status":false}"#);
+    assert!(
+        sab_service(sab_config_at(&base))
+            .download_add("sabnzbd", "https://example.invalid/public-domain.nzb")
+            .await
+            .is_err()
+    );
+    let (base, _rx) = stub_get(r#"{"status":true,"nzo_ids":["x"]}"#);
+    assert!(
+        sab_service(sab_config_at(&base))
+            .download_pause("sabnzbd", Some("x,y"))
+            .await
+            .is_err()
+    );
+    let (base, _rx) = stub_get(r#"{"status":true,"nzo_ids":["y","x"]}"#);
+    assert!(
+        sab_service(sab_config_at(&base))
+            .download_resume("sabnzbd", Some("x,y"))
+            .await
+            .is_ok()
+    );
+    let (base, _rx) = stub_get(r#"{"status":true}"#);
+    assert!(
+        sab_service(sab_config_at(&base))
+            .download_pause("sabnzbd", None)
+            .await
+            .is_ok()
+    );
+}

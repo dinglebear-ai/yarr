@@ -89,7 +89,9 @@ pub(super) async fn history(
 /// GET `/api?mode=addurl&name=URL` → queue a new download from a URL/magnet/NZB.
 pub(super) async fn add(svc: &YarrService, config: &ServiceConfig, url: &str) -> Result<Value> {
     let request = crate::yarr::query_get(config, SAB_API, &[("mode", "addurl"), ("name", url)])?;
-    svc.client_ref().send_get(config, request, None).await
+    let raw = svc.client_ref().send_get(config, request, None).await?;
+    confirm_mutation(&raw, None)?;
+    Ok(raw)
 }
 
 /// GET `/api?mode=queue&name=pause[&value=NZO]` → pause one job, or pause-all.
@@ -98,6 +100,9 @@ pub(super) async fn pause(
     config: &ServiceConfig,
     id: Option<&str>,
 ) -> Result<Value> {
+    if let Some(id) = id {
+        validate_ids(id)?;
+    }
     let url = match id {
         Some(nzo) => crate::yarr::query_get(
             config,
@@ -106,7 +111,9 @@ pub(super) async fn pause(
         )?,
         None => crate::yarr::query_get(config, SAB_API, &[("mode", "pause")])?,
     };
-    svc.client_ref().send_get(config, url, None).await
+    let raw = svc.client_ref().send_get(config, url, None).await?;
+    confirm_mutation(&raw, id)?;
+    Ok(raw)
 }
 
 /// GET `/api?mode=queue&name=resume[&value=NZO]` → resume one job, or resume-all.
@@ -115,6 +122,9 @@ pub(super) async fn resume(
     config: &ServiceConfig,
     id: Option<&str>,
 ) -> Result<Value> {
+    if let Some(id) = id {
+        validate_ids(id)?;
+    }
     let url = match id {
         Some(nzo) => crate::yarr::query_get(
             config,
@@ -123,7 +133,9 @@ pub(super) async fn resume(
         )?,
         None => crate::yarr::query_get(config, SAB_API, &[("mode", "resume")])?,
     };
-    svc.client_ref().send_get(config, url, None).await
+    let raw = svc.client_ref().send_get(config, url, None).await?;
+    confirm_mutation(&raw, id)?;
+    Ok(raw)
 }
 
 /// GET `/api?mode=queue&name=delete&value=NZO[&del_files=1]` → remove a job.
@@ -136,31 +148,48 @@ pub(super) async fn remove(
     id: &str,
     delete_files: bool,
 ) -> Result<Value> {
-    let expected: std::collections::BTreeSet<_> = id.split(',').map(str::trim).collect();
-    ensure!(
-        expected
-            .iter()
-            .all(|s| !s.is_empty() && !s.eq_ignore_ascii_case("all")),
-        "SABnzbd removal requires explicit nzo_ids"
-    );
+    validate_ids(id)?;
     let mut params: Vec<(&str, &str)> = vec![("mode", "queue"), ("name", "delete"), ("value", id)];
     if delete_files {
         params.push(("del_files", "1"));
     }
     let url = crate::yarr::query_get(config, SAB_API, &params)?;
     let raw = svc.client_ref().send_get(config, url, None).await?;
-    let removed = raw["nzo_ids"]
-        .as_array()
-        .context("SABnzbd did not confirm removal; check the queue before retrying")?;
-    let reported: std::collections::BTreeSet<_> =
-        removed.iter().filter_map(Value::as_str).collect();
-    ensure!(
-        raw["status"] == true && reported == expected && reported.len() == removed.len(),
-        "SABnzbd confirmed {} of {} requested jobs or returned inconsistent data; check the queue before retrying",
-        expected.intersection(&reported).count(),
-        expected.len()
-    );
+    confirm_mutation(&raw, Some(id))?;
     Ok(raw)
+}
+
+fn validate_ids(id: &str) -> Result<std::collections::BTreeSet<&str>> {
+    let expected: std::collections::BTreeSet<_> = id.split(',').map(str::trim).collect();
+    ensure!(
+        expected
+            .iter()
+            .all(|s| !s.is_empty() && !s.eq_ignore_ascii_case("all")),
+        "SABnzbd operations require explicit nzo_ids"
+    );
+    Ok(expected)
+}
+
+fn confirm_mutation(raw: &Value, ids: Option<&str>) -> Result<()> {
+    ensure!(
+        raw["status"] == true,
+        "SABnzbd did not confirm the action; check the queue before retrying"
+    );
+    if let Some(ids) = ids {
+        let expected = validate_ids(ids)?;
+        let removed = raw["nzo_ids"]
+            .as_array()
+            .context("SABnzbd did not confirm all jobs; check the queue before retrying")?;
+        let reported: std::collections::BTreeSet<_> =
+            removed.iter().filter_map(Value::as_str).collect();
+        ensure!(
+            reported == expected && reported.len() == removed.len(),
+            "SABnzbd confirmed {} of {} requested jobs or returned inconsistent data; check the queue before retrying",
+            expected.intersection(&reported).count(),
+            expected.len()
+        );
+    }
+    Ok(())
 }
 
 #[cfg(test)]
