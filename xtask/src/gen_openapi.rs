@@ -87,6 +87,7 @@ pub fn run(_args: &[String]) -> Result<()> {
             .with_context(|| format!("correcting {spec_path}"))?;
         let mut operations = extract_operations(&root)
             .with_context(|| format!("extracting operations from {spec_path}"))?;
+        omit_browser_auth(service, &mut operations);
         relax_transport_supplied_headers(service, &mut operations);
         let types = extract_types(&root);
         let supported = operations
@@ -216,6 +217,27 @@ fn correct_plex_subtitles(root: &mut Value) -> Result<()> {
         }),
     );
     Ok(())
+}
+
+/// New Servarr browser identity flows need user interaction or an identity
+/// provider callback. Do not publish those as Code Mode API operations.
+/// Existing /login and /logout names remain for backward compatibility.
+fn omit_browser_auth(service: &str, operations: &mut [OperationOut]) {
+    if !matches!(service, "sonarr" | "radarr" | "prowlarr") {
+        return;
+    }
+    for operation in operations {
+        if matches!(
+            operation.path.as_str(),
+            "/login/sso"
+                | "/loggedout"
+                | "/logout/backchannel"
+                | "/reset-password"
+                | "/reset-password/request"
+        ) {
+            operation.omission_reason = Some("browser or identity provider flow".to_owned());
+        }
+    }
 }
 
 fn relax_transport_supplied_headers(service: &str, operations: &mut [OperationOut]) {

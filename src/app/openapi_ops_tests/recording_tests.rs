@@ -271,3 +271,16 @@ async fn plex_subtitle_search_and_download_requests() {
         .unwrap_err();
     assert!(error.to_string().contains("requires query parameter `key`"));
 }
+
+#[tokio::test]
+async fn sonarr_bulk_preview_serializes_repeated_series_ids() {
+    let (service, mut requests) = recording_service().await;
+    service
+        .execute_operation("sonarr", "get_rename_bulk", &json!({"seriesIds":[7,9]}))
+        .await
+        .unwrap();
+    let request = requests.recv().await.unwrap();
+    assert_eq!(request.uri, "/api/v3/rename/bulk?seriesIds=7&seriesIds=9");
+    assert_eq!(request.headers["x-api-key"], "secret");
+    assert!(request.body.is_empty());
+}

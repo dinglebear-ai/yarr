@@ -147,3 +147,47 @@ fn every_generated_operation_is_well_formed() {
         }
     }
 }
+
+#[test]
+fn servarr_browser_identity_flows_are_not_generated_callables() {
+    for kind in [ServiceKind::Sonarr, ServiceKind::Radarr] {
+        for path in [
+            "/login/sso",
+            "/loggedout",
+            "/logout/backchannel",
+            "/reset-password",
+            "/reset-password/request",
+        ] {
+            if kind == ServiceKind::Radarr && path.starts_with("/reset-password") {
+                continue;
+            }
+            assert!(operations_for_kind(kind).iter().all(|op| op.path != path));
+            assert!(
+                omitted_operations_for_kind(kind)
+                    .iter()
+                    .any(|op| op.path == path)
+            );
+        }
+        assert!(find_operation(kind, "get_login").is_some());
+    }
+}
+
+#[test]
+fn sonarr_v5_bulk_preview_and_lookup_preserve_v4_operations() {
+    let kind = ServiceKind::Sonarr;
+    let preview = find_operation(kind, "get_rename_bulk").unwrap();
+    assert_eq!(preview.path, "/api/v3/rename/bulk");
+    assert_eq!(preview.method.as_str(), "GET");
+    assert_eq!(preview.query_params, &["seriesIds"]);
+    assert_eq!(
+        find_operation(kind, "get_rename").unwrap().path,
+        "/api/v3/rename"
+    );
+    let lookup = find_operation(kind, "get_series_lookup").unwrap();
+    assert!(
+        lookup
+            .parameters
+            .iter()
+            .any(|p| p.name == "language" && !p.required)
+    );
+}

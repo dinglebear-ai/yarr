@@ -2,8 +2,8 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Jellyfin API",
-    "version": "12.0.0",
-    "x-jellyfin-version": "12.0.0"
+    "version": "12.4.0",
+    "x-jellyfin-version": "12.4.0"
   },
   "servers": [
     {
@@ -21842,6 +21842,26 @@
           "204": {
             "description": "Folder renamed."
           },
+          "400": {
+            "description": "The new name is not a valid library name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json; profile=\"CamelCase\"": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json; profile=\"PascalCase\"": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Library doesn't exist.",
             "content": {
@@ -33696,7 +33716,8 @@
                   {
                     "$ref": "#/components/schemas/MessageCommand"
                   }
-                ]
+                ],
+                "description": "A command to display a message on a client."
               }
             },
             "text/json": {
@@ -33705,7 +33726,8 @@
                   {
                     "$ref": "#/components/schemas/MessageCommand"
                   }
-                ]
+                ],
+                "description": "A command to display a message on a client."
               }
             },
             "application/*+json": {
@@ -33714,7 +33736,8 @@
                   {
                     "$ref": "#/components/schemas/MessageCommand"
                   }
-                ]
+                ],
+                "description": "A command to display a message on a client."
               }
             }
           },
@@ -49374,10 +49397,12 @@
           },
           "SeriesName": {
             "type": "string",
+            "description": "Gets or sets the name of the series the book belongs to.",
             "nullable": true
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "The lookup info for books."
       },
       "BookInfoRemoteSearchQuery": {
         "type": "object",
@@ -49388,6 +49413,7 @@
                 "$ref": "#/components/schemas/BookInfo"
               }
             ],
+            "description": "The lookup info for books.",
             "nullable": true
           },
           "ItemId": {
@@ -49468,7 +49494,8 @@
             "type": "boolean"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "The lookup info for box sets."
       },
       "BoxSetInfoRemoteSearchQuery": {
         "type": "object",
@@ -49479,6 +49506,7 @@
                 "$ref": "#/components/schemas/BoxSetInfo"
               }
             ],
+            "description": "The lookup info for box sets.",
             "nullable": true
           },
           "ItemId": {
@@ -49853,7 +49881,8 @@
           "VideoAudio",
           "Audio"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The codec type of a codec profile."
       },
       "CollectionCreationResult": {
         "type": "object",
@@ -50219,7 +50248,8 @@
           "Weekdays",
           "Weekends"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The day pattern of a recurring timer."
       },
       "DefaultDirectoryBrowserInfoDto": {
         "type": "object",
@@ -50522,7 +50552,7 @@
                 "$ref": "#/components/schemas/ScrollDirection"
               }
             ],
-            "description": "An enum representing the axis that should be scrolled."
+            "description": "Gets or sets the scroll direction."
           },
           "ShowBackdrop": {
             "type": "boolean",
@@ -50542,7 +50572,7 @@
                 "$ref": "#/components/schemas/SortOrder"
               }
             ],
-            "description": "An enum representing the sorting order."
+            "description": "Gets or sets the sort order."
           },
           "ShowSidebar": {
             "type": "boolean",
@@ -50626,7 +50656,8 @@
           "Streaming",
           "Static"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The encoding context."
       },
       "EncodingOptions": {
         "type": "object",
@@ -51217,7 +51248,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Force keep alive websocket messages."
+        "description": "Force keep alive websocket messages. The data is the timeout in seconds after which the\nserver considers the connection lost; clients are expected to answer with a KeepAlive\nmessage and to keep sending one at least every half of that timeout."
       },
       "ForgotPasswordAction": {
         "enum": [
@@ -52100,7 +52131,8 @@
           "Legacy",
           "Compatible"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The convention used for naming saved images."
       },
       "ImageType": {
         "enum": [
@@ -53181,7 +53213,8 @@
           "Ok",
           "Unavailable"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The status of a live TV service."
       },
       "LocalizationOption": {
         "type": "object",
@@ -53500,7 +53533,7 @@
                 "$ref": "#/components/schemas/MediaSegmentType"
               }
             ],
-            "description": "Defines the types of content an individual Jellyfin.Database.Implementations.Entities.MediaSegment represents.",
+            "description": "Gets or sets the type of content this segment defines.",
             "default": "Unknown"
           },
           "StartTicks": {
@@ -53611,7 +53644,8 @@
               {
                 "$ref": "#/components/schemas/MediaSourceType"
               }
-            ]
+            ],
+            "description": "The type of a media source."
           },
           "Container": {
             "type": "string",
@@ -53832,7 +53866,8 @@
           "Grouping",
           "Placeholder"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The type of a media source."
       },
       "MediaStream": {
         "type": "object",
@@ -54328,19 +54363,23 @@
         "properties": {
           "Header": {
             "type": "string",
+            "description": "Gets or sets the message header.",
             "nullable": true
           },
           "Text": {
             "minLength": 1,
-            "type": "string"
+            "type": "string",
+            "description": "Gets or sets the message text."
           },
           "TimeoutMs": {
             "type": "integer",
+            "description": "Gets or sets the timeout in milliseconds after which the message should be dismissed.",
             "format": "int64",
             "nullable": true
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "A command to display a message on a client."
       },
       "MetadataConfiguration": {
         "type": "object",
@@ -54573,7 +54612,8 @@
             "type": "boolean"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "The lookup info for movies."
       },
       "MovieInfoRemoteSearchQuery": {
         "type": "object",
@@ -54584,6 +54624,7 @@
                 "$ref": "#/components/schemas/MovieInfo"
               }
             ],
+            "description": "The lookup info for movies.",
             "nullable": true
           },
           "ItemId": {
@@ -55361,7 +55402,8 @@
             "type": "boolean"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "The lookup info for persons."
       },
       "PersonLookupInfoRemoteSearchQuery": {
         "type": "object",
@@ -55372,6 +55414,7 @@
                 "$ref": "#/components/schemas/PersonLookupInfo"
               }
             ],
+            "description": "The lookup info for persons.",
             "nullable": true
           },
           "ItemId": {
@@ -55424,7 +55467,8 @@
           "Full",
           "None"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The play access of an item."
       },
       "PlayCommand": {
         "enum": [
@@ -55510,7 +55554,8 @@
           "DirectStream",
           "DirectPlay"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The play method."
       },
       "PlayQueueUpdate": {
         "type": "object",
@@ -55698,7 +55743,8 @@
           "NoCompatibleStream",
           "RateLimitExceeded"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The playback error code."
       },
       "PlaybackInfoDto": {
         "type": "object",
@@ -56377,7 +56423,7 @@
                 "$ref": "#/components/schemas/PlaystateRequest"
               }
             ],
-            "description": "Gets or sets the data.",
+            "description": "A request to change the playstate of a session.",
             "nullable": true
           },
           "MessageId": {
@@ -56455,10 +56501,11 @@
                 "$ref": "#/components/schemas/PlaystateCommand"
               }
             ],
-            "description": "Enum PlaystateCommand."
+            "description": "Gets or sets the playstate command."
           },
           "SeekPositionTicks": {
             "type": "integer",
+            "description": "Gets or sets the seek position in ticks.",
             "format": "int64",
             "nullable": true
           },
@@ -56468,7 +56515,8 @@
             "nullable": true
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "A request to change the playstate of a session."
       },
       "PluginInfo": {
         "type": "object",
@@ -57154,14 +57202,17 @@
         "properties": {
           "Id": {
             "type": "string",
+            "description": "Gets or sets the item id.",
             "format": "uuid"
           },
           "PlaylistItemId": {
             "type": "string",
+            "description": "Gets or sets the playlist item id.",
             "nullable": true
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "An item in a play queue."
       },
       "QueueRequestDto": {
         "type": "object",
@@ -57250,7 +57301,8 @@
           "Score",
           "Likes"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The type of a community rating."
       },
       "ReadyRequestDto": {
         "type": "object",
@@ -57719,7 +57771,8 @@
           "RepeatAll",
           "RepeatOne"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The repeat mode of a play queue."
       },
       "RepositoryInfo": {
         "type": "object",
@@ -58420,7 +58473,8 @@
             "type": "boolean"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "The lookup info for series."
       },
       "SeriesInfoRemoteSearchQuery": {
         "type": "object",
@@ -58431,6 +58485,7 @@
                 "$ref": "#/components/schemas/SeriesInfo"
               }
             ],
+            "description": "The lookup info for series.",
             "nullable": true
           },
           "ItemId": {
@@ -61395,7 +61450,8 @@
             "type": "boolean"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "The lookup info for trailers."
       },
       "TrailerInfoRemoteSearchQuery": {
         "type": "object",
@@ -61406,6 +61462,7 @@
                 "$ref": "#/components/schemas/TrailerInfo"
               }
             ],
+            "description": "The lookup info for trailers.",
             "nullable": true
           },
           "ItemId": {
@@ -61462,7 +61519,8 @@
           "Auto",
           "Bytes"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The transcode seek info."
       },
       "TranscodingInfo": {
         "type": "object",
@@ -61690,7 +61748,8 @@
           "Zero",
           "Valid"
         ],
-        "type": "string"
+        "type": "string",
+        "description": "The type of timestamps used in a transport stream."
       },
       "TrickplayInfoDto": {
         "type": "object",
@@ -62819,7 +62878,7 @@
                 "$ref": "#/components/schemas/SyncPlayUserAccessType"
               }
             ],
-            "description": "Enum SyncPlayUserAccessType."
+            "description": "Gets or sets a value indicating what SyncPlay features the user can access."
           }
         },
         "additionalProperties": false
