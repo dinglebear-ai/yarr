@@ -393,6 +393,48 @@ async fn every_new_curated_route_has_an_exact_wire_fixture() {
             "/api/admin/series-gaps",
             json!(null),
         ),
+        (
+            ShelfmarkOperation::AdminRequests,
+            json!({"status":"pending"}),
+            "GET",
+            "/api/admin/requests?limit=50&offset=0&status=pending",
+            json!(null),
+        ),
+        (
+            ShelfmarkOperation::ApproveRequest,
+            json!({"request_id":2,"release_data":{"url":"ignored"}}),
+            "POST",
+            "/api/admin/requests/2/fulfil",
+            json!({"manual_approval":true}),
+        ),
+        (
+            ShelfmarkOperation::RejectRequest,
+            json!({"request_id":2}),
+            "POST",
+            "/api/admin/requests/2/reject",
+            json!({}),
+        ),
+        (
+            ShelfmarkOperation::ReopenRequest,
+            json!({"request_id":2}),
+            "POST",
+            "/api/admin/requests/2/reopen",
+            json!({}),
+        ),
+        (
+            ShelfmarkOperation::SeriesGapRequests,
+            json!({"series_id":1,"provider_ids":["2"],"content_type":"ebook"}),
+            "POST",
+            "/api/admin/series-gaps/requests",
+            json!({"items":[{"series_id":1,"provider_id":"2","content_type":"ebook"}]}),
+        ),
+        (
+            ShelfmarkOperation::BatchRequests,
+            json!({"provider":"hardcover","provider_ids":["2"],"titles":["Book"],"authors":["Author"],"content_type":"ebook","on_behalf_of_user_id":100}),
+            "POST",
+            "/api/requests/batch",
+            json!({"requests":[{"book_data":{"title":"Book","author":"Author","provider":"hardcover","provider_id":"2","content_type":"ebook"},"context":{"source":"*","content_type":"ebook","request_level":"book"}}]}),
+        ),
     ];
     for (op, args, method, path, body) in cases {
         let result = svc
@@ -401,7 +443,18 @@ async fn every_new_curated_route_has_an_exact_wire_fixture() {
             .unwrap_or_else(|e| panic!("{op:?}: {e}"));
         assert_eq!(
             result,
-            json!({"ok":true,"nested":{"title":"safe"}}),
+            if matches!(
+                op,
+                ShelfmarkOperation::AdminRequests
+                    | ShelfmarkOperation::ApproveRequest
+                    | ShelfmarkOperation::RejectRequest
+                    | ShelfmarkOperation::ReopenRequest
+                    | ShelfmarkOperation::BatchRequests
+            ) {
+                json!({})
+            } else {
+                json!({"ok":true,"nested":{"title":"safe"}})
+            },
             "{op:?}"
         );
         assert_eq!(
@@ -429,6 +482,16 @@ async fn every_new_curated_route_has_an_exact_wire_fixture() {
             json!({"provider":"openlibrary","book_id":"OL1W","target":"reading","selected":"false"}),
         ),
         (ShelfmarkOperation::Dismiss, json!({"item_key":"request:0"})),
+        (ShelfmarkOperation::AdminRequests, json!({"limit":101})),
+        (ShelfmarkOperation::ApproveRequest, json!({"request_id":0})),
+        (
+            ShelfmarkOperation::SeriesGapRequests,
+            json!({"series_id":1,"provider_ids":["http://host"],"content_type":"ebook"}),
+        ),
+        (
+            ShelfmarkOperation::BatchRequests,
+            json!({"provider":"hardcover","provider_ids":["2"],"titles":["Book","Other"],"authors":["Author"],"content_type":"ebook"}),
+        ),
     ] {
         assert!(
             svc.shelfmark_operation("books", op, &args).await.is_err(),
@@ -437,4 +500,13 @@ async fn every_new_curated_route_has_an_exact_wire_fixture() {
         assert!(rx.try_recv().is_err());
     }
     server.abort();
+}
+
+#[test]
+fn admin_projection_removes_all_identity_and_unreviewed_fields() {
+    let input = json!([{"id": 1, "status":"pending", "user_id":2, "reviewed_by":3, "reviewer":"x", "arbitrary":"secret", "book_data":{"title":"Book","provider_id":"123","provider":"hardcover","extra":{"token":"x"},"author":"Author"}}]);
+    assert_eq!(
+        project_request_rows(input),
+        json!([{"id":1,"status":"pending","book_data":{"title":"Book","provider_id":"123","provider":"hardcover","author":"Author"}}])
+    );
 }

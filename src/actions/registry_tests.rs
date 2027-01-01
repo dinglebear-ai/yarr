@@ -135,10 +135,15 @@ fn unknown_action_denies() {
 }
 
 #[test]
-fn no_read_only_curated_command_carries_write_scope() {
-    // Security S2: a non-mutating curated command must NEVER require write scope,
-    // so read-only tokens work for dashboards.
+fn dashboard_reads_do_not_require_write_scope() {
+    // Security S2: dashboard reads must remain available with read scope.
+    // Admin request listing is intentionally privileged even though non-mutating.
     for cmd in curated_commands() {
+        if cmd.name == "shelfmark_admin_requests" {
+            assert_eq!(cmd.required_scope, WRITE_SCOPE);
+            assert!(!cmd.mutates);
+            continue;
+        }
         if !cmd.mutates {
             assert_ne!(
                 cmd.required_scope, WRITE_SCOPE,

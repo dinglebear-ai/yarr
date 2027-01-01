@@ -2,7 +2,7 @@
 
 Pinned upstream source: [calibrain/shelfmark v1.9.2](https://github.com/calibrain/shelfmark/tree/v1.9.2/shelfmark/core). This inventory enumerates registered Flask route/method pairs (including conditional debug routes and the frontend routes), not undocumented WebSocket message handlers.
 
-Yarr exposes **36 of 78 HTTP API route/method pairs** (37 curated actions; a single cross-format tag route has separate fixed preview and apply commands). Configured health also works through the generic `service_status` action. The remaining routes are excluded deliberately; this is not unrestricted passthrough.
+Yarr exposes **42 of 78 HTTP API route/method pairs** (43 curated actions; a single cross-format tag route has separate fixed preview and apply commands). Configured health also works through the generic `service_status` action. The remaining routes are excluded deliberately; this is not unrestricted passthrough.
 
 ## Authentication and usage
 
@@ -12,7 +12,7 @@ Yarr exposes **36 of 78 HTTP API route/method pairs** (37 curated actions; a sin
 - The raw generic passthrough remains limited to `/api/health` and `/api/stats`. The wider upstream API includes a mutating GET restart endpoint.
 - Responses strip known credential keys and direct download URLs/extra metadata. The frontend config projection omits library URL settings. 
 - Pagination for request/history reads is bounded to 100 rows per call. Metadata search supports page/limit. Batch membership, queue priority, and dismiss commands accept up to 50 entries; CLI passes arrays as JSON strings and booleans explicitly (e.g. `--selected true`).
-- Admin-only aggregate request counts and library reports/tag sync retain upstream admin authorization. They do not expose user accounts or administrative settings.
+- Admin-only aggregate request counts and library reports/tag sync retain upstream admin authorization. Administrative request listing requires Yarr write scope and returns an allowlisted book/request projection; request actions require write scope and retain upstream authorization. Reject is destructive. Manual approval uses the upstream fulfil route with manual_approval=true: a request without a preselected release is marked fulfilled without queueing a download; an existing preselected release can be queued by Shelfmark. No custom release payload is forwarded. Requests requiring an existing database user identity may receive 403 with API-key authentication, depending on upstream configuration. Batch and selected series volume requests are limited to 50, require matching IDs/metadata, and never accept user identity overrides. Series gaps are assigned by Shelfmark to its configured request owner, not by Yarr.
 
 ## Curated action catalog
 
@@ -47,6 +47,12 @@ Yarr exposes **36 of 78 HTTP API route/method pairs** (37 curated actions; a sin
 | `shelfmark_cross_format_tags_preview` | read | — | — |
 | `shelfmark_cross_format_tags_apply` | destructive | — | — |
 | `shelfmark_series_gaps` | read | — | — |
+| `shelfmark_batch_requests` | write | provider, content_type, provider_ids, titles, authors | — |
+| `shelfmark_admin_requests` | write | — | limit, offset, status |
+| `shelfmark_approve_request` | write | request_id | — |
+| `shelfmark_reject_request` | destructive | request_id | — |
+| `shelfmark_reopen_request` | write | request_id | — |
+| `shelfmark_series_gap_requests` | write | series_id, provider_ids, content_type | — |
 
 The existing stats, queue, active, providers, metadata search, request list, add book request, and cancel download operations remain supported.
 
@@ -107,22 +113,22 @@ The existing stats, queue, active, providers, metadata search, request list, add
 | [release_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/release_routes.py) | GET | `/api/release-sources/<source_name>/records/<path:record_id>` | shelfmark_source_record |
 | [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | GET | `/api/request-policy` | shelfmark_request_policy |
 | [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/requests` | shelfmark_add_request |
-| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/requests/batch` | Not exposed — Heterogeneous nested payload admits on-behalf-of and arbitrary release URLs; repeat typed single book requests. |
+| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/requests/batch` | shelfmark_batch_requests |
 | [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | GET | `/api/requests` | shelfmark_requests |
 | [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | DELETE | `/api/requests/<int:request_id>` | shelfmark_cancel_request |
-| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | GET | `/api/admin/requests` | Not exposed — Contains other users’ requests and identity/reviewer data; aggregate counts exposed instead. |
+| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | GET | `/api/admin/requests` | shelfmark_admin_requests |
 | [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | GET | `/api/admin/requests/count` | shelfmark_request_counts |
-| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/admin/requests/<int:request_id>/fulfil` | Not exposed — Admin identity-changing and possible arbitrary release payload; book requests remain separate. |
-| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/admin/requests/<int:request_id>/reject` | Not exposed — Admin act on another person’s request; omitted. |
+| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/admin/requests/<int:request_id>/fulfil` | shelfmark_approve_request (manual approval only) |
+| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/admin/requests/<int:request_id>/reject` | shelfmark_reject_request |
 | [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | GET | `/api/admin/requests/rejected-hidden` | Not exposed — Admin view preferences for other users; omitted. |
 | [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/admin/requests/<int:request_id>/rejected-hidden` | Not exposed — Admin view preference changes; omitted. |
-| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/admin/requests/<int:request_id>/reopen` | Not exposed — Admin act on another person’s request; omitted. |
+| [request_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/request_routes.py) | POST | `/api/admin/requests/<int:request_id>/reopen` | shelfmark_reopen_request |
 | [self_user_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/self_user_routes.py) | GET | `/api/users/me/edit-context` | Not exposed — Credential, account settings or notification-send endpoint; not exposed. |
 | [self_user_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/self_user_routes.py) | GET | `/api/users/me/secrets/<key>` | Not exposed — Credential, account settings or notification-send endpoint; not exposed. |
 | [self_user_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/self_user_routes.py) | POST | `/api/users/me/notification-preferences/test` | Not exposed — Credential, account settings or notification-send endpoint; not exposed. |
 | [self_user_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/self_user_routes.py) | PUT | `/api/users/me` | Not exposed — Credential, account settings or notification-send endpoint; not exposed. |
 | [series_gap_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/series_gap_routes.py) | GET | `/api/admin/series-gaps` | shelfmark_series_gaps |
-| [series_gap_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/series_gap_routes.py) | POST | `/api/admin/series-gaps/requests` | Not exposed — Batch privileged request generation with source/provider-specific records and other user impact. |
+| [series_gap_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/series_gap_routes.py) | POST | `/api/admin/series-gaps/requests` | shelfmark_series_gap_requests |
 | [settings_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/settings_routes.py) | GET | `/api/settings` | Not exposed — Instance settings may expose secrets, paths, execution or arbitrary configuration actions. |
 | [settings_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/settings_routes.py) | GET | `/api/settings/<tab_name>` | Not exposed — Instance settings may expose secrets, paths, execution or arbitrary configuration actions. |
 | [settings_routes.py](https://github.com/calibrain/shelfmark/blob/v1.9.2/shelfmark/core/settings_routes.py) | PUT | `/api/settings/<tab_name>` | Not exposed — Instance settings may expose secrets, paths, execution or arbitrary configuration actions. |

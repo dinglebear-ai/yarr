@@ -51,6 +51,12 @@ pub const VERBS: &[(&str, &str)] = &[
         "shelfmark_cross_format_tags_apply",
     ),
     ("series-gaps", "shelfmark_series_gaps"),
+    ("batch-requests", "shelfmark_batch_requests"),
+    ("admin-requests", "shelfmark_admin_requests"),
+    ("approve-request", "shelfmark_approve_request"),
+    ("reject-request", "shelfmark_reject_request"),
+    ("reopen-request", "shelfmark_reopen_request"),
+    ("series-gap-requests", "shelfmark_series_gap_requests"),
 ];
 pub fn parse(kind: ServiceKind, verb: &str, rest: &[String]) -> Result<Option<Command>> {
     let Some((_, action)) = VERBS.iter().find(|(v, _)| *v == verb) else {

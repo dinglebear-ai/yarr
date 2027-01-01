@@ -220,6 +220,12 @@ pub(crate) enum ShelfmarkOperation {
     CrossFormatTagsPreview,
     CrossFormatTagsApply,
     SeriesGaps,
+    BatchRequests,
+    AdminRequests,
+    ApproveRequest,
+    RejectRequest,
+    ReopenRequest,
+    SeriesGapRequests,
 }
 
 impl YarrService {
@@ -411,6 +417,63 @@ impl YarrService {
                 )
             }
             SeriesGaps => (Method::GET, "/api/admin/series-gaps"),
+            AdminRequests => {
+                query = page_query(args)?;
+                if let Some(status) = optional_string(args, "status")? {
+                    slug(&status, "status")?;
+                    query.push(("status", status));
+                }
+                (Method::GET, "/api/admin/requests")
+            }
+            ApproveRequest | RejectRequest | ReopenRequest => {
+                let id = integer(args, "request_id")?;
+                if id <= 0 {
+                    bail!("request_id must be positive");
+                }
+                path_args.push(("request_id", id.to_string()));
+                let payload = if matches!(op, ApproveRequest) {
+                    json!({"manual_approval": true})
+                } else {
+                    json!({})
+                };
+                body = Some(payload);
+                let path = match op {
+                    ApproveRequest => "/api/admin/requests/{request_id}/fulfil",
+                    RejectRequest => "/api/admin/requests/{request_id}/reject",
+                    _ => "/api/admin/requests/{request_id}/reopen",
+                };
+                (Method::POST, path)
+            }
+            BatchRequests => {
+                let provider = slug_field(args, "provider")?;
+                let ct = field(args, "content_type")?;
+                content_type(&ct, false)?;
+                let ids = ids(args, "provider_ids")?;
+                let titles = repeated_text(args, "titles")?;
+                let authors = repeated_text(args, "authors")?;
+                if ids.len() != titles.len() || ids.len() != authors.len() {
+                    bail!("provider_ids, titles, and authors must have equal lengths");
+                }
+                body = Some(json!({"requests": ids.into_iter().zip(titles).zip(authors)
+                    .map(|((id,title),author)| json!({
+                        "book_data":{"title":title,"author":author,"provider":provider,"provider_id":id,"content_type":ct},
+                        "context":{"source":"*","content_type":ct,"request_level":"book"}
+                    })).collect::<Vec<_>>()}));
+                (Method::POST, "/api/requests/batch")
+            }
+            SeriesGapRequests => {
+                let series_id = integer(args, "series_id")?;
+                if series_id <= 0 {
+                    bail!("series_id must be positive");
+                }
+                let ct = field(args, "content_type")?;
+                content_type(&ct, false)?;
+                body = Some(
+                    json!({"items": ids(args,"provider_ids")?.into_iter().map(|id|
+                    json!({"series_id":series_id,"provider_id":id,"content_type":ct})).collect::<Vec<_>>()}),
+                );
+                (Method::POST, "/api/admin/series-gaps/requests")
+            }
         };
         let url = build_operation_url(config, path, &path_args, &query)?;
         let mut result = self
@@ -418,7 +481,90 @@ impl YarrService {
             .request_url(method, config, url, body, Some("application/json"))
             .await?;
         scrub_sensitive(&mut result);
+        if matches!(
+            op,
+            AdminRequests | ApproveRequest | RejectRequest | ReopenRequest | BatchRequests
+        ) {
+            result = project_request_rows(result);
+        }
+        if matches!(op, SeriesGapRequests) {
+            scrub_request_identity(&mut result);
+        }
         Ok(result)
+    }
+}
+
+fn repeated_text(args: &Value, name: &str) -> Result<Vec<String>> {
+    let rows = args
+        .get(name)
+        .and_then(Value::as_array)
+        .ok_or_else(|| anyhow!("{name} must be a string array"))?;
+    if !(1..=50).contains(&rows.len()) {
+        bail!("{name} must contain 1–50 entries");
+    }
+    rows.iter()
+        .map(|row| {
+            let text = row
+                .as_str()
+                .ok_or_else(|| anyhow!("{name} must contain strings"))?;
+            check_field(text, name)?;
+            Ok(text.to_owned())
+        })
+        .collect()
+}
+
+/// Allowlist only request and book metadata, never requester/reviewer identities.
+fn project_request_rows(value: Value) -> Value {
+    match value {
+        Value::Array(rows) => Value::Array(rows.into_iter().map(project_request_rows).collect()),
+        Value::Object(mut row) => {
+            row.retain(|key, value| {
+                matches!(
+                    key.as_str(),
+                    "id" | "status" | "created_at" | "updated_at" | "book_data" | "task_id"
+                ) && (key == "book_data" || value.is_string() || value.is_number())
+            });
+            if let Some(book) = row.get_mut("book_data") {
+                if let Some(fields) = book.as_object_mut() {
+                    fields.retain(|key, val| {
+                        matches!(
+                            key.as_str(),
+                            "title" | "author" | "provider" | "provider_id" | "content_type"
+                        ) && val.is_string()
+                    });
+                } else {
+                    *book = Value::Null;
+                }
+            }
+            Value::Object(row)
+        }
+        _ => Value::Null,
+    }
+}
+
+fn scrub_request_identity(value: &mut Value) {
+    match value {
+        Value::Object(row) => {
+            row.retain(|k, _| {
+                ![
+                    "user",
+                    "reviewer",
+                    "requester",
+                    "username",
+                    "email",
+                    "admin_note",
+                    "note",
+                    "release_data",
+                ]
+                .iter()
+                .any(|part| k.to_ascii_lowercase().contains(part))
+            });
+            for v in row.values_mut() {
+                scrub_request_identity(v);
+            }
+        }
+        Value::Array(rows) => rows.iter_mut().for_each(scrub_request_identity),
+        _ => {}
     }
 }
 

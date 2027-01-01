@@ -499,6 +499,93 @@ pub const SHELFMARK_COMMANDS: &[CommandDescriptor] = &[
         &[],
         &[]
     ),
+    operation!(
+        "shelfmark_batch_requests",
+        BatchRequests,
+        WRITE_SCOPE,
+        false,
+        true,
+        "Submit metadata-only batch book requests for the current principal.",
+        &[
+            "service",
+            "provider",
+            "content_type",
+            "provider_ids",
+            "titles",
+            "authors"
+        ],
+        &[],
+        &[
+            ("provider", StringParam),
+            ("content_type", StringParam),
+            ("provider_ids", StringArray),
+            ("titles", StringArray),
+            ("authors", StringArray)
+        ]
+    ),
+    operation!(
+        "shelfmark_admin_requests",
+        AdminRequests,
+        WRITE_SCOPE,
+        false,
+        false,
+        "List bounded administrative request metadata without identity or reviewer data.",
+        &["service"],
+        &["limit", "offset", "status"],
+        &[
+            ("limit", Integer),
+            ("offset", Integer),
+            ("status", StringParam)
+        ]
+    ),
+    operation!(
+        "shelfmark_approve_request",
+        ApproveRequest,
+        WRITE_SCOPE,
+        false,
+        true,
+        "Manually approve an existing request; no release override.",
+        &["service", "request_id"],
+        &[],
+        &[("request_id", Integer)]
+    ),
+    operation!(
+        "shelfmark_reject_request",
+        RejectRequest,
+        WRITE_SCOPE,
+        true,
+        true,
+        "Reject an existing request; upstream admin required.",
+        &["service", "request_id"],
+        &[],
+        &[("request_id", Integer)]
+    ),
+    operation!(
+        "shelfmark_reopen_request",
+        ReopenRequest,
+        WRITE_SCOPE,
+        false,
+        true,
+        "Reopen an existing rejected request; upstream admin required.",
+        &["service", "request_id"],
+        &[],
+        &[("request_id", Integer)]
+    ),
+    operation!(
+        "shelfmark_series_gap_requests",
+        SeriesGapRequests,
+        WRITE_SCOPE,
+        false,
+        true,
+        "Request selected volumes in one known series; upstream admin required.",
+        &["service", "series_id", "provider_ids", "content_type"],
+        &[],
+        &[
+            ("series_id", Integer),
+            ("provider_ids", StringArray),
+            ("content_type", StringParam)
+        ]
+    ),
 ];
 const fn read(
     name: &'static str,
