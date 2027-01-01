@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.1](https://github.com/dinglebear-ai/yarr/compare/v3.1.0...v3.1.1) (2027-01-01)
+
+
+### Fixed
+
+* **container:** refresh Debian OpenSSL and runtime pins ([#163](https://github.com/dinglebear-ai/yarr/issues/163)) ([9bfc6ec](https://github.com/dinglebear-ai/yarr/commit/9bfc6ec21df3fd3ed41f601230bbe433fe605fab))
+
 ## [3.1.0](https://github.com/dinglebear-ai/yarr/compare/v3.0.0...v3.1.0) (2027-01-01)
 
 
