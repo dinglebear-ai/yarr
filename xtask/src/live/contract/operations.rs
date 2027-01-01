@@ -57,8 +57,8 @@ pub(in crate::live) fn prepare_op_args(
     no_destructive: bool,
     allow_reset_required: bool,
 ) -> PreparedOp {
-    if no_destructive && op.method.is_delete() {
-        return PreparedOp::Skip("destructive (DELETE) skipped via --no-destructive".into());
+    if no_destructive && op.is_destructive() {
+        return PreparedOp::Skip("destructive operation skipped via --no-destructive".into());
     }
     // NEVER call self-destructive control endpoints: shutdown/restart stop the
     // service mid-run (which is exactly what took prowlarr down), and backup/restore
@@ -109,7 +109,7 @@ pub(in crate::live) fn op_requires_stack_reset(op: &OperationSpec) -> bool {
         || lp.contains("restart")
         || lp.contains("/backup/restore")
         || lp.ends_with("/system/backup")
-        || (!op.method.is_read()
+        || (!op.is_read()
             && (lp.contains("/settings")
                 || lp.contains("/auth")
                 || lp.contains("/config")

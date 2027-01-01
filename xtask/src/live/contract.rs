@@ -252,6 +252,12 @@ pub(super) fn harvest_into(fixtures: &mut FixtureStore, outs: &[RunOut]) {
 /// (1) to seed more, then resource reads/updates (2) that consume ids, then deletes
 /// (3) last so reads/updates precede cleanup.
 pub(super) fn seed_phase(op: &OperationSpec) -> u8 {
+    if op.is_destructive() {
+        return 4;
+    }
+    if op.method.is_read() && !op.is_read() {
+        return 3;
+    }
     match op.method {
         HttpMethod::Get
             if op.path_params.is_empty()

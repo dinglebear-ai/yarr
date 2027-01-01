@@ -238,7 +238,7 @@ function analyzeContainer(container: DockerContainer, containerId: string): Anal
   if (!entry) return null;
   const reasons: string[] = [];
   const identityText = `${name} ${image} ${Object.values(identityLabels).join(" ")}`.toLowerCase();
-  if (entry.containerHints.some((hint) => identityText.includes(hint))) {
+  if (matchesIdentity(entry, identityText)) {
     reasons.push(`container identity matches ${entry.id}`);
   }
   if (hasCatalogEnvironment(entry, env)) reasons.push(`service environment matches ${entry.id}`);
@@ -273,6 +273,12 @@ function analyzeContainer(container: DockerContainer, containerId: string): Anal
   };
 }
 
+function matchesIdentity(entry: ServiceCatalogEntry, identity: string): boolean {
+  // Do not mistake a legacy Overseerr image/name for its successor.
+  if (entry.id === "seerr") return /(?:^|[^a-z0-9])seerr(?:$|[^a-z0-9])/.test(identity);
+  return entry.containerHints.some((hint) => identity.includes(hint));
+}
+
 function identifyService(
   name: string,
   image: string,
@@ -283,7 +289,7 @@ function identifyService(
   let best: { entry: ServiceCatalogEntry; score: number } | undefined;
   for (const entry of SERVICE_CATALOG) {
     let score = hasCatalogEnvironment(entry, env) ? 80 : 0;
-    if (entry.containerHints.some((hint) => identity.includes(hint))) score += 40;
+    if (matchesIdentity(entry, identity)) score += 40;
     if (!best || score > best.score) best = { entry, score };
   }
   return best && best.score > 0 ? best.entry : undefined;
