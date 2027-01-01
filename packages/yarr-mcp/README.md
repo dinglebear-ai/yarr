@@ -428,14 +428,14 @@ MeTube uses its HTTP API. Examples: `yarr metube history`, `yarr metube formats`
 reverse proxy (optional `YARR_METUBE_TOKEN` bearer credential). Queue writes are
 limited to public HTTPS YouTube media URLs and the configured download location;
 raw HTTP passthrough, arbitrary yt-dlp options, and file deletion are unavailable.
-See [all curated actions](docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
+See [all curated actions](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
 
 Audiobookshelf uses its authenticated API and the configured user's playback
 progress. `yarr abs libraries`, `yarr abs search --library-id ID --query "title"`,
 and `yarr abs in-progress` are read operations. `yarr abs set-progress --id ID
 --position-seconds 42 --duration-seconds 100` updates that user's progress. Use a
 least-privileged user token; no raw HTTP passthrough or account administration.
-See [all actions](docs/TOOLS_ACTIONS_ENDPOINTS.md#audiobookshelf-actions).
+See [all actions](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#audiobookshelf-actions).
 
 `YARR_MCP_TOOL_MODE=codemode` is the default. Use
 `YARR_MCP_TOOL_MODE=flat` only when a gateway should see separate per-service
