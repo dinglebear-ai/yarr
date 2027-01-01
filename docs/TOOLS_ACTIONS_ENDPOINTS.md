@@ -184,24 +184,29 @@ authorization is checked independently.
 | `shelfmark_add_request` | title, author, provider, provider_id, content_type; optional source, note | yarr:write | yes | POST /api/requests (book-level, upstream policy) |
 | `shelfmark_cancel` | id | yarr:write | yes, destructive confirmation | DELETE /api/download/{id}/cancel |
 
-## YTDL Actions
+## MeTube Actions
 
-Upstream: Rytdl's local stdio MCP service. Configure the operator-owned
-executable with `YARR_YTDL_URL=stdio:///absolute/path/to/rytdl`. No HTTP
-passthrough, arbitrary tool name, executable arguments, destination override,
-or HTTP credentials. URL actions accept public HTTPS YouTube media URLs only.
-Download applies the upstream configured output settings.
+Upstream: [MeTube](https://github.com/alexta69/metube) HTTP API. Configure
+`YARR_METUBE_URL=http://metube:8081`; `service_status` uses `GET /version`.
+URL actions accept public HTTPS YouTube media URLs only and the configured
+output location. Raw HTTP passthrough, arbitrary options, cookies and file
+removal are not exposed. All queue operations target a single item.
 
-| Action | Params | Scope | Mutates | Upstream MCP tool |
+| Action | Params | Scope | Mutates | Upstream call |
 |---|---|---|---|---|
-| `ytdl_stats` | optional limit | yarr:read | no | youtube_stats |
-| `ytdl_search` | query; optional limit | yarr:read | no | youtube_search |
-| `ytdl_probe` | url | yarr:read | no | youtube_probe |
-| `ytdl_download` | url; optional mode, audio_format, max_height, use_archive | yarr:write | yes | youtube_download |
+| `metube_history` | none | yarr:read | no | GET /history |
+| `metube_formats` | none | yarr:read | no | GET /formats |
+| `metube_presets` | none | yarr:read | no | GET /presets |
+| `metube_subscriptions` | none | yarr:read | no | GET /subscriptions |
+| `metube_add` | url; optional download_type, format, quality, pending | yarr:write | yes | POST /add |
+| `metube_start` | id | yarr:write | yes | POST /start |
+| `metube_cancel` | id | yarr:write | yes, destructive confirmation | POST /delete (queue) |
+| `metube_clear` | id | yarr:write | yes, destructive confirmation | POST /delete (done, delete_files=false) |
 
-The CLI `yarr ytdl download` may wait longer than Code Mode's bounded script
-deadline; an uncertain outcome must be inspected before retrying. No live
-download operation is used by unit/integration tests.
+`metube_formats` exposes the current upstream format catalog. Enqueue defaults
+to video, best quality; `--pending` leaves the item pending rather than starting.
+A request timeout does not prove that an enqueue failed; inspect history before
+retrying. Tests use a local HTTP fixture, not a live media download.
 
 ## Additional Generic Passthrough Families
 

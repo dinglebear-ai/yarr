@@ -194,18 +194,6 @@ impl Config {
         }
 
         load_services_from_env(&mut config.yarr)?;
-        for service in &config.yarr.services {
-            if service.kind == ServiceKind::Ytdl {
-                crate::app::ytdl::ytdl_executable(&service.base_url)?;
-                if service.api_key.is_some()
-                    || service.token.is_some()
-                    || service.username.is_some()
-                    || service.password.is_some()
-                {
-                    anyhow::bail!("YTDL stdio does not accept HTTP credentials");
-                }
-            }
-        }
 
         if config.mcp.static_token_scopes.is_empty() {
             anyhow::bail!("YARR_MCP_STATIC_TOKEN_SCOPES must contain at least one scope");

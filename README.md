@@ -71,8 +71,7 @@ Primary capabilities:
   request-media, and successful-response transport contract; unsupported rows
   are excluded and listed in the generated
   [capability matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services).
-- Curated commands for SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr, Shelfmark, and YTDL,
-  including an optional local stdio MCP backend for YTDL.
+- Curated commands for SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr, Shelfmark, and MeTube.
 - Code Mode over MCP for multi-step media automation scripts.
 - Snippet storage and execution for repeatable Code Mode workflows.
 - Skills-only direct-HTTP plugin fallbacks for each individual service.
@@ -397,19 +396,19 @@ YARR_PLEX_TOKEN=...
 
 Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
 `overseerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
-`jellyfin`, `shelfmark`, and `ytdl` (alias `rytdl`).
+`jellyfin`, `shelfmark`, and `metube`.
 
 `*_API_KEY` covers most Arr-style services. qBittorrent uses username/password
 login. Plex and Jellyfin token headers are handled separately.
 
-### Optional Shelfmark and YTDL services
+### Optional Shelfmark and MeTube services
 
 Add these names to your existing `YARR_SERVICES` list; neither is enabled by default.
 
 ```dotenv
 YARR_SHELFMARK_URL=http://shelfmark:8084
 YARR_SHELFMARK_API_KEY=<Shelfmark API key>
-YARR_YTDL_URL=stdio:///absolute/path/to/rytdl
+YARR_METUBE_URL=http://metube:8081
 ```
 
 Shelfmark 1.9.2 accepts `SHELFMARK_API_KEY` (admin) or `SHELFMARK_API_KEY_READONLY`
@@ -421,12 +420,13 @@ Cancel targets an exact task ID and requires write scope plus destructive
 confirmation through MCP. Raw passthrough is intentionally limited to health
 and stats: Shelfmark's broader HTTP API includes a restart operation on GET.
 
-YTDL uses the local rytdl stdio MCP server, not an HTTP service or MeTube.
-Install the upstream binary separately in the same execution environment as
-Yarr and configure its absolute path. The operator, not the MCP caller,
-controls the executable. No HTTP passthrough or HTTP credentials are supported.
-Its configured downstream storage and upstream dependencies must already be
-available to the local process. See [all curated actions](docs/TOOLS_ACTIONS_ENDPOINTS.md#ytdl-actions).
+MeTube uses its HTTP API. Examples: `yarr metube history`, `yarr metube formats`,
+`yarr metube enqueue --url https://youtu.be/VIDEO_ID --pending` and
+`metube.metube_history({})` in Code Mode. Use a private network or an authenticated
+reverse proxy (optional `YARR_METUBE_TOKEN` bearer credential). Queue writes are
+limited to public HTTPS YouTube media URLs and the configured download location;
+raw HTTP passthrough, arbitrary yt-dlp options, and file deletion are unavailable.
+See [all curated actions](docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
 
 `YARR_MCP_TOOL_MODE=codemode` is the default. Use
 `YARR_MCP_TOOL_MODE=flat` only when a gateway should see separate per-service

@@ -324,7 +324,7 @@ async fn shelfmark_dispatch_rejects_wrong_kind_before_upstream() {
 }
 
 #[test]
-fn shelfmark_and_ytdl_commands_have_explicit_read_write_scopes() {
+fn shelfmark_and_metube_commands_have_explicit_read_write_scopes() {
     use yarr::{action_is_destructive, required_scope_for_action};
     assert_eq!(
         required_scope_for_action("shelfmark_search"),
@@ -335,9 +335,11 @@ fn shelfmark_and_ytdl_commands_have_explicit_read_write_scopes() {
         Some("yarr:write")
     );
     assert!(action_is_destructive("shelfmark_cancel"));
-    assert_eq!(required_scope_for_action("ytdl_probe"), Some("yarr:read"));
     assert_eq!(
-        required_scope_for_action("ytdl_download"),
-        Some("yarr:write")
+        required_scope_for_action("metube_history"),
+        Some("yarr:read")
     );
+    assert_eq!(required_scope_for_action("metube_add"), Some("yarr:write"));
+    assert!(action_is_destructive("metube_cancel"));
+    assert!(action_is_destructive("metube_clear"));
 }

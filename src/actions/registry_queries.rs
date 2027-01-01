@@ -94,7 +94,7 @@ pub fn capability_digest() -> Option<String> {
         (Capability::Requests, "requests"),
         (Capability::Stats, "stats"),
         (Capability::Shelfmark, "shelfmark"),
-        (Capability::Ytdl, "ytdl"),
+        (Capability::Metube, "metube"),
     ];
 
     let segments = ORDER
@@ -124,7 +124,7 @@ pub fn capability_digest() -> Option<String> {
 }
 
 pub fn action_allowed_for_kind(action: &str, kind: ServiceKind) -> bool {
-    if kind == ServiceKind::Ytdl
+    if kind == ServiceKind::Metube
         && matches!(
             action,
             "api_get" | "api_post" | "api_put" | "api_delete" | "op"

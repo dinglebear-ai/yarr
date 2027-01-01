@@ -200,7 +200,7 @@ pub fn parse_capability_command(
         Capability::Subtitles => super::commands::subtitles::parse(kind, verb, rest)?,
         Capability::Trace => super::commands::trace::parse(kind, verb, rest)?,
         Capability::Shelfmark => super::commands::shelfmark::parse(kind, verb, rest)?,
-        Capability::Ytdl => super::commands::ytdl::parse(kind, verb, rest)?,
+        Capability::Metube => super::commands::metube::parse(kind, verb, rest)?,
         _ => None,
     } {
         return Ok(command);

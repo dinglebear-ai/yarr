@@ -83,8 +83,6 @@ rmcp = { workspace = true, features = [
   "macros",
   "transport-streamable-http-server",
   "transport-io",
-  "client",
-  "transport-child-process",
   "schemars",
   "elicitation",
 ] }

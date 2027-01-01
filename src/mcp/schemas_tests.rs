@@ -35,7 +35,7 @@ fn service_named_tools_are_advertised() {
             "jellyfin",
             "bazarr",
             "shelfmark",
-            "ytdl",
+            "metube",
         ]
     );
 }

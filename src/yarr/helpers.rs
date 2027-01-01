@@ -73,8 +73,7 @@ fn append_query_auth(
         AuthStyle::ApiKeyHeader
         | AuthStyle::CookieSession
         | AuthStyle::JellyfinToken
-        | AuthStyle::BearerToken
-        | AuthStyle::LocalProcess => {}
+        | AuthStyle::BearerToken => {}
     }
 }
 

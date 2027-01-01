@@ -86,7 +86,7 @@ pub fn build_preamble(services: &[(String, ServiceKind)]) -> String {
     out.push_str(&render_service_namespaces(services));
     let service_names: Vec<String> = services
         .iter()
-        .filter(|(_, kind)| *kind != ServiceKind::Ytdl)
+        .filter(|(_, kind)| *kind != ServiceKind::Metube)
         .map(|(name, _)| name.clone())
         .collect();
     out.push_str(&render_api_namespace(&service_names));

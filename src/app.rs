@@ -11,12 +11,12 @@ use crate::{
 
 pub mod codemode;
 pub mod download;
+pub mod metube;
 pub mod openapi_ops;
 pub mod shelfmark;
 pub mod stats;
 pub mod subtitles;
 pub mod trace;
-pub mod ytdl;
 
 #[cfg(test)]
 #[path = "app_tests.rs"]
@@ -132,9 +132,6 @@ impl YarrService {
 
     pub async fn service_status(&self, service: &str) -> Result<Value> {
         let service = self.service(service)?;
-        if service.kind == ServiceKind::Ytdl {
-            return self.ytdl_status(&service.name).await;
-        }
         self.client
             .get_json(service, service.kind.default_status_path())
             .await

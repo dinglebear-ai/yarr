@@ -102,13 +102,13 @@ fn snippet_verbs_are_not_callable_namespaces() {
 }
 
 #[test]
-fn new_services_receive_curated_callables_but_stdio_has_no_http_proxy() {
+fn new_services_receive_curated_callables_but_metube_has_no_raw_http_proxy() {
     let js = super::build_preamble(&[
         ("books".into(), ServiceKind::Shelfmark),
-        ("video".into(), ServiceKind::Ytdl),
+        ("video".into(), ServiceKind::Metube),
     ]);
     assert!(js.contains("shelfmark_search"));
-    assert!(js.contains("ytdl_probe"));
+    assert!(js.contains("metube_history"));
     let http_part = super::render_api_namespace(&["books".to_string()]);
     assert!(js.contains(&http_part));
     assert!(!js.contains(&super::render_api_namespace(&[

@@ -37,8 +37,8 @@ pub enum Capability {
     Trace,
     /// Shelfmark — book metadata and download queue.
     Shelfmark,
-    /// Local rytdl stdio MCP.
-    Ytdl,
+    /// MeTube download manager.
+    Metube,
     /// Kinds with no curated command surface yet — generic passthrough only.
     GenericOnly,
 }
@@ -58,8 +58,6 @@ pub enum AuthStyle {
     JellyfinToken,
     /// `Authorization: Bearer ...` header.
     BearerToken,
-    /// Local subprocess, no HTTP credential.
-    LocalProcess,
 }
 
 /// Static, per-kind description of api versioning, auth, and resource shape.
@@ -189,12 +187,12 @@ impl ServiceKind {
                 path_allowlist: &["/health", "/api/v1"],
                 has_metadata_profiles: false,
             },
-            Self::Ytdl => KindDescriptor {
-                capability: Capability::Ytdl,
+            Self::Metube => KindDescriptor {
+                capability: Capability::Metube,
                 api_prefix: "",
-                auth_style: AuthStyle::LocalProcess,
+                auth_style: AuthStyle::BearerToken,
                 resource_noun: None,
-                path_allowlist: &[],
+                path_allowlist: &["/version"],
                 has_metadata_profiles: false,
             },
             Self::Shelfmark => KindDescriptor {

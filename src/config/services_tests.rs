@@ -28,7 +28,7 @@ fn kind_rows_pin_exact_values() {
         (ServiceKind::Bazarr, "bazarr", "/api/system/status"),
         (ServiceKind::Tracearr, "tracearr", "/health"),
         (ServiceKind::Shelfmark, "shelfmark", "/api/health"),
-        (ServiceKind::Ytdl, "ytdl", ""),
+        (ServiceKind::Metube, "metube", "/version"),
         (ServiceKind::Sabnzbd, "sabnzbd", "/api?mode=version"),
         (
             ServiceKind::Qbittorrent,
@@ -109,11 +109,7 @@ fn all_kinds_match_kind_rows_table() {
     // panicking and yield an appropriate status path — guards table/enum drift.
     for kind in ServiceKind::ALL {
         assert!(!kind.as_str().is_empty());
-        if kind == ServiceKind::Ytdl {
-            assert!(kind.default_status_path().is_empty());
-        } else {
-            assert!(kind.default_status_path().starts_with('/'));
-        }
+        assert!(kind.default_status_path().starts_with('/'));
     }
 }
 
