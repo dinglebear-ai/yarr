@@ -11,6 +11,10 @@ const {
 const { version: packageVersion } = require("../package.json");
 
 test("maps supported platforms to release assets", () => {
+  assert.deepEqual(targetFor("darwin", "arm64"), {
+    asset: "yarr-macos-arm64.tar.gz",
+    binary: "yarr",
+  });
   assert.deepEqual(targetFor("linux", "x64"), {
     asset: "yarr-x86_64.tar.gz",
     binary: "yarr",
@@ -22,6 +26,7 @@ test("maps supported platforms to release assets", () => {
 });
 
 test("rejects unsupported platforms", () => {
+  assert.throws(() => targetFor("darwin", "x64"), /Unsupported platform/);
   assert.throws(() => targetFor("linux", "riscv64"), /Unsupported platform/);
 });
 

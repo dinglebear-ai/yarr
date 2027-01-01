@@ -65,7 +65,11 @@ curl_fetch() {
 }
 
 sha256_file() {
-  sha256sum -- "$1" | awk '{print $1}'
+  if command -v sha256sum >/dev/null; then
+    sha256sum -- "$1"
+  else
+    shasum -a 256 "$1"
+  fi | awk '{print $1}'
 }
 
 target_asset() {
@@ -73,6 +77,11 @@ target_asset() {
   os="$(uname -s | tr '[:upper:]' '[:lower:]')"
   arch="$(uname -m)"
   case "${os}:${arch}" in
+    darwin:arm64)
+      ASSET="yarr-macos-arm64.tar.gz"
+      ARCHIVE_BINARY="yarr"
+      INSTALL_BINARY="yarr"
+      ;;
     linux:x86_64|linux:amd64)
       ASSET="yarr-x86_64.tar.gz"
       ARCHIVE_BINARY="yarr"
@@ -166,8 +175,9 @@ main() {
     usage
     exit 0
   fi
-  for command in curl tar mktemp python3 sha256sum install; do need "$command"; done
+  for command in curl tar mktemp python3 install; do need "$command"; done
 
+  command -v sha256sum >/dev/null || need shasum
   target_asset
   TMP_DIR="$(mktemp -d)"
   trap '[[ -n "$TMP_DIR" ]] && rm -rf -- "$TMP_DIR"' EXIT

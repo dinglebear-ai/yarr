@@ -21,17 +21,20 @@ function archiveFixture(root, member = "yarr", versionOutput = `yarr ${packageVe
   const payload = path.join(root, "payload");
   fs.mkdirSync(payload);
   fs.writeFileSync(path.join(payload, "yarr"), `#!/bin/sh\necho '${versionOutput}'\n`, { mode: 0o755 });
-  const archive = path.join(root, "yarr-x86_64.tar.gz");
+  const archive = path.join(root, require("../lib/platform").targetFor().asset);
+  const transform = process.platform === "darwin"
+    ? ["-s", `,^yarr$,${member},`]
+    : ["--transform", `s,^yarr$,${member},`];
   const args = member === "yarr"
     ? ["-C", payload, "-czf", archive, "yarr"]
-    : ["-C", payload, "--transform", `s,^yarr$,${member},`, "-czf", archive, "yarr"];
-  const result = spawnSync("tar", args, { encoding: "utf8" });
+    : ["-C", payload, ...transform, "-czf", archive, "yarr"];
+  const result = spawnSync("tar", args, { encoding: "utf8", env: { ...process.env, COPYFILE_DISABLE: "1" } });
   assert.equal(result.status, 0, result.stderr);
   return fs.readFileSync(archive);
 }
 
 async function releaseServer(archive, { digest = sha256(archive), checksum = sha256(archive) } = {}) {
-  const asset = "yarr-x86_64.tar.gz";
+  const asset = require("../lib/platform").targetFor().asset;
   const checksumBody = Buffer.from(`${checksum}  ${asset}\n`);
   const server = http.createServer((request, response) => {
     const origin = `http://127.0.0.1:${server.address().port}`;
