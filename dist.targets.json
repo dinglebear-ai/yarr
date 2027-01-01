@@ -42,6 +42,15 @@
       "archiveBinary": "yarr.exe",
       "asset": "yarr-windows-x86_64.tar.gz",
       "exeExtension": ".exe"
+    },
+    {
+      "rustTarget": "aarch64-apple-darwin",
+      "nodePlatform": "darwin",
+      "nodeArch": "arm64",
+      "releaseMatrixArch": "macos-arm64",
+      "archiveBinary": "yarr",
+      "asset": "yarr-macos-arm64.tar.gz",
+      "exeExtension": ""
     }
   ]
 }

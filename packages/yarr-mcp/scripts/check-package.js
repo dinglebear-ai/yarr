@@ -320,22 +320,9 @@ function checkTarballInstallSmoke(tarball, tempDir) {
 }
 
 function supportedTargets(platform) {
-  const tuples = [
-    ["linux", "x64"],
-    ["win32", "x64"],
-    ["darwin", "x64"],
-    ["linux", "riscv64"],
-  ];
-  const targets = [];
-  for (const [osName, arch] of tuples) {
-    try {
-      const target = platform.targetFor(osName, arch);
-      targets.push({ osName, arch, target });
-    } catch (_) {
-      // Unsupported target; ignore.
-    }
-  }
-  return targets;
+  return require("../dist.targets.json").targets.map(({ nodePlatform: osName, nodeArch: arch }) => ({
+    osName, arch, target: platform.targetFor(osName, arch),
+  }));
 }
 
 function requestHead(url, redirects = 0) {

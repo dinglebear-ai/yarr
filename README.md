@@ -87,6 +87,8 @@ Boundaries:
 
 ## Install
 
+Native builds target Linux x64, Windows x64 and Apple Silicon Macs (macOS arm64). For Mac, choose a release that includes `yarr-macos-arm64.tar.gz`; the 3.0.0 npm launcher only supports Linux and Windows.
+
 The native release installer is the safest default because it verifies the
 release archive and SHA-256 before installing `yarr` into `~/.local/bin`:
 

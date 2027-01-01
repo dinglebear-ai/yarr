@@ -81,7 +81,7 @@ jobs:
   build:
     name: Build ${{ matrix.target }}
     needs: verify
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -93,6 +93,10 @@ jobs:
           - target: x86_64-pc-windows-gnu
             arch: windows-x86_64
             ext: ".exe"
+          - target: aarch64-apple-darwin
+            arch: macos-arm64
+            ext: ""
+            runner: macos-15
     steps:
       - name: Check out immutable tag
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -100,7 +104,12 @@ jobs:
           ref: ${{ env.RELEASE_TAG }}
           persist-credentials: false
 
+      - name: Install native Rust on Apple Silicon
+        if: runner.os == 'macOS'
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+
       - name: Install Rust and kache
+        if: runner.os == 'Linux'
         uses: ./.github/actions/setup-rust-kache
         with:
           targets: ${{ matrix.target }}
@@ -149,8 +158,13 @@ jobs:
             "package/${BINARY_NAME}${{ matrix.ext }}"
           chmod +x "package/${BINARY_NAME}${{ matrix.ext }}"
           archive="artifacts/${BINARY_NAME}-${{ matrix.arch }}.tar.gz"
-          tar -C package -czf "$archive" "${BINARY_NAME}${{ matrix.ext }}"
-          sha256sum -- "$archive" > "${archive}.sha256"
+          COPYFILE_DISABLE=1 tar -C package -czf "$archive" "${BINARY_NAME}${{ matrix.ext }}"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            package/yarr --version
+            shasum -a 256 "$archive" > "${archive}.sha256"
+          else
+            sha256sum -- "$archive" > "${archive}.sha256"
+          fi
 
       - name: Upload staged artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -300,8 +314,17 @@ jobs:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           set -euo pipefail
-          published="$(npm view "@dinglebear/yarr@${VERSION}" version)"
-          [[ "$published" == "$VERSION" ]]
+          # npm can accept a publish minutes before the version is readable.
+          # Retry the read only; never repeat a successful publish.
+          for attempt in {1..20}; do
+            published="$(npm view "@dinglebear/yarr@${VERSION}" version --prefer-online --fetch-retries=0 --fetch-timeout=8000 || true)"
+            if [[ "$published" == "$VERSION" ]]; then break; fi
+            if [[ "$attempt" == 20 ]]; then
+              echo "::error::npm did not expose @dinglebear/yarr@${VERSION} in time"
+              exit 1
+            fi
+            sleep 15
+          done
 
           assets="$(gh release view "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" \
@@ -310,6 +333,8 @@ jobs:
           for required in \
             yarr-x86_64.tar.gz \
             yarr-x86_64.tar.gz.sha256 \
+            yarr-macos-arm64.tar.gz \
+            yarr-macos-arm64.tar.gz.sha256 \
             yarr-windows-x86_64.tar.gz \
             yarr-windows-x86_64.tar.gz.sha256 \
             SHA256SUMS; do

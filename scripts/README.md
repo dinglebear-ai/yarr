@@ -22,7 +22,7 @@ Maintenance and automation scripts for the template. Shell scripts are written f
 | `check-security-exceptions.sh` | Verify recorded security exceptions are still justified and unexpired. |
 | `check-version-sync.sh` | Check version consistency. |
 | `generate-cli.sh` | Generate a standalone CLI for this server via mcporter (requires running server). |
-| `install.sh` | Install the latest GitHub Release binary and create a `yarr` symlink. |
+| `install.sh` | Install the verified Yarr binary on Linux x64, Windows x64 or macOS arm64. On macOS, shasum works without GNU coreutils. |
 | `kache-gate.sh` | Fail the build when the kache compiler cache silently degrades: snapshot counters with `--baseline` before the build, diff after, enforce hit-rate floor / remote-hit / daemon thresholds from `KACHE_GATE_*` env. kache is fail-open, so this gate is the only red signal. Fleet-copied from soma; keep pure ASCII. |
 | `kache-gate-selftest.sh` | Prove `kache-gate.sh` actually rejects a degraded build (cold all-miss profile) and accepts a clean one, so the gate cannot rot into a no-op. |
 | `live-read-smoke.sh` | Run legacy guarded backuphost read-only CLI and upstream `get` checks. |
