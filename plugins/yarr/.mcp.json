@@ -5,7 +5,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@dinglebear/yarr@2.2.2",
+        "@dinglebear/yarr@3.0.0",
         "mcp"
       ],
       "env": {
