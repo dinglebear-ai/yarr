@@ -87,7 +87,7 @@ impl YarrService {
         .await
     }
 
-    /// DESTRUCTIVE — on MCP the connected client is elicited for confirmation
+    /// DESTRUCTIVE — by default on MCP the connected client is elicited for confirmation
     /// before dispatch reaches here.
     pub async fn trace_terminate_stream(
         &self,

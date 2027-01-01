@@ -328,7 +328,15 @@ These actions work for every configured service kind:
 | `snippet_delete` | `yarr:write` | `yarr snippet delete` | Delete a saved snippet |
 
 There is no `confirm` argument. CLI destructive commands dispatch immediately.
-MCP destructive calls fail closed. For protocol `2026-07-28`, direct calls and
+MCP destructive calls fail closed by default. Set
+`YARR_MCP_DISABLE_DELETE_PROMPTS=true` on the server and restart Yarr to
+skip confirmation for all destructive operations, including nested Code Mode
+and snippet calls. Every authorized writer can then delete media without a
+prompt. Use only on a trusted instance. Authentication, scopes and modern
+script target checks still apply. Unset it or set it to false and restart to
+restore prompts. This is not a tool argument.
+
+With prompts enabled: For protocol `2026-07-28`, direct calls and
 nested Code Mode use SEP-2322 multi-round-trip responses: Yarr returns
 `input_required`, binds the opaque one-time `requestState` to the authenticated
 caller and exact destructive target occurrences, and consumes it before dispatch. Code Mode
@@ -433,7 +441,7 @@ Code Mode require `yarr:write`; write satisfies read.
 
 Generated DELETE operations, `api_delete`, `download_remove`,
 `stats_delete_image_cache`, and `trace_terminate_stream` are destructive. CLI
-commands dispatch them immediately. MCP callers get an interactive elicitation
+commands dispatch them immediately. By default, MCP callers get an interactive elicitation
 prompt at the actual dispatch point, including inside Code Mode, with no call
 argument or nested `callTool` path that can skip it.
 

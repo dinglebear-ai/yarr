@@ -116,7 +116,7 @@ pub const STATS_COMMANDS: &[CommandDescriptor] = &[
     CommandDescriptor {
         name: "stats_delete_image_cache",
         capability: Capability::Stats,
-        description: "clear Tautulli's regenerable image cache. DESTRUCTIVE — on MCP \
+        description: "clear Tautulli's regenerable image cache. DESTRUCTIVE — by default on MCP \
              the connected client is elicited for confirmation before this runs.",
         required_scope: WRITE_SCOPE,
         required_params: &["service"],

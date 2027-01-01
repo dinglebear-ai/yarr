@@ -211,7 +211,7 @@ impl YarrService {
     }
 
     /// GET `?cmd=delete_image_cache` clears Tautulli's regenerable image cache.
-    /// DESTRUCTIVE — on MCP the connected client is elicited for confirmation
+    /// DESTRUCTIVE — by default on MCP the connected client is elicited for confirmation
     /// before dispatch reaches here.
     pub async fn stats_delete_image_cache(&self, service: &str) -> Result<Value> {
         let config = self.stats_context(service)?;

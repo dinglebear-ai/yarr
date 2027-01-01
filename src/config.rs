@@ -89,6 +89,10 @@ impl Config {
         env_parse("YARR_MCP_PORT", &mut config.mcp.port)?;
         env_str("YARR_MCP_SERVER_NAME", &mut config.mcp.server_name);
         env_bool("YARR_MCP_NO_AUTH", &mut config.mcp.no_auth)?;
+        env_bool(
+            "YARR_MCP_DISABLE_DELETE_PROMPTS",
+            &mut config.mcp.disable_delete_prompts,
+        )?;
         env_bool("YARR_NOAUTH", &mut config.mcp.trusted_gateway)?;
         env_opt_str("YARR_MCP_TOKEN", &mut config.mcp.api_token);
         env_list(

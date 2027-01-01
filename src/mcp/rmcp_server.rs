@@ -346,7 +346,16 @@ impl ServerHandler for YarrRmcpServer {
             script_targets.clone()
         };
 
-        if !confirmation_targets.is_empty() {
+        // Keep modern script preflight and exact-target limits in both modes.
+        // Never treat an outstanding confirmation response as a fresh request.
+        if self.state.config.disable_delete_prompts {
+            if request_state.is_some() || input_responses.is_some() {
+                return Err(ErrorData::invalid_params(
+                    "confirmation responses not accepted when prompts are disabled",
+                    None,
+                ));
+            }
+        } else if !confirmation_targets.is_empty() {
             match mrtr::gate_destructive(
                 &context,
                 auth,

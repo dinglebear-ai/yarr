@@ -84,7 +84,7 @@ pub const DOWNLOAD_COMMANDS: &[CommandDescriptor] = &[
         name: "download_remove",
         capability: Capability::DownloadClient,
         description: "remove a download by --id/--hash; --delete-files also deletes data \
-             (default off). DESTRUCTIVE — on MCP the connected client is elicited for \
+             (default off). DESTRUCTIVE — by default on MCP the connected client is elicited for \
              confirmation before this runs.",
         required_scope: WRITE_SCOPE,
         required_params: &["service"],

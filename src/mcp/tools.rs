@@ -222,6 +222,7 @@ impl CodeModeCallGuard for McpCodeModeGuard {
                         )
                     })
                 }
+                DestructiveAuthorization::Legacy if self.state.config.disable_delete_prompts => Ok(()),
                 DestructiveAuthorization::Legacy => {
                     if self.peer.supported_elicitation_modes().is_empty() {
                         return Err(format!(
