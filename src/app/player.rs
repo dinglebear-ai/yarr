@@ -134,11 +134,11 @@ impl YarrService {
                         &[
                             ("query", query.into()),
                             ("sectionId", library_id.into()),
-                            ("limit", limit.to_string()),
+                            ("limit", "100".into()),
                         ],
                     )
                     .await?;
-                plex_search(&data)?
+                plex_search(&data, library_id)?
             }
             "audiobookshelf" => {
                 let data = self

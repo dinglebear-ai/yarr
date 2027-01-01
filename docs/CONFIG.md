@@ -73,7 +73,7 @@ blocklists and Jellyfin/Emby settings. Use `seasonNumber`, not `seasonId`,
 for TV season details (`seerr.get_tv_season_by_season_number_tv_id`). Plex library reads no longer take `sync` or `enable`:
 use POST `/api/v1/settings/plex/library/sync` or PUT
 `/api/v1/settings/plex/library/{libraryId}`. LunaSea settings are absent.
-The old Overseerr kind is no longer supported. Migrate the server first using the official Seerr migration guide (back up configuration and database before upgrading).
+The old Overseerr kind is no longer supported. Migrate the server first using the official Seerr migration guide (back up configuration and database before upgrading). Before upgrading Yarr (including the Unraid plugin), remove the old `overseerr` service name from `YARR_SERVICES` and configure `seerr` with the verified migrated endpoint and key, or explicitly retain the custom name with `YARR_OVERSEERR_KIND=seerr`. Do not point an unmigrated server at the new catalog. The settings UI does not automatically rename or migrate existing configured service identities.
 
 ## Auth Policy
 

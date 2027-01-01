@@ -88,7 +88,7 @@ pub(super) fn plex_metadata(data: &Value, id: &str) -> Result<Value> {
         .cloned()
         .ok_or_else(|| anyhow!("Plex response did not contain the requested rating key"))
 }
-pub(super) fn plex_search(data: &Value) -> Result<Vec<Value>> {
+pub(super) fn plex_search(data: &Value, library_id: &str) -> Result<Vec<Value>> {
     let container = data
         .get("MediaContainer")
         .ok_or_else(|| anyhow!("missing Plex MediaContainer"))?;
@@ -108,7 +108,9 @@ pub(super) fn plex_search(data: &Value) -> Result<Vec<Value>> {
                 .as_array()
                 .ok_or_else(|| anyhow!("invalid Plex hub metadata"))?
             {
-                if scalar_id(&row["ratingKey"]).is_some() {
+                if scalar_id(&row["ratingKey"]).is_some()
+                    && scalar_id(&row["librarySectionID"]).as_deref() == Some(library_id)
+                {
                     result.push(row.clone());
                 }
             }

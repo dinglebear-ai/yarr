@@ -27,8 +27,8 @@ fn supported_provider_matrix_and_unknown_progress() {
 }
 #[test]
 fn search_and_item_shapes_are_strict() {
-    let hub = json!({"MediaContainer":{"Hub":[{"Metadata":[{"ratingKey":12,"title":"A","type":"movie"}]}]}});
-    let rows = plex_search(&hub).unwrap();
+    let hub = json!({"MediaContainer":{"Hub":[{"Metadata":[{"ratingKey":99,"librarySectionID":9,"title":"Wrong"},{"ratingKey":12,"librarySectionID":1,"title":"A","type":"movie"},{"ratingKey":100,"title":"Unknown"}]}]}});
+    let rows = plex_search(&hub, "1").unwrap();
     assert_eq!(item("plex", &rows[0]).unwrap()["id"], "12");
     assert!(item("plex", &json!({"title":"missing id"})).is_err());
     assert!(
@@ -107,7 +107,7 @@ async fn plex_routes_and_audiobookshelf_normalization() {
     use std::collections::HashMap;
     let router=Router::new()
  .route("/library/sections/all",get(|Query(q):Query<HashMap<String,String>>|async move{assert_eq!(q["X-Plex-Token"],"fixture");Json(json!({"MediaContainer":{"Directory":[{"key":"1","title":"Movies","type":"movie"}]}}))}))
- .route("/hubs/search",get(|Query(q):Query<HashMap<String,String>>|async move{assert_eq!(q["sectionId"],"1");assert_eq!(q["query"],"query");Json(json!({"MediaContainer":{"Hub":[{"Metadata":[{"ratingKey":"2","title":"A","type":"movie"}]}]}}))}))
+ .route("/hubs/search",get(|Query(q):Query<HashMap<String,String>>|async move{assert_eq!(q["sectionId"],"1");assert_eq!(q["query"],"query");Json(json!({"MediaContainer":{"Hub":[{"Metadata":[{"ratingKey":"wrong","librarySectionID":"9","title":"Wrong"},{"ratingKey":"2","librarySectionID":"1","title":"A","type":"movie"}]}]}}))}))
  .route("/library/metadata/2",get(||async{Json(json!({"MediaContainer":{"Metadata":[{"ratingKey":"2","title":"A","type":"movie","duration":10000,"viewOffset":2500,"viewCount":0}]}}))}))
  .route("/api/libraries",get(||async{Json(json!({"libraries":[{"id":"lib1","name":"Books","mediaType":"book"}]}))}))
  .route("/api/libraries/lib1/search",get(||async{Json(json!({"book":[{"libraryItem":{"id":"book1","mediaType":"book","media":{"metadata":{"title":"Book"},"duration":90}}}]}))}))
@@ -140,7 +140,9 @@ async fn plex_routes_and_audiobookshelf_normalization() {
         "1"
     );
     assert_eq!(
-        svc.player_search("plex", "1", "query", None).await.unwrap()["items"][0]["id"],
+        svc.player_search("plex", "1", "query", Some(1))
+            .await
+            .unwrap()["items"][0]["id"],
         "2"
     );
     assert_eq!(

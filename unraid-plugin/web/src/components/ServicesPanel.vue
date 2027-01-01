@@ -40,8 +40,8 @@ function secret(index: number, key: "password" | "apiKey", value: YarrSecretUpda
         <label v-if="service.username !== null">{{ name(service.service) }} username<input type="text" :value="service.username" :disabled="disabled" autocomplete="off" @input="patch(index, { username: ($event.target as HTMLInputElement).value })"></label>
       </div>
       <div class="yarr-secret-grid">
-        <SecretField :name="`${service.service}-password`" :label="`${name(service.service)} password`" :configured="service.hasPassword" :intent="service.password.kind" :disabled="disabled" @update="secret(index, 'password', $event)" />
-        <SecretField :name="`${service.service}-api-key`" :label="`${name(service.service)} API key`" :configured="service.hasApiKey" :intent="service.apiKey.kind" :disabled="disabled" @update="secret(index, 'apiKey', $event)" />
+        <SecretField v-if="service.service === 'qbittorrent'" :name="`${service.service}-password`" :label="`${name(service.service)} password`" :configured="service.hasPassword" :intent="service.password.kind" :disabled="disabled" @update="secret(index, 'password', $event)" />
+        <SecretField v-if="service.service !== 'qbittorrent'" :name="`${service.service}-api-key`" :label="`${name(service.service)} ${['plex', 'metube', 'audiobookshelf', 'silo'].includes(service.service) ? 'token' : 'API key'}`" :configured="service.hasApiKey" :intent="service.apiKey.kind" :disabled="disabled" @update="secret(index, 'apiKey', $event)" />
       </div>
     </section>
   </section>
