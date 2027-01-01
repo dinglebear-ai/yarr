@@ -103,6 +103,7 @@ pub fn run(
                   id: String,
                   params_json: String|
                   -> rquickjs::Result<String> {
+                check_deadline(&cx, deadline)?;
                 match on_call(&id, &params_json) {
                     Ok(result_json) => Ok(result_json),
                     // Throw a proper `Error` object (not a bare string) so user
@@ -123,6 +124,7 @@ pub fn run(
                   content: String,
                   options_json: String|
                   -> rquickjs::Result<String> {
+                check_deadline(&cx, deadline)?;
                 match on_write(&path, &content, &options_json) {
                     Ok(receipt_json) => Ok(receipt_json),
                     Err(message) => Err(rquickjs::Exception::throw_message(&cx, &message)),
@@ -137,10 +139,11 @@ pub fn run(
         // Internal-only bridge for codemode.search()'s semantic-scoring blend —
         // not part of the documented scripting API, so it's deliberately not
         // wrapped in a validating global the way callTool/writeArtifact are.
-        // Never throws: on_embed always returns Ok (see EmbedCaller's docs).
+        // The deadline still applies even when the embedder returns Ok.
         let embed = Function::new(
             ctx.clone(),
             move |cx: rquickjs::Ctx<'_>, query: String| -> rquickjs::Result<String> {
+                check_deadline(&cx, deadline)?;
                 match on_embed(&query) {
                     Ok(scores_json) => Ok(scores_json),
                     Err(message) => Err(rquickjs::Exception::throw_message(&cx, &message)),
@@ -175,10 +178,16 @@ pub fn run(
         Ok::<(), String>(())
     })?;
 
-    // Phase 2 (OUTSIDE ctx.with, else the runtime double-borrows): drain microtasks
-    // until the chain settles. Each job may run the synchronous `callTool` bridge,
-    // which blocks this thread on the dispatcher round-trip.
-    drain_jobs(&rt, deadline)?;
+    // Phase 2: rquickjs 0.15 drains the queue through the active context.
+    // Interrupt JS execution and guard each native call separately: a prior
+    // blocking operation can have consumed the rest of the time budget.
+    ctx.with(|ctx| {
+        let result = ctx.drain_jobs();
+        if Instant::now() >= deadline {
+            return Err("codemode: timed out".to_string());
+        }
+        result.map_err(|e| format!("codemode: job error: {e:?}"))
+    })?;
 
     // Phase 3: read back the result + logs.
     ctx.with(|ctx| {
@@ -282,18 +291,12 @@ pub fn plan_tool_calls_with_caller(
         .map_err(|_| "codemode preflight state is unavailable".to_string())
 }
 
-/// Drain the QuickJS job queue until empty, enforcing the deadline. Returns a
-/// timeout error if the deadline passes mid-drain.
-fn drain_jobs(rt: &Runtime, deadline: Instant) -> Result<(), String> {
-    while rt.is_job_pending() {
-        if Instant::now() >= deadline {
-            return Err("codemode: timed out".to_string());
-        }
-        rt.execute_pending_job()
-            .map_err(|e| format!("codemode: job error: {e:?}"))?;
-    }
+fn check_deadline(ctx: &rquickjs::Ctx<'_>, deadline: Instant) -> rquickjs::Result<()> {
     if Instant::now() >= deadline {
-        return Err("codemode: timed out".to_string());
+        return Err(rquickjs::Exception::throw_message(
+            ctx,
+            "codemode: timed out",
+        ));
     }
     Ok(())
 }

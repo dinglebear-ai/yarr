@@ -123,7 +123,7 @@ fs2 = "0.4"
 # Code Mode: in-process QuickJS engine for the `codemode` action (run JS that
 # calls yarr actions). QuickJS parity with lab's javy, but in-process — no
 # wasmtime/subprocess, matching yarr's single-binary model.
-rquickjs = "0.12"
+rquickjs = "0.15"
 
 # Errors
 anyhow = "1"

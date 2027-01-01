@@ -220,15 +220,17 @@ fn memory_limit_is_enforced() {
 fn stalled_calltool_is_bounded_by_deadline() {
     // The deadline interrupt handler can't preempt a blocking NATIVE call, so a
     // `callTool` that sleeps past the deadline runs to completion. But once it
-    // returns, `drain_jobs` checks the deadline BETWEEN microtask jobs and aborts
+    // returns, the next native call checks the deadline before dispatch
     // — so the wall-clock deadline still terminates the script. (A genuinely hung
     // call is otherwise bounded by the upstream HTTP client's own timeout, not the
     // codemode deadline.)
-    let slow: ToolCaller = Box::new(|_id, _params| {
+    let slow: ToolCaller = Box::new(|id, _params| {
+        assert_eq!(id, "slow", "second call ran after the deadline");
         std::thread::sleep(std::time::Duration::from_millis(300));
         Ok("null".to_string())
     });
-    let code = r#"async () => { await callTool("slow", {}); return "done"; }"#;
+    let code =
+        r#"async () => { await callTool("slow", {}); await callTool("late", {}); return "done"; }"#;
     let err = run(
         code,
         &build_preamble(&[]),
