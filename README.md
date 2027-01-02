@@ -333,6 +333,10 @@ what it needs, not send back whole libraries.
 
 ### Actions that work for every app
 
+Without a setting, your AI app only has `service_status` and the `op` actions from this table. With
+`YARR_MCP_TOOL_MODE=flat` it has them all. On the command line you can use them too, under
+shorter names such as `yarr sonarr get` and `yarr snippet list`.
+
 | Action | What it does | Permission |
 |---|---|---|
 | `service_status` | Asks the app for its status | read |
