@@ -16,7 +16,6 @@ upstream_refs:
   - "README.md"
   - "src/cli.rs"
   - "src/config.rs"
-  - "unraid-plugin/README.md"
 last_reviewed: "2026-07-27"
 ---
 
@@ -24,8 +23,8 @@ last_reviewed: "2026-07-27"
 
 Choose the path that matches how you intend to run Yarr. The native installer
 is the default for Linux operators, source builds are the contributor path, the
-npm launcher is valid only when the exact coupled version exists, and Unraid
-uses its independent classic package.
+npm launcher is valid only when the exact coupled version exists. Unraid
+operators can use the Docker distribution described in [DOCKER.md](DOCKER.md).
 
 ## 1. Install Yarr
 
@@ -62,18 +61,6 @@ npx -y "@dinglebear/yarr@${YARR_VERSION}" --version
 
 If `npm view` returns `E404` or `ETARGET`, stop. Use the native binary or
 source build instead of falling back to another npm version.
-
-### Unraid
-
-Open **Plugins > Install Plugin** and use:
-
-```text
-https://raw.githubusercontent.com/dinglebear-ai/yarr/main/unraid-plugin/yarr.plg
-```
-
-Then open **Settings > Yarr**. Keep loopback binding for the first save and see
-the [Unraid operator guide](../unraid-plugin/README.md) for auth, services,
-discovery, updates, rollback, logs, and uninstall behavior.
 
 ## 2. Configure one service
 
@@ -193,8 +180,7 @@ python3 scripts/check-doc-links.py
 bash scripts/run-ascii-check.sh
 ```
 
-Run `just verify` for the complete project gate and `just unraid-test` when
-changing the Unraid distribution.
+Run `just verify` for the complete project gate.
 
 ## Common first-run failures
 

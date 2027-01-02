@@ -9,7 +9,6 @@ a narrative guide drifts.
 | Reader | Start here | Then use |
 |---|---|---|
 | New operator | [QUICKSTART.md](QUICKSTART.md) | [CONFIG.md](CONFIG.md), [AUTH.md](AUTH.md), [DEPLOYMENT.md](DEPLOYMENT.md) |
-| Unraid operator | [Unraid operator guide](../unraid-plugin/README.md) | [CI.md](CI.md), [partial release runbook](runbooks/partial-release.md) |
 | MCP client integrator | [API.md](API.md) | [MCP_SCHEMA.md](MCP_SCHEMA.md), [TOOLS_ACTIONS_ENDPOINTS.md](TOOLS_ACTIONS_ENDPOINTS.md) |
 | Plugin user or maintainer | [PLUGINS.md](PLUGINS.md) | [plugins/README.md](../plugins/README.md), [full plugin guide](../plugins/yarr/README.md) |
 | Production operator | [DEPLOYMENT.md](DEPLOYMENT.md) | [DOCKER.md](DOCKER.md), [SYSTEMD.md](SYSTEMD.md), [OBSERVABILITY.md](OBSERVABILITY.md) |
@@ -20,7 +19,7 @@ a narrative guide drifts.
 
 | Document | Coverage |
 |---|---|
-| [QUICKSTART.md](QUICKSTART.md) | Native, source, exact-version npm, marketplace, and Unraid first run |
+| [QUICKSTART.md](QUICKSTART.md) | Native, source, exact-version npm, and marketplace first run |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Rust modules, layers, and ownership boundaries |
 | [PHILOSOPHY.md](PHILOSOPHY.md) | Design principles and project boundaries |
 | [AGENTS-FIRST.md](AGENTS-FIRST.md) | Agent-oriented outputs, errors, and workflows |
@@ -29,17 +28,16 @@ a narrative guide drifts.
 | [ENV.md](ENV.md) | Environment variable reference |
 | [AUTH.md](AUTH.md) | Bearer, OAuth, trusted-gateway, and stdio trust models |
 | [OBSERVABILITY.md](OBSERVABILITY.md) | Health, readiness, status, metrics, and logging |
-| [WEB.md](WEB.md) | Current HTTP and Unraid web surfaces; standalone UI removal |
+| [WEB.md](WEB.md) | Current HTTP surface; standalone UI removal |
 
 ## Distribution and operations
 
 | Document | Coverage |
 |---|---|
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Install choices, preflight, Compose, systemd, public endpoints, and Unraid |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Install choices, preflight, Compose, systemd, and public endpoints |
 | [DOCKER.md](DOCKER.md) | Image build, immutable production digest, probes, and rollback |
 | [SYSTEMD.md](SYSTEMD.md) | User-unit pattern, environment, restart, and freshness checks |
 | [PLUGINS.md](PLUGINS.md) | Claude, Codex, and Gemini packages plus exact launcher availability |
-| [Unraid operator guide](../unraid-plugin/README.md) | Install, settings, GraphQL, lifecycle, discovery, updates, recovery, and release |
 | [deployment rollback](runbooks/deployment-rollback.md) | Restore a previously recorded immutable image |
 | [partial release recovery](runbooks/partial-release.md) | GitHub and npm split-brain triage and safe recovery |
 
@@ -62,7 +60,7 @@ check command.
 |---|---|
 | [TESTING.md](TESTING.md) | Unit, integration, sidecar, and live-test strategy |
 | [MCPORTER.md](MCPORTER.md) | Live MCP testing and generated client CLI |
-| [CI.md](CI.md) | Required GitHub jobs, Unraid workflows, release gates, and audits |
+| [CI.md](CI.md) | Required GitHub jobs, release gates, and audits |
 | [PRE-COMMIT.md](PRE-COMMIT.md) | Lefthook and fast local guards |
 | [XTASKS.md](XTASKS.md) | `cargo xtask` automation |
 | [JUSTFILE.md](JUSTFILE.md) | `just` recipes |
