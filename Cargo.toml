@@ -54,7 +54,13 @@ license.workspace = true
 readme.workspace = true
 homepage.workspace = true
 repository.workspace = true
-categories = ["command-line-utilities", "api-bindings", "multimedia", "network-programming", "development-tools"]
+categories = [
+  "command-line-utilities",
+  "api-bindings",
+  "multimedia",
+  "network-programming",
+  "development-tools",
+]
 keywords = ["mcp", "media", "sonarr", "radarr", "plex"]
 description = "Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps over MCP and CLI."
 publish = false
@@ -101,7 +107,9 @@ chrono = { version = "0.4", features = ["serde"] }
 toml = "1.2"
 
 # OAuth + JWT
-lab-auth = { git = "https://github.com/dinglebear-ai/labby.git", rev = "226ca70da9a2a464b3c2ec092019c04d641b5e34", package = "labby-auth", features = ["http-axum"] }
+lab-auth = { git = "https://github.com/dinglebear-ai/labby.git", rev = "226ca70da9a2a464b3c2ec092019c04d641b5e34", package = "labby-auth", features = [
+  "http-axum",
+] }
 url = "2"
 
 # Logging
@@ -109,7 +117,13 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 # HTTP client for upstream media services.
-reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "webpki-roots", "cookies", "multipart"] }
+reqwest = { version = "0.13", default-features = false, features = [
+  "json",
+  "rustls",
+  "webpki-roots",
+  "cookies",
+  "multipart",
+] }
 base64 = "0.23"
 # OS randomness for the generated OAuth at-rest key (already in the graph via labby-auth).
 getrandom = "0.4"
@@ -160,7 +174,4 @@ test-support = []
 yarr = { path = ".", features = ["test-support"] }
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
-rmcp = { workspace = true, features = [
-  "client",
-  "transport-child-process",
-] }
+rmcp = { workspace = true, features = ["client", "transport-child-process"] }

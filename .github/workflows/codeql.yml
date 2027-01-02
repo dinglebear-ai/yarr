@@ -1,6 +1,9 @@
 name: CodeQL
 
 on:
+  # A change to the scan itself is tried before it lands.
+  pull_request:
+    paths: [.github/workflows/codeql.yml]
   push:
     branches: [main]
   schedule:
@@ -14,39 +17,19 @@ concurrency:
 
 jobs:
   analyze:
-    name: Analyze (rust)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    name: Analyze (${{ matrix.language }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: rust
     permissions:
-      security-events: write
       actions: read
       contents: read
-
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@99df26d4f13ea111d4ec1a7dddef6063f76b97e9 # v4.37.0
-        with:
-          languages: rust
-          queries: security-extended
-
-      # Deliberately does NOT cache target/: a warm target/ makes `cargo build`
-      # a no-op under CodeQL's build tracing, which produces a partial or empty
-      # CodeQL database. Only registry/git sources are cached.
-      - name: Cache Cargo
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: codeql-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: codeql-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}-
-
-      - name: Build
-        run: cargo build --locked
-
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@99df26d4f13ea111d4ec1a7dddef6063f76b97e9 # v4.37.0
-        with:
-          category: "/language:rust"
+      packages: read
+      security-events: write
+    uses: dinglebear-ai/workflows/.github/workflows/codeql.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
+    with:
+      language: ${{ matrix.language }}
+      runner-labels-json: '"ubuntu-24.04"'
+      timeout-minutes: 45

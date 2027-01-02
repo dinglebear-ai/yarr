@@ -53,12 +53,12 @@ pre-commit:
       run: git --no-pager diff --check --cached
 
     # ── 2. toml_fmt ───────────────────────────────────────────────────────────
-    # Runs taplo check only on staged .toml files — fast because it only checks
+    # Runs taplo check and fmt --check only on staged .toml files — fast because it only checks
     # changed files, not the whole project.
     # TEMPLATE: Remove this hook if you don't use taplo.
     toml_fmt:
       glob: "*.toml"
-      run: taplo check {staged_files}
+      run: taplo check {staged_files} && taplo fmt --check {staged_files}
 
     # ── 3. env_guard ──────────────────────────────────────────────────────────
     # Prevents accidentally committing .env files containing real secrets.
