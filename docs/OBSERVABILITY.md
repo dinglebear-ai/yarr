@@ -11,7 +11,7 @@ updated: 2027-01-02
 | Address | What it says |
 |---|---|
 | `GET /health` | `200` when Yarr runs |
-| `GET /ready` | `200` when Yarr runs, has at least one app. Otherwise `503` |
+| `GET /ready` | `200` when Yarr runs and has at least one app. Otherwise `503` |
 | `GET /status` | The version, and how apps connect |
 | `GET /metrics` | Numbers for [Prometheus](https://prometheus.io) |
 
@@ -44,12 +44,11 @@ Besides the usual numbers about web requests, Yarr counts:
 | `yarr_log_events_dropped_total` | `reason` | Log lines that got lost: `queue_full` or `writer_disconnected` |
 
 [config/prometheus/yarr-alerts.yml](../config/prometheus/yarr-alerts.yml) has ready-made alerts.
-Each one names the page that helps. Three things to know:
+Each one names the page that helps. Two things to know:
 
 - The alert for "not ready" needs a job called `yarr-ready`, which checks `/ready` from outside.
 - The alert for busy scripts assumes 4 at once. Change it if you changed
   `YARR_MCP_CODEMODE_MAX_CONCURRENT`.
-- The alert for too many sign-in requests never fires, because Yarr doesn't count those.
 
 ## Logs
 

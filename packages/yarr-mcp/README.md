@@ -506,12 +506,15 @@ their container names if they share a Docker network. To let other computers in,
 `127.0.0.1:` out of the `-p` line and set `YARR_MCP_ALLOWED_HOSTS`.
 
 This repo also has Compose files. `docker-compose.yml` builds the image from your copy of the
-code, and `docker-compose.prod.yml` uses the ready-made one. Before you use them, change 2
-things in `docker-compose.common.yml`: the 2 addresses under `ports`, to ones your computer has,
-or Docker can't start the container. And the names in `YARR_MCP_ALLOWED_HOSTS`, to the ones you
-use, because they win over your `.env`. The files also need a Docker network called `mcp`
-(`docker network create mcp`), and `docker-compose.prod.yml` needs `YARR_MCP_IMAGE`, such as
-`ghcr.io/dinglebear-ai/yarr:3.1.2`.
+code, and `docker-compose.prod.yml` uses the ready-made one. Only this computer can connect. To let
+others in, run this first, with your own address:
+
+```bash
+export YARR_MCP_BIND_ADDRESS=0.0.0.0 YARR_MCP_ALLOWED_HOSTS=192.168.1.5
+```
+
+The files also need a Docker network called `mcp` (`docker network create mcp`), and
+`docker-compose.prod.yml` needs `YARR_MCP_IMAGE`, such as `ghcr.io/dinglebear-ai/yarr:3.1.2`.
 
 ### On Linux, without Docker
 
@@ -573,7 +576,6 @@ Start with `yarr doctor`.
 | An app can't be reached | The address is wrong, or Yarr runs in a container and you used `localhost` | Use the real address of the computer |
 | `requires an elicitation-capable MCP client` | Your AI app can't show Yarr's question before deleting | Use the command line, or another app |
 | `path must not include query-string secrets` | There is a key in the address | Take it out. Yarr adds the key itself |
-| `yarr doctor` says `yarr` isn't in your `PATH` | You run it with npx, or from another folder | It still works. Install it to make this go away |
 | A plugin for one app says it isn't configured | Its settings are missing | Fill them in and start a new session |
 
 ## How it works

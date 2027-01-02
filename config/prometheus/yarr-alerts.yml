@@ -38,16 +38,6 @@ groups:
           summary: Yarr authentication failures are sustained
           runbook: docs/runbooks/authentication-failures.md
 
-      - alert: YarrOAuthTokenRateLimited
-        expr: increase(yarr_auth_token_issuance_total{outcome="rate_limited"}[5m]) > 0
-        for: 1m
-        labels:
-          severity: warning
-          owner: yarr
-        annotations:
-          summary: Yarr rejected OAuth token requests at its process-wide limit
-          runbook: docs/runbooks/authentication-failures.md
-
       - alert: YarrQbittorrentReloginFailure
         expr: increase(yarr_qbittorrent_relogins_total{outcome="failed"}[15m]) >= 3
         for: 5m

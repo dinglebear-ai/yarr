@@ -44,8 +44,6 @@ only uses Node.js. For the others:
 brew install bash jq
 ```
 
-Most of the scripts start the `bash` of macOS, even after that. If you see `declare: -g: invalid
-option`, ask your AI app to put `bash` in front, such as `bash ./scripts/sonarr.sh config`.
 For qBittorrent you also need the `grep` from `brew install grep`, in front of the one from macOS in
 your `PATH`.
 

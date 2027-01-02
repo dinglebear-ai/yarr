@@ -90,13 +90,14 @@ steps.
 | `YARR_MCP_PUBLIC_URL` | none | The `https://` address people use, without anything after the name |
 | `YARR_MCP_GOOGLE_CLIENT_ID`, `YARR_MCP_GOOGLE_CLIENT_SECRET` | none | From Google |
 | `YARR_MCP_AUTH_ADMIN_EMAIL` | none | The Google accounts that may sign in, separated by commas |
-| `YARR_MCP_AUTH_SQLITE_PATH` | `/data/auth.db` | Where sign-ins are kept. Change it if you don't use Docker |
-| `YARR_MCP_AUTH_KEY_PATH` | `/data/auth-jwt.pem` | The key that signs them. Change it too |
+| `YARR_MCP_AUTH_SQLITE_PATH` | `~/.yarr/auth.db`, or `/data/auth.db` in Docker | Where sign-ins are kept. If older files are in `/data`, Yarr keeps using them |
+| `YARR_MCP_AUTH_KEY_PATH` | `auth-jwt.pem` in the same folder | The key that signs them |
 | `YARR_MCP_TOKEN_ENCRYPTION_KEY` | made for you | Locks the saved sign-ins. If you leave it out, Yarr makes one and keeps it in `auth-token-encryption.key` beside the other key |
 | `YARR_MCP_AUTH_ACCESS_TOKEN_TTL_SECS` | `3600` | How long a sign-in works before the app renews it |
 | `YARR_MCP_AUTH_REFRESH_TOKEN_TTL_SECS` | `2592000` | How long an app can renew it: 30 days |
 | `YARR_MCP_AUTH_CODE_TTL_SECS` | `300` | How long you have to finish signing in |
-| `YARR_MCP_AUTH_REGISTER_RPM`, `YARR_MCP_AUTH_AUTHORIZE_RPM` | none | Do nothing in this version. One address can register 20 apps and start 60 sign-ins in a minute |
+| `YARR_MCP_AUTH_REGISTER_RPM` | `20` | How many apps one address may register in a minute |
+| `YARR_MCP_AUTH_AUTHORIZE_RPM` | `60` | How many sign-ins one address may start in a minute |
 | `YARR_MCP_AUTH_ALLOWED_CLIENT_REDIRECT_URIS` | empty | Extra return addresses for apps |
 
 To turn the password off while sign-in is on, set `disable_static_token_with_oauth = true` under
@@ -121,14 +122,15 @@ To turn the password off while sign-in is on, set `disable_static_token_with_oau
 
 ## Docker Compose
 
-Only for the Compose files in this repo. Set these in your shell. These files set
-`YARR_MCP_HOST`, `YARR_MCP_ALLOWED_HOSTS` and `YARR_MCP_ALLOWED_ORIGINS` themselves, and that wins
-over your `.env`. So change them in `docker-compose.common.yml`.
+Only for the Compose files in this repo. Set these in your shell. `YARR_MCP_HOST`,
+`YARR_MCP_ALLOWED_HOSTS` and `YARR_MCP_ALLOWED_ORIGINS` in `~/.yarr/.env` don't count here.
 
 | Setting | Default | What it is |
 |---|---|---|
 | `YARR_MCP_IMAGE` | none | The image for `docker-compose.prod.yml`, such as `ghcr.io/dinglebear-ai/yarr:3.1.2` |
 | `YARR_ENV_FILE` | `~/.yarr/.env` | Your settings file |
+| `YARR_MCP_BIND_ADDRESS` | `127.0.0.1` | Who can connect: only this computer. `0.0.0.0` lets others in too |
+| `YARR_MCP_ALLOWED_HOSTS`, `YARR_MCP_ALLOWED_ORIGINS` | our own names, and this computer | The names other computers use to reach Yarr |
 | `YARR_MCP_HOST_PORT` | `40070` | The port on your computer |
 | `DOCKER_NETWORK` | `mcp` | The Docker network. It must already exist |
 

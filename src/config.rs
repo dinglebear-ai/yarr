@@ -29,6 +29,7 @@ pub use services::{ServiceConfig, ServiceKind, default_data_dir, resolve_data_di
 pub(crate) use environment::env_value;
 pub(crate) use environment::install_plugin_env_overlay;
 use environment::{EnvOverlayGuard, load_env_overlay};
+pub(crate) use environment::{migrated_env_key, parse_dotenv};
 use mcp::{env_bool, env_list, env_opt_str, env_parse, env_str};
 use services::{SERVICE_HOME_DIRNAME, load_services_from_env};
 

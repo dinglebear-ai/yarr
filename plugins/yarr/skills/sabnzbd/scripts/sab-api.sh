@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # SABnzbd API helper script
 # Usage: sab-api.sh <command> [args...]
 
