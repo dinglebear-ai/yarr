@@ -25,7 +25,7 @@ If `401` comes from Sonarr or another media app, see
 | `requires scope: yarr:write` | It may only look | Set `YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write`. With Google, sign in again and allow changes |
 | `Host header is not allowed` | The app uses a name that Yarr doesn't know | Add that name to `YARR_MCP_ALLOWED_HOSTS` |
 | Google says the return address is wrong | The address isn't registered | Register your `YARR_MCP_PUBLIC_URL` followed by `/auth/google/callback` at Google |
-| `429` when signing in | More than 30 sign-in requests in a minute | Wait a minute. Look in your proxy's log for who sends them |
+| `429` when signing in | Too many sign-in requests from one address in a minute. Behind a proxy, everyone shares its address | Wait a minute. Look in your proxy's log for who sends them |
 | `OAuth local state is already owned by another yarr replica` | Another Yarr uses the same `auth.db` | Stop that one. Don't delete the `.instance.lock` file while it runs |
 | `requires an elicitation-capable MCP client` | The app can't show the question before deleting | Use the command line or another app |
 | You said no to the question | Yarr did what you asked | Nothing |

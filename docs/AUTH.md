@@ -104,14 +104,16 @@ Good to know:
 - **Who gets in.** The Google accounts in `YARR_MCP_AUTH_ADMIN_EMAIL`. For more than one, put
   commas between them. `YARR_MCP_AUTH_ALLOWED_EMAILS` does nothing in this version.
 - **What they may do.** An app gets `yarr:read` unless it asks for `yarr:write` when you sign in.
-- **The password still works** next to sign-in. To turn it off, see
-  [Settings](CONFIG.md#sign-in-with-google).
+- **The password still works** next to sign-in, if `YARR_MCP_TOKEN` is set. Yarr doesn't refuse
+  one that is easy to guess while sign-in is on, so use a long random one or
+  [turn it off](CONFIG.md#sign-in-with-google).
 - **Back up 3 files:** `auth.db`, `auth-jwt.pem` and `auth-token-encryption.key`, which Yarr makes
   beside it. Without them everyone has to sign in again.
 - **Run only one Yarr** with the same `auth.db`. A second one refuses to start. Keep the file on
   the computer itself, not on a network share.
-- **Too many tries.** Yarr allows 30 sign-in requests a minute, for everyone together, and then
-  answers `429`. If Yarr is on the internet, let your proxy limit each visitor as well.
+- **Too many tries.** In a minute, one address can register 20 apps, start 60 sign-ins and ask for
+  120 access tokens. After that it gets `429`. Behind a proxy, everyone shares the proxy's address,
+  so let the proxy limit each visitor.
 
 Apps find the sign-in pages by themselves, at the standard addresses and also under `/mcp`:
 

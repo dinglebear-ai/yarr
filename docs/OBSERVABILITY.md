@@ -11,7 +11,7 @@ updated: 2027-01-02
 | Address | What it says |
 |---|---|
 | `GET /health` | `200` when Yarr runs |
-| `GET /ready` | `200` when Yarr runs, has at least one app, and sign-in is ready if you use it. Otherwise `503` |
+| `GET /ready` | `200` when Yarr runs, has at least one app. Otherwise `503` |
 | `GET /status` | The version, and how apps connect |
 | `GET /metrics` | Numbers for [Prometheus](https://prometheus.io) |
 
@@ -38,18 +38,18 @@ Besides the usual numbers about web requests, Yarr counts:
 | `yarr_codemode_runs_total` | `outcome` | Scripts that `started`, `completed` or `failed` |
 | `yarr_codemode_active` | none | Scripts that run right now |
 | `yarr_auth_failures_total` | `reason` | Refused requests: `missing_http_context`, `missing_auth_context` or `insufficient_scope` (not enough permission) |
-| `yarr_auth_token_issuance_total` | `outcome` | Sign-in requests that were `admitted` or `rate_limited` (too many) |
 | `yarr_qbittorrent_relogins_total` | `service`, `outcome` | How often Yarr signed in to qBittorrent again: `success` or `failed` |
 | `yarr_artifact_bytes_total` | `outcome` | Bytes that scripts saved: `written` or `error` |
 | `yarr_snippet_operations_total` | `operation`, `outcome` | `list`, `save`, `run` or `delete` of saved scripts: `success` or `error` |
 | `yarr_log_events_dropped_total` | `reason` | Log lines that got lost: `queue_full` or `writer_disconnected` |
 
 [config/prometheus/yarr-alerts.yml](../config/prometheus/yarr-alerts.yml) has ready-made alerts.
-Each one names the page that helps. Two things to know:
+Each one names the page that helps. Three things to know:
 
 - The alert for "not ready" needs a job called `yarr-ready`, which checks `/ready` from outside.
 - The alert for busy scripts assumes 4 at once. Change it if you changed
   `YARR_MCP_CODEMODE_MAX_CONCURRENT`.
+- The alert for too many sign-in requests never fires, because Yarr doesn't count those.
 
 ## Logs
 
