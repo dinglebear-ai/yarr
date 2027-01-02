@@ -429,6 +429,14 @@ python3 scripts/check-doc-links.py
 - **Default port is 40070** — set in `default_mcp_port()` in `config.rs`. Override with `YARR_MCP_PORT`.
 - **`watch`, `serve`, and `doctor` are CLI infrastructure** — they are not MCP actions and have no parity requirement. `watch` polls `/health` and emits state-change lines to stdout (used by the plugin monitor). `serve` starts the HTTP server. `doctor` runs pre-flight checks. None belong in the MCP parity table.
 
+## Before changing what people see
+
+1. Read [PRODUCT.md](PRODUCT.md): who it is for, the words to use and what must hold.
+2. Read [DESIGN.md](DESIGN.md): the logo, the icons and the wording. The colors, logos and rules come from [Aurora](https://github.com/dinglebear-ai/aurora).
+3. Use the [Impeccable](https://impeccable.style) design skill if you have it. Some Labby servers offer it as `skill://labby/impeccable/SKILL.md`. Without it, `npx -y impeccable context` prints what the two files say.
+
+Keep `PRODUCT.md` to facts about the product. Colors, type and parts go in `DESIGN.md`.
+
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:ca08a54f -->
 ## Beads Issue Tracker
 
