@@ -79,10 +79,14 @@ pub(super) fn load_dotenv_defaults() -> anyhow::Result<BTreeMap<String, String>>
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(BTreeMap::new()),
         Err(error) => anyhow::bail!("Failed to read {}: {error}", path.display()),
     };
-    apply_dotenv_contents(&path, &contents)
+    parse_dotenv(&path, &contents)
 }
 
-fn apply_dotenv_contents(path: &Path, contents: &str) -> anyhow::Result<BTreeMap<String, String>> {
+/// Read the text of an `.env` file. Older `RUSTARR_` names come back as `YARR_`.
+pub(crate) fn parse_dotenv(
+    path: &Path,
+    contents: &str,
+) -> anyhow::Result<BTreeMap<String, String>> {
     let mut pending = BTreeMap::new();
     for (line_no, raw_line) in contents.lines().enumerate() {
         let line = raw_line.trim();
@@ -127,7 +131,7 @@ pub(super) fn is_injectable_env_key(key: &str) -> bool {
     key.starts_with("YARR_") || key.starts_with("RUSTARR_") || key == "RUST_LOG"
 }
 
-fn migrated_env_key(key: &str) -> String {
+pub(crate) fn migrated_env_key(key: &str) -> String {
     key.strip_prefix("RUSTARR_")
         .map(|suffix| format!("YARR_{suffix}"))
         .unwrap_or_else(|| key.to_owned())

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Plex Media Server API helper script
 # Usage: plex-api.sh <command> [args...]
 

@@ -1,6 +1,7 @@
 //! OAuth / JWT auth sub-config ([`AuthConfig`], [`AuthMode`]) and its defaults.
 
 use serde::{Deserialize, Serialize};
+use std::path::Path;
 
 /// Acquire the process-lifetime lock that makes local SQLite OAuth mode
 /// explicitly single-replica. Sharing SQLite over a network filesystem is not a
@@ -94,7 +95,7 @@ pub fn resolve_token_encryption_key(auth: &AuthConfig) -> anyhow::Result<String>
 
 /// Where the generated at-rest key lives: beside the JWT signing key.
 pub fn token_encryption_key_path(auth: &AuthConfig) -> std::path::PathBuf {
-    std::path::Path::new(&auth.key_path).with_file_name(TOKEN_ENCRYPTION_KEY_FILE)
+    Path::new(&auth.key_path).with_file_name(TOKEN_ENCRYPTION_KEY_FILE)
 }
 
 /// OAuth / JWT auth sub-config.
@@ -134,11 +135,34 @@ pub enum AuthMode {
 
 // ── defaults ──────────────────────────────────────────────────────────────────
 
+const SQLITE_FILE: &str = "auth.db";
+const KEY_FILE: &str = "auth-jwt.pem";
+
 fn default_auth_sqlite_path() -> String {
-    "/data/auth.db".into()
+    default_auth_path(SQLITE_FILE)
 }
 fn default_auth_key_path() -> String {
-    "/data/auth-jwt.pem".into()
+    default_auth_path(KEY_FILE)
+}
+
+fn default_auth_path(file: &str) -> String {
+    let data_dir = super::resolve_data_dir().ok();
+    auth_dir(Path::new("/data"), data_dir.as_deref())
+        .join(file)
+        .display()
+        .to_string()
+}
+
+/// Sign-ins live in the data folder. Older versions always used `/data`, also
+/// outside Docker, so files that are already there stay in use.
+fn auth_dir<'a>(older: &'a Path, data_dir: Option<&'a Path>) -> &'a Path {
+    let in_use = [SQLITE_FILE, KEY_FILE]
+        .iter()
+        .any(|file| older.join(file).is_file());
+    match data_dir {
+        Some(data_dir) if !in_use => data_dir,
+        _ => older,
+    }
 }
 fn default_access_token_ttl_secs() -> u64 {
     3600
@@ -150,7 +174,7 @@ fn default_auth_code_ttl_secs() -> u64 {
     300
 }
 fn default_register_rpm() -> u32 {
-    10
+    20
 }
 fn default_authorize_rpm() -> u32 {
     60

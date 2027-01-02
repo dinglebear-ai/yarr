@@ -9,6 +9,7 @@
 //! `setup/` submodules and re-exported here so existing import paths
 //! (`crate::cli::setup::*`) keep working unchanged.
 
+mod env_file;
 mod plugin;
 mod wizard;
 
@@ -17,7 +18,9 @@ pub use wizard::{SetupCommand, run_setup};
 
 // Re-export internal items used by the colocated tests via `super::*`/`super::`.
 #[cfg(test)]
-pub(crate) use wizard::{SetupFailure, SetupReport, dotenv_assignment, setup_check, setup_repair};
+pub(crate) use env_file::dotenv_assignment;
+#[cfg(test)]
+pub(crate) use wizard::{SetupFailure, SetupReport, setup_check, setup_repair};
 
 #[cfg(test)]
 #[path = "setup_tests.rs"]

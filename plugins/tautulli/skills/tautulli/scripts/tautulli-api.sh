@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Tautulli API helper script
 # Usage: tautulli-api.sh <command> [args...]
 

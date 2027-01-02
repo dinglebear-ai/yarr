@@ -15,14 +15,25 @@ fn auth_config_defaults() {
     assert!(cfg.google_client_id.is_none());
     assert!(cfg.admin_email.is_empty());
     assert!(cfg.allowed_emails.is_empty());
-    assert_eq!(cfg.sqlite_path, "/data/auth.db");
-    assert_eq!(cfg.key_path, "/data/auth-jwt.pem");
+    assert!(cfg.sqlite_path.ends_with("/auth.db"));
+    assert!(cfg.key_path.ends_with("/auth-jwt.pem"));
     assert_eq!(cfg.access_token_ttl_secs, 3600);
     assert_eq!(cfg.refresh_token_ttl_secs, 86400 * 30);
     assert_eq!(cfg.auth_code_ttl_secs, 300);
-    assert_eq!(cfg.register_rpm, 10);
+    assert_eq!(cfg.register_rpm, 20);
     assert_eq!(cfg.authorize_rpm, 60);
     assert!(!cfg.disable_static_token_with_oauth);
+}
+
+#[test]
+fn sign_ins_go_to_the_data_folder_unless_older_files_exist() {
+    let older = tempfile::tempdir().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    assert_eq!(auth_dir(older.path(), Some(data.path())), data.path());
+    assert_eq!(auth_dir(older.path(), None), older.path());
+
+    std::fs::write(older.path().join("auth.db"), "").unwrap();
+    assert_eq!(auth_dir(older.path(), Some(data.path())), older.path());
 }
 
 #[test]

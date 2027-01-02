@@ -88,15 +88,7 @@ People sign in with their own Google account, so nobody shares a password.
    ```
 
    If the proxy runs on another computer or in Docker, also set `YARR_MCP_HOST=0.0.0.0`.
-4. If you don't use Docker, also say where sign-ins are kept. The default is the folder `/data`,
-   which most computers don't have:
-
-   ```bash
-   YARR_MCP_AUTH_SQLITE_PATH=/home/you/.yarr/auth.db
-   YARR_MCP_AUTH_KEY_PATH=/home/you/.yarr/auth-jwt.pem
-   ```
-
-5. Start `yarr serve`, and connect one app before you rely on it. The address for your app is
+4. Start `yarr serve`, and connect one app before you rely on it. The address for your app is
    your public address followed by `/mcp`.
 
 Good to know:
@@ -113,7 +105,8 @@ Good to know:
   the computer itself, not on a network share.
 - **Too many tries.** In a minute, one address can register 20 apps, start 60 sign-ins and ask for
   120 access tokens. After that it gets `429`. Behind a proxy, everyone shares the proxy's address,
-  so let the proxy limit each visitor.
+  so let the proxy limit each visitor. [Settings](CONFIG.md#sign-in-with-google) has the
+  first two numbers.
 
 Apps find the sign-in pages by themselves, at the standard addresses and also under `/mcp`:
 

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Prowlarr API helper script
 # Usage: prowlarr-api.sh <command> [args...]
 
