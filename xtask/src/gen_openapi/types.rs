@@ -24,6 +24,7 @@ pub(super) fn extract_types(root: &Value) -> Vec<TypeOut> {
         .map(|(name, schema)| TypeOut {
             name: name.clone(),
             ts: component_decl(name, schema),
+            schema: schema.to_string(),
         })
         .collect::<Vec<_>>();
     output.sort_by(|left, right| left.name.cmp(&right.name));

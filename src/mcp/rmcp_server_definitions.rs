@@ -1,7 +1,7 @@
 use super::*;
-pub(super) fn schema_resource() -> Resource {
+pub(super) fn schema_resource(atomic: bool) -> Resource {
     Resource::new(SCHEMA_RESOURCE_URI, "yarr service tool schema")
-        .with_description("JSON schema for the yarr MCP tool and its Code Mode parameters")
+        .with_description(if atomic { "Atomic operation schema index; retrieve full per-tool schemas via paginated tools/list." } else { "JSON schema for the yarr MCP tool and its Code Mode parameters" })
         .with_mime_type("application/json")
 }
 
@@ -17,6 +17,7 @@ pub(super) fn rmcp_tool_definitions_for_service(state: &AppState) -> Result<Vec<
         }
         // One tool per configured service, action-dispatched, no Code Mode
         // sandbox layer — see `ToolMode::Flat`'s doc comment for why.
+        crate::config::ToolMode::Atomic => Ok(super::super::atomic::list_page(state, None)?.0),
         crate::config::ToolMode::Flat => {
             let services = state.service.configured_service_kinds();
             let mut names = std::collections::BTreeSet::new();
@@ -62,27 +63,87 @@ pub(super) fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
         .and_then(Value::as_object)
         .cloned()
         .ok_or_else(|| ErrorData::internal_error("tool definition missing inputSchema", None))?;
-    Ok(Tool::new_with_raw(
+    let mut tool = Tool::new_with_raw(
         Cow::Owned(name.to_string()),
         description,
         Arc::new(input_schema),
-    )
-    .with_icons(super::super::icons::tool_icons(name)))
+    );
+    tool.output_schema = value
+        .get("outputSchema")
+        .and_then(Value::as_object)
+        .cloned()
+        .map(Arc::new);
+    Ok(tool.with_icons(super::super::icons::tool_icons(name)))
 }
 
+#[cfg(test)]
 pub(super) fn tool_result_from_json(value: Value) -> Result<CallToolResult, ErrorData> {
-    // Compact JSON (not pretty) recovers ~30-40% of the 40 KB token budget.
-    // When the payload is over the cap, `serialize_with_limit` returns a
-    // parseable `{"truncated":true,...}` envelope (AN-6) instead of a notice
-    // appended after the closing brace, so the client can always JSON.parse it.
+    typed_tool_result(value, &super::super::outputs::flat_schema())
+}
+
+#[cfg(test)]
+pub(super) fn typed_tool_result(value: Value, schema: &Value) -> Result<CallToolResult, ErrorData> {
+    typed_result_with_meta(value, schema, std::convert::identity)
+}
+
+pub(super) fn typed_result_with_meta(
+    value: Value,
+    schema: &Value,
+    attach: impl FnOnce(CallToolResult) -> CallToolResult,
+) -> Result<CallToolResult, ErrorData> {
     let (text, truncated) = token_limit::serialize_with_limit(&value);
-    if truncated {
+    let structured = if truncated {
         tracing::warn!(
             bytes = text.len(),
             "MCP tool response truncated to fit token budget"
         );
+        serde_json::from_str(&text)
+            .map_err(|_| ErrorData::internal_error("invalid truncation marker", None))?
+    } else {
+        let result = serde_json::json!({"result":value});
+        // The vendor may return an older/newer shape than its vendored spec.
+        // Never manufacture a valid typed success or lose its actual data.
+        if jsonschema::validator_for(schema).is_ok_and(|validator| validator.is_valid(&result)) {
+            result
+        } else {
+            serde_json::json!({"schemaMismatch":true,"payloadJson":text,"reason":"Response differs from advertised schema; inspect historical JSON text or payloadJson."})
+        }
+    };
+    let mut result = attach(CallToolResult::success(vec![ContentBlock::text(
+        text.clone(),
+    )]));
+    result.structured_content = Some(structured);
+    // Measure the serialized MCP result after attaching metadata. JSON text
+    // escapes again on the wire; a fixed half-budget is not sufficient.
+    let source = if truncated {
+        result
+            .structured_content
+            .as_ref()
+            .and_then(|m| m["partial"].as_str())
+            .unwrap_or_default()
+    } else {
+        &text
+    };
+    let mut boundary = source.len();
+    let mut partial = source.to_owned();
+    while serde_json::to_vec(&result)
+        .map_err(|_| ErrorData::internal_error("invalid tool response", None))?
+        .len()
+        > token_limit::MAX_RESPONSE_BYTES
+    {
+        if boundary == 0 {
+            return Err(ErrorData::internal_error(
+                "tool metadata exceeds response budget",
+                None,
+            ));
+        }
+        boundary = partial.floor_char_boundary(boundary / 2);
+        partial.truncate(boundary);
+        let marker = serde_json::json!({"truncated":true,"reason":"Response exceeds the MCP byte budget; narrow the query with fields or pagination.","partial":partial});
+        result.content = vec![ContentBlock::text(marker.to_string())];
+        result.structured_content = Some(marker);
     }
-    Ok(CallToolResult::success(vec![ContentBlock::text(text)]))
+    Ok(result)
 }
 
 /// Whether `arguments` dispatches a destructive generated operation via the `op`
@@ -104,11 +165,14 @@ pub(super) fn is_destructive_op_call(state: &AppState, tool_name: &str, argument
 /// Result returned when a destructive action is declined at the elicitation
 /// prompt: a structured success payload (nothing was changed), not an error.
 pub(super) fn declined_result(action: &str) -> Result<CallToolResult, ErrorData> {
-    tool_result_from_json(serde_json::json!({
+    let value = serde_json::json!({
         "declined": true,
         "action": action,
         "note": "destructive action not confirmed; nothing was changed",
-    }))
+    });
+    let mut result = CallToolResult::success(vec![ContentBlock::text(value.to_string())]);
+    result.structured_content = Some(value);
+    Ok(result)
 }
 
 pub(super) fn reject_unknown_action_before_scope(action: &str) -> Result<(), ErrorData> {
@@ -130,7 +194,10 @@ pub(super) fn effective_action(
     arguments: Option<&Map<String, Value>>,
 ) -> Result<Option<String>, ErrorData> {
     match state.config.tool_mode {
-        crate::config::ToolMode::Codemode => {
+        crate::config::ToolMode::Codemode | crate::config::ToolMode::Atomic
+            if state.config.tool_mode == crate::config::ToolMode::Codemode
+                || tool_name == crate::mcp::schemas::YARR_TOOL_NAME =>
+        {
             if tool_name != crate::mcp::schemas::YARR_TOOL_NAME {
                 return Err(ErrorData::invalid_params(
                     format!("unknown or inactive MCP tool: {tool_name}"),
@@ -145,7 +212,9 @@ pub(super) fn effective_action(
             }
             Ok(Some("codemode".to_owned()))
         }
-        crate::config::ToolMode::Flat => {
+        crate::config::ToolMode::Flat
+        | crate::config::ToolMode::Atomic
+        | crate::config::ToolMode::Codemode => {
             let active = state
                 .service
                 .configured_service_kinds()

@@ -188,8 +188,8 @@ env = { YARR_SERVICES = "sonarr", YARR_SONARR_URL = "http://192.168.1.5:8989", Y
 ### Labby
 
 [Labby](https://github.com/dinglebear-ai/labby) puts all your MCP servers behind one address.
-Start Yarr with `YARR_MCP_TOOL_MODE=flat`, so that Labby can find each of your apps. See
-[One tool, or one for each app](#one-tool-or-one-for-each-app).
+Use the default `atomic` mode so Labby can find each operation. See
+[Tool modes](#tool-modes).
 
 ### Any other MCP app
 
@@ -285,7 +285,17 @@ It asks each app for its status, and says what to fix.
 
 ## What it can do
 
-Your AI app sees one tool, `yarr`. It writes a short script, Yarr runs it, and the script can
+By default, each operation has a named tool. Follow the `tools/list` cursors to see them all.
+For example, a Sonarr instance named `sonarr` offers `sonarr__service_status` and
+`sonarr__op__get_series`. Use the arguments in the tool's input schema without adding
+service, action or operation selectors.
+
+Read `structuredContent.result` for a successful result. The tool's `outputSchema` also
+describes errors, declines and truncation. If an app sends unexpected data, look for
+`schemaMismatch: true` and `payloadJson` before retrying. Yarr still includes JSON text
+in `content`. Both copies count toward the response limit.
+
+In optional `codemode`, your AI app sees one tool, `yarr`. It writes a script that can
 use all of your apps. So one question can look in Radarr, check the downloads and start a
 search:
 
@@ -340,13 +350,14 @@ what it needs, not send back whole libraries.
 Shelfmark, MeTube, Audiobookshelf and Silo only allow a few addresses with the `api_` actions,
 because others could restart them or show private settings.
 
-### One tool, or one for each app
+### Tool modes
 
-With `YARR_MCP_TOOL_MODE=flat`, your AI app sees one tool for each of your apps, such as
-`sonarr` and `plex`, and no scripts. Choose this when:
+- `atomic` (default): one tool per operation, with its own arguments and result schema.
+- `flat`: one tool per app for clients that still send an action name.
+- `codemode`: one script tool. Scripts require write permission.
 
-- you use Labby, or something else that already finds tools and runs scripts
-- you want to give out a password that can only look. Scripts always need the write permission
+To change modes, set `YARR_MCP_TOOL_MODE`, restart Yarr and refresh the tool list.
+Existing explicit settings still apply.
 
 ## Use the command line
 
@@ -400,7 +411,7 @@ that is already set wins over the file.
 | `YARR_MCP_PORT` | `40070` | The port it listens on |
 | `YARR_MCP_TOKEN` | empty | The password apps must send to use Yarr |
 | `YARR_MCP_STATIC_TOKEN_SCOPES` | `yarr:read` | What that password allows: `yarr:read` or `yarr:write` |
-| `YARR_MCP_TOOL_MODE` | `codemode` | `flat` gives one tool for each app |
+| `YARR_MCP_TOOL_MODE` | `atomic` | Named operations, app dispatchers (`flat`) or scripts (`codemode`) |
 | `YARR_MCP_ALLOWED_HOSTS` | empty | The names or addresses other computers use to reach Yarr, separated by commas, such as `192.168.1.5,nas` |
 | `YARR_MCP_DISABLE_DELETE_PROMPTS` | `false` | `true` deletes without asking |
 | `RUST_LOG` | `info` for the server | How much it writes to its log |
@@ -421,16 +432,9 @@ Anyone who can use Yarr can use your media apps with your keys, so decide who th
 There are 2 permissions. `yarr:read` can look at the status of your apps and use the actions
 that only read. `yarr:write` can do everything, and scripts always need it.
 
-**A password only gives `yarr:read` at first, and then Yarr won't start with its normal one
-tool.** Choose one of these:
-
-```bash
-# The password can do everything, scripts too
-YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write
-
-# Or: the password can only look
-YARR_MCP_TOOL_MODE=flat
-```
+A password gives only `yarr:read` by default. This works with `atomic` and `flat`.
+For scripts, explicitly set both `YARR_MCP_TOOL_MODE=codemode` and
+`YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write`.
 
 To let other computers in, set all of this:
 
@@ -452,7 +456,7 @@ that checks people itself.
   refuses and nothing changes. `YARR_MCP_DISABLE_DELETE_PROMPTS=true` turns this off for
   everyone.
 - **Other changes don't ask.** Adding a film, changing a profile or pausing a download happens
-  at once. To be sure nothing changes, use `YARR_MCP_TOOL_MODE=flat` with a password that only
+  at once. For read-only access, use `YARR_MCP_TOOL_MODE=atomic` with a password that only
   has `yarr:read`.
 - **The command line never asks.** `yarr radarr delete` deletes at once.
 - **Removing a download keeps the files,** unless you add `--delete-files`. MeTube is
@@ -629,7 +633,7 @@ together, and the release does that by itself. If a release stops halfway, follo
 | Repository | `dinglebear-ai/yarr` |
 | Command and Rust package | `yarr` |
 | npm package | `@dinglebear/yarr` |
-| MCP tool | `yarr`, or one for each app with `YARR_MCP_TOOL_MODE=flat` |
+| MCP tool | One per operation by default; `flat` and `codemode` are optional |
 | Docker image | `ghcr.io/dinglebear-ai/yarr` |
 | MCP registry | `ai.dinglebear/yarr` |
 | Settings folder | `~/.yarr`, or `/data` in containers |

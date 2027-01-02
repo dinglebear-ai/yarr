@@ -9,6 +9,8 @@ updated: 2027-01-02
 This repo has 12 plugins for Claude Code, Codex and Gemini: one for Yarr, and 11 small ones for a
 single app. [The list](../plugins/README.md) helps you choose, and each has its own README.
 
+New servers use `atomic` mode. Older launchers that explicitly request `flat` keep one tool per app.
+
 ## Codex and Gemini
 
 Codex and Gemini don't ask for your settings in the same way as Claude Code.

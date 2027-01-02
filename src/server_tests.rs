@@ -5,6 +5,7 @@ fn config(host: &str) -> Config {
     Config {
         mcp: McpConfig {
             host: host.into(),
+            tool_mode: ToolMode::Codemode,
             ..McpConfig::default()
         },
         yarr: YarrConfig::default(),
@@ -65,6 +66,21 @@ fn non_loopback_read_only_bearer_mounts_in_flat_mode() {
         resolve_auth_policy_kind(&config, false).unwrap(),
         AuthPolicyKind::MountedBearer
     );
+}
+
+#[test]
+fn atomic_read_only_bearer_mounts_without_expanding_scope() {
+    let mut config = config("0.0.0.0");
+    config.mcp.tool_mode = ToolMode::Atomic;
+    config.mcp.api_token = Some("a".repeat(64));
+    assert_eq!(
+        resolve_auth_policy_kind(&config, false).unwrap(),
+        AuthPolicyKind::MountedBearer
+    );
+    assert!(!crate::actions::scopes_satisfy(
+        &config.mcp.static_token_scopes,
+        crate::actions::WRITE_SCOPE
+    ));
 }
 
 #[test]

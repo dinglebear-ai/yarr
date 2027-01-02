@@ -330,6 +330,7 @@ fn env_settings(config: &Config) -> Vec<(String, String)> {
             match config.mcp.tool_mode {
                 crate::config::ToolMode::Codemode => "codemode".into(),
                 crate::config::ToolMode::Flat => "flat".into(),
+                crate::config::ToolMode::Atomic => "atomic".into(),
             },
         ),
     ];

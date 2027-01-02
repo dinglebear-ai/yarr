@@ -49,6 +49,16 @@ allow = [
 # Confidence threshold for license text detection (0.0–1.0)
 confidence-threshold = 0.8
 
+# jsonschema → fluent-uri → borrow-or-share 0.2.4. The published crate
+# metadata and bundled LICENSE both identify MIT-0. SPDX describes it as
+# MIT with the attribution condition removed (https://spdx.org/licenses/MIT-0);
+# OSI approved it (https://opensource.org/license/mit-0). MIT is already
+# permitted above. Keep this reviewed allowance scoped to the exact crate
+# and version rather than implicitly accepting MIT-0 throughout the graph.
+[[licenses.exceptions]]
+crate = "borrow-or-share:=0.2.4"
+allow = ["MIT-0"]
+
 # ── Bans ──────────────────────────────────────────────────────────────────────
 
 [bans]

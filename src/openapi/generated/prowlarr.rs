@@ -4169,281 +4169,351 @@ pub static TYPES: &[TypeDef] = &[
     TypeDef {
         name: "ApiInfoResource",
         ts: "export interface ApiInfoResource {\n  current?: string | null;\n  deprecated?: string[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"current\":{\"nullable\":true,\"type\":\"string\"},\"deprecated\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "AppProfileResource",
         ts: "export interface AppProfileResource {\n  enableAutomaticSearch?: boolean;\n  enableInteractiveSearch?: boolean;\n  enableRss?: boolean;\n  id?: number;\n  minimumSeeders?: number;\n  name?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"enableAutomaticSearch\":{\"type\":\"boolean\"},\"enableInteractiveSearch\":{\"type\":\"boolean\"},\"enableRss\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"minimumSeeders\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ApplicationBulkResource",
         ts: "export interface ApplicationBulkResource {\n  applyTags?: ApplyTags;\n  ids?: number[] | null;\n  syncLevel?: ApplicationSyncLevel;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"syncLevel\":{\"$ref\":\"#/components/schemas/ApplicationSyncLevel\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ApplicationResource",
         ts: "export interface ApplicationResource {\n  configContract?: string | null;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: ApplicationResource[] | null;\n  syncLevel?: ApplicationSyncLevel;\n  tags?: number[] | null;\n  testCommand?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/ApplicationResource\"},\"nullable\":true,\"type\":\"array\"},\"syncLevel\":{\"$ref\":\"#/components/schemas/ApplicationSyncLevel\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"testCommand\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ApplicationSyncLevel",
         ts: "export type ApplicationSyncLevel = \"disabled\" | \"addOnly\" | \"fullSync\";",
+        schema: "{\"enum\":[\"disabled\",\"addOnly\",\"fullSync\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ApplyTags",
         ts: "export type ApplyTags = \"add\" | \"remove\" | \"replace\";",
+        schema: "{\"enum\":[\"add\",\"remove\",\"replace\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AuthenticationRequiredType",
         ts: "export type AuthenticationRequiredType = \"enabled\" | \"disabledForLocalAddresses\";",
+        schema: "{\"enum\":[\"enabled\",\"disabledForLocalAddresses\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AuthenticationType",
         ts: "export type AuthenticationType = \"none\" | \"basic\" | \"forms\" | \"external\";",
+        schema: "{\"enum\":[\"none\",\"basic\",\"forms\",\"external\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "BackupResource",
         ts: "export interface BackupResource {\n  id?: number;\n  name?: string | null;\n  path?: string | null;\n  size?: number;\n  time?: string;\n  type?: BackupType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"},\"time\":{\"format\":\"date-time\",\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/BackupType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BackupType",
         ts: "export type BackupType = \"scheduled\" | \"manual\" | \"update\";",
+        schema: "{\"enum\":[\"scheduled\",\"manual\",\"update\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "BookSearchParam",
         ts: "export type BookSearchParam = \"q\" | \"title\" | \"author\" | \"publisher\" | \"genre\" | \"year\";",
+        schema: "{\"enum\":[\"q\",\"title\",\"author\",\"publisher\",\"genre\",\"year\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CertificateValidationType",
         ts: "export type CertificateValidationType = \"enabled\" | \"disabledForLocalAddresses\" | \"disabled\";",
+        schema: "{\"enum\":[\"enabled\",\"disabledForLocalAddresses\",\"disabled\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Command",
         ts: "export interface Command {\n  clientUserAgent?: string | null;\n  completionMessage?: string | null;\n  isExclusive?: boolean;\n  isTypeExclusive?: boolean;\n  lastExecutionTime?: string | null;\n  lastStartTime?: string | null;\n  name?: string | null;\n  requiresDiskAccess?: boolean;\n  sendUpdatesToClient?: boolean;\n  suppressMessages?: boolean;\n  trigger?: CommandTrigger;\n  updateScheduledTask?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"clientUserAgent\":{\"nullable\":true,\"type\":\"string\"},\"completionMessage\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"isExclusive\":{\"readOnly\":true,\"type\":\"boolean\"},\"isTypeExclusive\":{\"readOnly\":true,\"type\":\"boolean\"},\"lastExecutionTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"lastStartTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"requiresDiskAccess\":{\"readOnly\":true,\"type\":\"boolean\"},\"sendUpdatesToClient\":{\"type\":\"boolean\"},\"suppressMessages\":{\"type\":\"boolean\"},\"trigger\":{\"$ref\":\"#/components/schemas/CommandTrigger\"},\"updateScheduledTask\":{\"readOnly\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CommandPriority",
         ts: "export type CommandPriority = \"normal\" | \"high\" | \"low\";",
+        schema: "{\"enum\":[\"normal\",\"high\",\"low\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CommandResource",
         ts: "export interface CommandResource {\n  body?: Command;\n  clientUserAgent?: string | null;\n  commandName?: string | null;\n  duration?: string | null;\n  ended?: string | null;\n  exception?: string | null;\n  id?: number;\n  lastExecutionTime?: string | null;\n  message?: string | null;\n  name?: string | null;\n  priority?: CommandPriority;\n  queued?: string;\n  sendUpdatesToClient?: boolean;\n  started?: string | null;\n  stateChangeTime?: string | null;\n  status?: CommandStatus;\n  trigger?: CommandTrigger;\n  updateScheduledTask?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"body\":{\"$ref\":\"#/components/schemas/Command\"},\"clientUserAgent\":{\"nullable\":true,\"type\":\"string\"},\"commandName\":{\"nullable\":true,\"type\":\"string\"},\"duration\":{\"format\":\"date-span\",\"nullable\":true,\"type\":\"string\"},\"ended\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"exception\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastExecutionTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"priority\":{\"$ref\":\"#/components/schemas/CommandPriority\"},\"queued\":{\"format\":\"date-time\",\"type\":\"string\"},\"sendUpdatesToClient\":{\"type\":\"boolean\"},\"started\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"stateChangeTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"status\":{\"$ref\":\"#/components/schemas/CommandStatus\"},\"trigger\":{\"$ref\":\"#/components/schemas/CommandTrigger\"},\"updateScheduledTask\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CommandStatus",
         ts: "export type CommandStatus = \"queued\" | \"started\" | \"completed\" | \"failed\" | \"aborted\" | \"cancelled\" | \"orphaned\";",
+        schema: "{\"enum\":[\"queued\",\"started\",\"completed\",\"failed\",\"aborted\",\"cancelled\",\"orphaned\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CommandTrigger",
         ts: "export type CommandTrigger = \"unspecified\" | \"manual\" | \"scheduled\";",
+        schema: "{\"enum\":[\"unspecified\",\"manual\",\"scheduled\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CustomFilterResource",
         ts: "export interface CustomFilterResource {\n  filters?: Record<string, unknown>[] | null;\n  id?: number;\n  label?: string | null;\n  type?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"filters\":{\"items\":{\"additionalProperties\":{},\"type\":\"object\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DatabaseType",
         ts: "export type DatabaseType = \"sqLite\" | \"postgreSQL\";",
+        schema: "{\"enum\":[\"sqLite\",\"postgreSQL\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "DevelopmentConfigResource",
         ts: "export interface DevelopmentConfigResource {\n  consoleLogLevel?: string | null;\n  filterSentryEvents?: boolean;\n  id?: number;\n  logIndexerResponse?: boolean;\n  logRotate?: number;\n  logSql?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"consoleLogLevel\":{\"nullable\":true,\"type\":\"string\"},\"filterSentryEvents\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"logIndexerResponse\":{\"type\":\"boolean\"},\"logRotate\":{\"format\":\"int32\",\"type\":\"integer\"},\"logSql\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientBulkResource",
         ts: "export interface DownloadClientBulkResource {\n  applyTags?: ApplyTags;\n  enable?: boolean | null;\n  ids?: number[] | null;\n  priority?: number | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"enable\":{\"nullable\":true,\"type\":\"boolean\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientCategory",
         ts: "export interface DownloadClientCategory {\n  categories?: number[] | null;\n  clientCategory?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"categories\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"clientCategory\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientConfigResource",
         ts: "export interface DownloadClientConfigResource {\n  id?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientResource",
         ts: "export interface DownloadClientResource {\n  categories?: DownloadClientCategory[] | null;\n  configContract?: string | null;\n  enable?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: DownloadClientResource[] | null;\n  priority?: number;\n  protocol?: DownloadProtocol;\n  supportsCategories?: boolean;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"categories\":{\"items\":{\"$ref\":\"#/components/schemas/DownloadClientCategory\"},\"nullable\":true,\"type\":\"array\"},\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"enable\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/DownloadClientResource\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"type\":\"integer\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"supportsCategories\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadProtocol",
         ts: "export type DownloadProtocol = \"unknown\" | \"usenet\" | \"torrent\";",
+        schema: "{\"enum\":[\"unknown\",\"usenet\",\"torrent\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Field",
         ts: "export interface Field {\n  advanced?: boolean;\n  helpLink?: string | null;\n  helpText?: string | null;\n  helpTextWarning?: string | null;\n  hidden?: string | null;\n  isFloat?: boolean;\n  label?: string | null;\n  name?: string | null;\n  order?: number;\n  placeholder?: string | null;\n  privacy?: PrivacyLevel;\n  section?: string | null;\n  selectOptions?: SelectOption[] | null;\n  selectOptionsProviderAction?: string | null;\n  type?: string | null;\n  unit?: string | null;\n  value?: unknown;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"advanced\":{\"type\":\"boolean\"},\"helpLink\":{\"nullable\":true,\"type\":\"string\"},\"helpText\":{\"nullable\":true,\"type\":\"string\"},\"helpTextWarning\":{\"nullable\":true,\"type\":\"string\"},\"hidden\":{\"nullable\":true,\"type\":\"string\"},\"isFloat\":{\"type\":\"boolean\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"placeholder\":{\"nullable\":true,\"type\":\"string\"},\"privacy\":{\"$ref\":\"#/components/schemas/PrivacyLevel\"},\"section\":{\"nullable\":true,\"type\":\"string\"},\"selectOptions\":{\"items\":{\"$ref\":\"#/components/schemas/SelectOption\"},\"nullable\":true,\"type\":\"array\"},\"selectOptionsProviderAction\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"nullable\":true,\"type\":\"string\"},\"unit\":{\"nullable\":true,\"type\":\"string\"},\"value\":{}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HealthCheckResult",
         ts: "export type HealthCheckResult = \"ok\" | \"notice\" | \"warning\" | \"error\";",
+        schema: "{\"enum\":[\"ok\",\"notice\",\"warning\",\"error\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "HealthResource",
         ts: "export interface HealthResource {\n  id?: number;\n  message?: string | null;\n  source?: string | null;\n  type?: HealthCheckResult;\n  wikiUrl?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"source\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/HealthCheckResult\"},\"wikiUrl\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HistoryEventType",
         ts: "export type HistoryEventType = \"unknown\" | \"releaseGrabbed\" | \"indexerQuery\" | \"indexerRss\" | \"indexerAuth\" | \"indexerInfo\";",
+        schema: "{\"enum\":[\"unknown\",\"releaseGrabbed\",\"indexerQuery\",\"indexerRss\",\"indexerAuth\",\"indexerInfo\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "HistoryResource",
         ts: "export interface HistoryResource {\n  data?: Record<string, string | null> | null;\n  date?: string;\n  downloadId?: string | null;\n  eventType?: HistoryEventType;\n  id?: number;\n  indexerId?: number;\n  successful?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"data\":{\"additionalProperties\":{\"nullable\":true,\"type\":\"string\"},\"nullable\":true,\"type\":\"object\"},\"date\":{\"format\":\"date-time\",\"type\":\"string\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"eventType\":{\"$ref\":\"#/components/schemas/HistoryEventType\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerId\":{\"format\":\"int32\",\"type\":\"integer\"},\"successful\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HistoryResourcePagingResource",
         ts: "export interface HistoryResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: HistoryResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/HistoryResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HostConfigResource",
         ts: "export interface HostConfigResource {\n  allowedHosts?: string | null;\n  analyticsEnabled?: boolean;\n  apiKey?: string | null;\n  applicationUrl?: string | null;\n  authenticationMethod?: AuthenticationType;\n  authenticationRequired?: AuthenticationRequiredType;\n  backupFolder?: string | null;\n  backupInterval?: number;\n  backupRetention?: number;\n  bindAddress?: string | null;\n  branch?: string | null;\n  certificateValidation?: CertificateValidationType;\n  consoleLogLevel?: string | null;\n  enableSsl?: boolean;\n  historyCleanupDays?: number;\n  id?: number;\n  instanceName?: string | null;\n  launchBrowser?: boolean;\n  logLevel?: string | null;\n  logSizeLimit?: number;\n  password?: string | null;\n  passwordConfirmation?: string | null;\n  port?: number;\n  proxyBypassFilter?: string | null;\n  proxyBypassLocalAddresses?: boolean;\n  proxyEnabled?: boolean;\n  proxyHostname?: string | null;\n  proxyPassword?: string | null;\n  proxyPort?: number;\n  proxyType?: ProxyType;\n  proxyUsername?: string | null;\n  sslCertPassword?: string | null;\n  sslCertPath?: string | null;\n  sslPort?: number;\n  trustCgnatIpAddresses?: boolean;\n  trustedNetworks?: string | null;\n  updateAutomatically?: boolean;\n  updateMechanism?: UpdateMechanism;\n  updateScriptPath?: string | null;\n  urlBase?: string | null;\n  username?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"allowedHosts\":{\"nullable\":true,\"type\":\"string\"},\"analyticsEnabled\":{\"type\":\"boolean\"},\"apiKey\":{\"nullable\":true,\"type\":\"string\"},\"applicationUrl\":{\"nullable\":true,\"type\":\"string\"},\"authenticationMethod\":{\"$ref\":\"#/components/schemas/AuthenticationType\"},\"authenticationRequired\":{\"$ref\":\"#/components/schemas/AuthenticationRequiredType\"},\"backupFolder\":{\"nullable\":true,\"type\":\"string\"},\"backupInterval\":{\"format\":\"int32\",\"type\":\"integer\"},\"backupRetention\":{\"format\":\"int32\",\"type\":\"integer\"},\"bindAddress\":{\"nullable\":true,\"type\":\"string\"},\"branch\":{\"nullable\":true,\"type\":\"string\"},\"certificateValidation\":{\"$ref\":\"#/components/schemas/CertificateValidationType\"},\"consoleLogLevel\":{\"nullable\":true,\"type\":\"string\"},\"enableSsl\":{\"type\":\"boolean\"},\"historyCleanupDays\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"instanceName\":{\"nullable\":true,\"type\":\"string\"},\"launchBrowser\":{\"type\":\"boolean\"},\"logLevel\":{\"nullable\":true,\"type\":\"string\"},\"logSizeLimit\":{\"format\":\"int32\",\"type\":\"integer\"},\"password\":{\"nullable\":true,\"type\":\"string\"},\"passwordConfirmation\":{\"nullable\":true,\"type\":\"string\"},\"port\":{\"format\":\"int32\",\"type\":\"integer\"},\"proxyBypassFilter\":{\"nullable\":true,\"type\":\"string\"},\"proxyBypassLocalAddresses\":{\"type\":\"boolean\"},\"proxyEnabled\":{\"type\":\"boolean\"},\"proxyHostname\":{\"nullable\":true,\"type\":\"string\"},\"proxyPassword\":{\"nullable\":true,\"type\":\"string\"},\"proxyPort\":{\"format\":\"int32\",\"type\":\"integer\"},\"proxyType\":{\"$ref\":\"#/components/schemas/ProxyType\"},\"proxyUsername\":{\"nullable\":true,\"type\":\"string\"},\"sslCertPassword\":{\"nullable\":true,\"type\":\"string\"},\"sslCertPath\":{\"nullable\":true,\"type\":\"string\"},\"sslPort\":{\"format\":\"int32\",\"type\":\"integer\"},\"trustCgnatIpAddresses\":{\"type\":\"boolean\"},\"trustedNetworks\":{\"nullable\":true,\"type\":\"string\"},\"updateAutomatically\":{\"type\":\"boolean\"},\"updateMechanism\":{\"$ref\":\"#/components/schemas/UpdateMechanism\"},\"updateScriptPath\":{\"nullable\":true,\"type\":\"string\"},\"urlBase\":{\"nullable\":true,\"type\":\"string\"},\"username\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HostStatistics",
         ts: "export interface HostStatistics {\n  host?: string | null;\n  numberOfGrabs?: number;\n  numberOfQueries?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"host\":{\"nullable\":true,\"type\":\"string\"},\"numberOfGrabs\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfQueries\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IActionResult",
         ts: "export interface IActionResult {}",
+        schema: "{\"additionalProperties\":false,\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerBulkResource",
         ts: "export interface IndexerBulkResource {\n  appProfileId?: number | null;\n  applyTags?: ApplyTags;\n  enable?: boolean | null;\n  ids?: number[] | null;\n  minimumSeeders?: number | null;\n  packSeedTime?: number | null;\n  preferMagnetUrl?: boolean | null;\n  priority?: number | null;\n  seedRatio?: number | null;\n  seedTime?: number | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"appProfileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"enable\":{\"nullable\":true,\"type\":\"boolean\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"minimumSeeders\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"packSeedTime\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"preferMagnetUrl\":{\"nullable\":true,\"type\":\"boolean\"},\"priority\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"seedRatio\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"seedTime\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerCapabilityResource",
         ts: "export interface IndexerCapabilityResource {\n  bookSearchParams?: BookSearchParam[] | null;\n  categories?: IndexerCategory[] | null;\n  id?: number;\n  limitsDefault?: number | null;\n  limitsMax?: number | null;\n  movieSearchParams?: MovieSearchParam[] | null;\n  musicSearchParams?: MusicSearchParam[] | null;\n  searchParams?: SearchParam[] | null;\n  supportsRawSearch?: boolean;\n  tvSearchParams?: TvSearchParam[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"bookSearchParams\":{\"items\":{\"$ref\":\"#/components/schemas/BookSearchParam\"},\"nullable\":true,\"type\":\"array\"},\"categories\":{\"items\":{\"$ref\":\"#/components/schemas/IndexerCategory\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"limitsDefault\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"limitsMax\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"movieSearchParams\":{\"items\":{\"$ref\":\"#/components/schemas/MovieSearchParam\"},\"nullable\":true,\"type\":\"array\"},\"musicSearchParams\":{\"items\":{\"$ref\":\"#/components/schemas/MusicSearchParam\"},\"nullable\":true,\"type\":\"array\"},\"searchParams\":{\"items\":{\"$ref\":\"#/components/schemas/SearchParam\"},\"nullable\":true,\"type\":\"array\"},\"supportsRawSearch\":{\"type\":\"boolean\"},\"tvSearchParams\":{\"items\":{\"$ref\":\"#/components/schemas/TvSearchParam\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerCategory",
         ts: "export interface IndexerCategory {\n  description?: string | null;\n  id?: number;\n  name?: string | null;\n  subCategories?: IndexerCategory[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"description\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"subCategories\":{\"items\":{\"$ref\":\"#/components/schemas/IndexerCategory\"},\"nullable\":true,\"readOnly\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerPrivacy",
         ts: "export type IndexerPrivacy = \"public\" | \"semiPrivate\" | \"private\";",
+        schema: "{\"enum\":[\"public\",\"semiPrivate\",\"private\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "IndexerProxyResource",
         ts: "export interface IndexerProxyResource {\n  configContract?: string | null;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  includeHealthWarnings?: boolean;\n  infoLink?: string | null;\n  link?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  onHealthIssue?: boolean;\n  presets?: IndexerProxyResource[] | null;\n  supportsOnHealthIssue?: boolean;\n  tags?: number[] | null;\n  testCommand?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"includeHealthWarnings\":{\"type\":\"boolean\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"link\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"onHealthIssue\":{\"type\":\"boolean\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/IndexerProxyResource\"},\"nullable\":true,\"type\":\"array\"},\"supportsOnHealthIssue\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"testCommand\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerResource",
         ts: "export interface IndexerResource {\n  added?: string;\n  appProfileId?: number;\n  capabilities?: IndexerCapabilityResource;\n  configContract?: string | null;\n  definitionName?: string | null;\n  description?: string | null;\n  downloadClientId?: number;\n  enable?: boolean;\n  encoding?: string | null;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  indexerUrls?: string[] | null;\n  infoLink?: string | null;\n  language?: string | null;\n  legacyUrls?: string[] | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: IndexerResource[] | null;\n  priority?: number;\n  privacy?: IndexerPrivacy;\n  protocol?: DownloadProtocol;\n  redirect?: boolean;\n  sortName?: string | null;\n  status?: IndexerStatusResource;\n  supportsPagination?: boolean;\n  supportsRedirect?: boolean;\n  supportsRss?: boolean;\n  supportsSearch?: boolean;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"added\":{\"format\":\"date-time\",\"type\":\"string\"},\"appProfileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"capabilities\":{\"$ref\":\"#/components/schemas/IndexerCapabilityResource\"},\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"definitionName\":{\"nullable\":true,\"type\":\"string\"},\"description\":{\"nullable\":true,\"type\":\"string\"},\"downloadClientId\":{\"format\":\"int32\",\"type\":\"integer\"},\"enable\":{\"type\":\"boolean\"},\"encoding\":{\"nullable\":true,\"type\":\"string\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"indexerUrls\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"language\":{\"nullable\":true,\"type\":\"string\"},\"legacyUrls\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/IndexerResource\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"type\":\"integer\"},\"privacy\":{\"$ref\":\"#/components/schemas/IndexerPrivacy\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"redirect\":{\"type\":\"boolean\"},\"sortName\":{\"nullable\":true,\"type\":\"string\"},\"status\":{\"$ref\":\"#/components/schemas/IndexerStatusResource\"},\"supportsPagination\":{\"type\":\"boolean\"},\"supportsRedirect\":{\"type\":\"boolean\"},\"supportsRss\":{\"type\":\"boolean\"},\"supportsSearch\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerStatistics",
         ts: "export interface IndexerStatistics {\n  averageGrabResponseTime?: number;\n  averageResponseTime?: number;\n  indexerId?: number;\n  indexerName?: string | null;\n  numberOfAuthQueries?: number;\n  numberOfFailedAuthQueries?: number;\n  numberOfFailedGrabs?: number;\n  numberOfFailedQueries?: number;\n  numberOfFailedRssQueries?: number;\n  numberOfGrabs?: number;\n  numberOfQueries?: number;\n  numberOfRssQueries?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"averageGrabResponseTime\":{\"format\":\"int32\",\"type\":\"integer\"},\"averageResponseTime\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerId\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerName\":{\"nullable\":true,\"type\":\"string\"},\"numberOfAuthQueries\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfFailedAuthQueries\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfFailedGrabs\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfFailedQueries\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfFailedRssQueries\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfGrabs\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfQueries\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfRssQueries\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerStatsResource",
         ts: "export interface IndexerStatsResource {\n  hosts?: HostStatistics[] | null;\n  id?: number;\n  indexers?: IndexerStatistics[] | null;\n  userAgents?: UserAgentStatistics[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"hosts\":{\"items\":{\"$ref\":\"#/components/schemas/HostStatistics\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexers\":{\"items\":{\"$ref\":\"#/components/schemas/IndexerStatistics\"},\"nullable\":true,\"type\":\"array\"},\"userAgents\":{\"items\":{\"$ref\":\"#/components/schemas/UserAgentStatistics\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerStatusResource",
         ts: "export interface IndexerStatusResource {\n  disabledTill?: string | null;\n  id?: number;\n  indexerId?: number;\n  initialFailure?: string | null;\n  mostRecentFailure?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"disabledTill\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerId\":{\"format\":\"int32\",\"type\":\"integer\"},\"initialFailure\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"mostRecentFailure\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LocalizationOption",
         ts: "export interface LocalizationOption {\n  name?: string | null;\n  value?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"name\":{\"nullable\":true,\"type\":\"string\"},\"value\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogFileResource",
         ts: "export interface LogFileResource {\n  contentsUrl?: string | null;\n  downloadUrl?: string | null;\n  filename?: string | null;\n  id?: number;\n  lastWriteTime?: string;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"contentsUrl\":{\"nullable\":true,\"type\":\"string\"},\"downloadUrl\":{\"nullable\":true,\"type\":\"string\"},\"filename\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastWriteTime\":{\"format\":\"date-time\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogResource",
         ts: "export interface LogResource {\n  exception?: string | null;\n  exceptionType?: string | null;\n  id?: number;\n  level?: string | null;\n  logger?: string | null;\n  message?: string | null;\n  method?: string | null;\n  time?: string;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"exception\":{\"nullable\":true,\"type\":\"string\"},\"exceptionType\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"level\":{\"nullable\":true,\"type\":\"string\"},\"logger\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"method\":{\"nullable\":true,\"type\":\"string\"},\"time\":{\"format\":\"date-time\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogResourcePagingResource",
         ts: "export interface LogResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: LogResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/LogResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieSearchParam",
         ts: "export type MovieSearchParam = \"q\" | \"imdbId\" | \"tmdbId\" | \"imdbTitle\" | \"imdbYear\" | \"traktId\" | \"genre\" | \"doubanId\" | \"year\";",
+        schema: "{\"enum\":[\"q\",\"imdbId\",\"tmdbId\",\"imdbTitle\",\"imdbYear\",\"traktId\",\"genre\",\"doubanId\",\"year\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MusicSearchParam",
         ts: "export type MusicSearchParam = \"q\" | \"album\" | \"artist\" | \"label\" | \"year\" | \"genre\" | \"track\";",
+        schema: "{\"enum\":[\"q\",\"album\",\"artist\",\"label\",\"year\",\"genre\",\"track\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "NotificationResource",
         ts: "export interface NotificationResource {\n  configContract?: string | null;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  includeHealthWarnings?: boolean;\n  includeManualGrabs?: boolean;\n  infoLink?: string | null;\n  link?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  onApplicationUpdate?: boolean;\n  onGrab?: boolean;\n  onHealthIssue?: boolean;\n  onHealthRestored?: boolean;\n  presets?: NotificationResource[] | null;\n  supportsOnApplicationUpdate?: boolean;\n  supportsOnGrab?: boolean;\n  supportsOnHealthIssue?: boolean;\n  supportsOnHealthRestored?: boolean;\n  tags?: number[] | null;\n  testCommand?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"includeHealthWarnings\":{\"type\":\"boolean\"},\"includeManualGrabs\":{\"type\":\"boolean\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"link\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"onApplicationUpdate\":{\"type\":\"boolean\"},\"onGrab\":{\"type\":\"boolean\"},\"onHealthIssue\":{\"type\":\"boolean\"},\"onHealthRestored\":{\"type\":\"boolean\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/NotificationResource\"},\"nullable\":true,\"type\":\"array\"},\"supportsOnApplicationUpdate\":{\"type\":\"boolean\"},\"supportsOnGrab\":{\"type\":\"boolean\"},\"supportsOnHealthIssue\":{\"type\":\"boolean\"},\"supportsOnHealthRestored\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"testCommand\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PingResource",
         ts: "export interface PingResource {\n  status?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"status\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PrivacyLevel",
         ts: "export type PrivacyLevel = \"normal\" | \"password\" | \"apiKey\" | \"userName\";",
+        schema: "{\"enum\":[\"normal\",\"password\",\"apiKey\",\"userName\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ProviderMessage",
         ts: "export interface ProviderMessage {\n  message?: string | null;\n  type?: ProviderMessageType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"message\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/ProviderMessageType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProviderMessageType",
         ts: "export type ProviderMessageType = \"info\" | \"warning\" | \"error\";",
+        schema: "{\"enum\":[\"info\",\"warning\",\"error\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ProxyType",
         ts: "export type ProxyType = \"http\" | \"socks4\" | \"socks5\";",
+        schema: "{\"enum\":[\"http\",\"socks4\",\"socks5\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ReleaseResource",
         ts: "export interface ReleaseResource {\n  age?: number;\n  ageHours?: number;\n  ageMinutes?: number;\n  categories?: IndexerCategory[] | null;\n  commentUrl?: string | null;\n  downloadClientId?: number | null;\n  downloadUrl?: string | null;\n  fileName?: string | null;\n  files?: number | null;\n  grabs?: number | null;\n  guid?: string | null;\n  id?: number;\n  imdbId?: number;\n  indexer?: string | null;\n  indexerFlags?: string[] | null;\n  indexerId?: number;\n  infoHash?: string | null;\n  infoUrl?: string | null;\n  leechers?: number | null;\n  magnetUrl?: string | null;\n  posterUrl?: string | null;\n  protocol?: DownloadProtocol;\n  publishDate?: string;\n  releaseHash?: string | null;\n  seeders?: number | null;\n  size?: number;\n  sortTitle?: string | null;\n  subGroup?: string | null;\n  title?: string | null;\n  tmdbId?: number;\n  tvMazeId?: number;\n  tvdbId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"age\":{\"format\":\"int32\",\"type\":\"integer\"},\"ageHours\":{\"format\":\"double\",\"type\":\"number\"},\"ageMinutes\":{\"format\":\"double\",\"type\":\"number\"},\"categories\":{\"items\":{\"$ref\":\"#/components/schemas/IndexerCategory\"},\"nullable\":true,\"type\":\"array\"},\"commentUrl\":{\"nullable\":true,\"type\":\"string\"},\"downloadClientId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"downloadUrl\":{\"nullable\":true,\"type\":\"string\"},\"fileName\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"files\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"grabs\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"guid\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"imdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexer\":{\"nullable\":true,\"type\":\"string\"},\"indexerFlags\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"indexerId\":{\"format\":\"int32\",\"type\":\"integer\"},\"infoHash\":{\"nullable\":true,\"type\":\"string\"},\"infoUrl\":{\"nullable\":true,\"type\":\"string\"},\"leechers\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"magnetUrl\":{\"nullable\":true,\"type\":\"string\"},\"posterUrl\":{\"nullable\":true,\"type\":\"string\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"publishDate\":{\"format\":\"date-time\",\"type\":\"string\"},\"releaseHash\":{\"nullable\":true,\"type\":\"string\"},\"seeders\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"},\"sortTitle\":{\"nullable\":true,\"type\":\"string\"},\"subGroup\":{\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"tvMazeId\":{\"format\":\"int32\",\"type\":\"integer\"},\"tvdbId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RuntimeMode",
         ts: "export type RuntimeMode = \"console\" | \"service\" | \"tray\";",
+        schema: "{\"enum\":[\"console\",\"service\",\"tray\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SearchParam",
         ts: "export type SearchParam = \"q\";",
+        schema: "{\"enum\":[\"q\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SelectOption",
         ts: "export interface SelectOption {\n  hint?: string | null;\n  name?: string | null;\n  order?: number;\n  parentValue?: number | null;\n  value?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"hint\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"parentValue\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"value\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SortDirection",
         ts: "export type SortDirection = \"default\" | \"ascending\" | \"descending\";",
+        schema: "{\"enum\":[\"default\",\"ascending\",\"descending\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SystemResource",
         ts: "export interface SystemResource {\n  appData?: string | null;\n  appName?: string | null;\n  authentication?: AuthenticationType;\n  branch?: string | null;\n  buildTime?: string;\n  databaseType?: DatabaseType;\n  databaseVersion?: string | null;\n  instanceName?: string | null;\n  isAdmin?: boolean;\n  isContainerized?: boolean;\n  isDebug?: boolean;\n  isDocker?: boolean;\n  isLinux?: boolean;\n  isNetCore?: boolean;\n  isOsx?: boolean;\n  isProduction?: boolean;\n  isUserInteractive?: boolean;\n  isWindows?: boolean;\n  migrationVersion?: number;\n  mode?: RuntimeMode;\n  osName?: string | null;\n  osVersion?: string | null;\n  packageAuthor?: string | null;\n  packageUpdateMechanism?: UpdateMechanism;\n  packageUpdateMechanismMessage?: string | null;\n  packageVersion?: string | null;\n  runtimeName?: string | null;\n  runtimeVersion?: string | null;\n  startTime?: string;\n  startupPath?: string | null;\n  urlBase?: string | null;\n  version?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"appData\":{\"nullable\":true,\"type\":\"string\"},\"appName\":{\"nullable\":true,\"type\":\"string\"},\"authentication\":{\"$ref\":\"#/components/schemas/AuthenticationType\"},\"branch\":{\"nullable\":true,\"type\":\"string\"},\"buildTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"databaseType\":{\"$ref\":\"#/components/schemas/DatabaseType\"},\"databaseVersion\":{\"nullable\":true,\"type\":\"string\"},\"instanceName\":{\"nullable\":true,\"type\":\"string\"},\"isAdmin\":{\"type\":\"boolean\"},\"isContainerized\":{\"type\":\"boolean\"},\"isDebug\":{\"type\":\"boolean\"},\"isDocker\":{\"type\":\"boolean\"},\"isLinux\":{\"type\":\"boolean\"},\"isNetCore\":{\"type\":\"boolean\"},\"isOsx\":{\"type\":\"boolean\"},\"isProduction\":{\"type\":\"boolean\"},\"isUserInteractive\":{\"type\":\"boolean\"},\"isWindows\":{\"type\":\"boolean\"},\"migrationVersion\":{\"format\":\"int32\",\"type\":\"integer\"},\"mode\":{\"$ref\":\"#/components/schemas/RuntimeMode\"},\"osName\":{\"nullable\":true,\"type\":\"string\"},\"osVersion\":{\"nullable\":true,\"type\":\"string\"},\"packageAuthor\":{\"nullable\":true,\"type\":\"string\"},\"packageUpdateMechanism\":{\"$ref\":\"#/components/schemas/UpdateMechanism\"},\"packageUpdateMechanismMessage\":{\"nullable\":true,\"type\":\"string\"},\"packageVersion\":{\"nullable\":true,\"type\":\"string\"},\"runtimeName\":{\"nullable\":true,\"type\":\"string\"},\"runtimeVersion\":{\"nullable\":true,\"type\":\"string\"},\"startTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"startupPath\":{\"nullable\":true,\"type\":\"string\"},\"urlBase\":{\"nullable\":true,\"type\":\"string\"},\"version\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TagDetailsResource",
         ts: "export interface TagDetailsResource {\n  applicationIds?: number[] | null;\n  id?: number;\n  indexerIds?: number[] | null;\n  indexerProxyIds?: number[] | null;\n  label?: string | null;\n  notificationIds?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applicationIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"indexerProxyIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"notificationIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TagResource",
         ts: "export interface TagResource {\n  id?: number;\n  label?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"label\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TaskResource",
         ts: "export interface TaskResource {\n  id?: number;\n  interval?: number;\n  lastDuration?: string;\n  lastExecution?: string;\n  lastStartTime?: string;\n  name?: string | null;\n  nextExecution?: string;\n  taskName?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"interval\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastDuration\":{\"format\":\"date-span\",\"readOnly\":true,\"type\":\"string\"},\"lastExecution\":{\"format\":\"date-time\",\"type\":\"string\"},\"lastStartTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"nextExecution\":{\"format\":\"date-time\",\"type\":\"string\"},\"taskName\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TvSearchParam",
         ts: "export type TvSearchParam = \"q\" | \"season\" | \"ep\" | \"imdbId\" | \"tvdbId\" | \"rId\" | \"tvMazeId\" | \"traktId\" | \"tmdbId\" | \"doubanId\" | \"genre\" | \"year\";",
+        schema: "{\"enum\":[\"q\",\"season\",\"ep\",\"imdbId\",\"tvdbId\",\"rId\",\"tvMazeId\",\"traktId\",\"tmdbId\",\"doubanId\",\"genre\",\"year\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "UiConfigResource",
         ts: "export interface UiConfigResource {\n  calendarWeekColumnHeader?: string | null;\n  enableColorImpairedMode?: boolean;\n  firstDayOfWeek?: number;\n  id?: number;\n  longDateFormat?: string | null;\n  shortDateFormat?: string | null;\n  showRelativeDates?: boolean;\n  theme?: string | null;\n  timeFormat?: string | null;\n  uiLanguage?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"calendarWeekColumnHeader\":{\"nullable\":true,\"type\":\"string\"},\"enableColorImpairedMode\":{\"type\":\"boolean\"},\"firstDayOfWeek\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"longDateFormat\":{\"nullable\":true,\"type\":\"string\"},\"shortDateFormat\":{\"nullable\":true,\"type\":\"string\"},\"showRelativeDates\":{\"type\":\"boolean\"},\"theme\":{\"nullable\":true,\"type\":\"string\"},\"timeFormat\":{\"nullable\":true,\"type\":\"string\"},\"uiLanguage\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UpdateChanges",
         ts: "export interface UpdateChanges {\n  fixed?: string[] | null;\n  new?: string[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"fixed\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"new\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UpdateMechanism",
         ts: "export type UpdateMechanism = \"builtIn\" | \"script\" | \"external\" | \"apt\" | \"docker\";",
+        schema: "{\"enum\":[\"builtIn\",\"script\",\"external\",\"apt\",\"docker\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "UpdateResource",
         ts: "export interface UpdateResource {\n  branch?: string | null;\n  changes?: UpdateChanges;\n  fileName?: string | null;\n  hash?: string | null;\n  id?: number;\n  installable?: boolean;\n  installed?: boolean;\n  installedOn?: string | null;\n  latest?: boolean;\n  releaseDate?: string;\n  url?: string | null;\n  version?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"branch\":{\"nullable\":true,\"type\":\"string\"},\"changes\":{\"$ref\":\"#/components/schemas/UpdateChanges\"},\"fileName\":{\"nullable\":true,\"type\":\"string\"},\"hash\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"installable\":{\"type\":\"boolean\"},\"installed\":{\"type\":\"boolean\"},\"installedOn\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"latest\":{\"type\":\"boolean\"},\"releaseDate\":{\"format\":\"date-time\",\"type\":\"string\"},\"url\":{\"nullable\":true,\"type\":\"string\"},\"version\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UserAgentStatistics",
         ts: "export interface UserAgentStatistics {\n  numberOfGrabs?: number;\n  numberOfQueries?: number;\n  userAgent?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"numberOfGrabs\":{\"format\":\"int32\",\"type\":\"integer\"},\"numberOfQueries\":{\"format\":\"int32\",\"type\":\"integer\"},\"userAgent\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
 ];

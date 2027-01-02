@@ -181,7 +181,10 @@ pub mod testing {
     /// Use this for unit tests that don't need auth.
     pub fn loopback_state() -> AppState {
         AppState {
-            config: McpConfig::default(),
+            config: McpConfig {
+                tool_mode: crate::config::ToolMode::Codemode,
+                ..McpConfig::default()
+            },
             auth_policy: AuthPolicy::LoopbackDev,
             service: stub_service(),
         }
@@ -192,6 +195,7 @@ pub mod testing {
         AppState {
             config: McpConfig {
                 api_token: Some(token.to_string()),
+                tool_mode: crate::config::ToolMode::Codemode,
                 ..McpConfig::default()
             },
             auth_policy: AuthPolicy::Mounted { auth_state: None },

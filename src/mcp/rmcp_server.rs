@@ -159,6 +159,32 @@ impl_result_metadata!(
     rmcp::model::InputRequiredResult,
 );
 
+fn identity(state: &AppState) -> Implementation {
+    Implementation::new(state.config.server_name.clone(), env!("CARGO_PKG_VERSION"))
+        .with_icons(super::icons::server_icons())
+        .with_title("Yarr MCP")
+        .with_description(env!("CARGO_PKG_DESCRIPTION"))
+        .with_website_url(env!("CARGO_PKG_REPOSITORY"))
+}
+
+fn instructions(mode: &crate::config::ToolMode) -> String {
+    use crate::config::ToolMode;
+    let discovery = match mode {
+        ToolMode::Atomic => {
+            "Follow tools/list cursors. Pick the configured instance and use its exact tool schema: instance__action or instance__op__operation. Pass arguments directly, without an action selector."
+        }
+        ToolMode::Flat => {
+            "Select a configured service, then supply its action and only the fields that action accepts."
+        }
+        ToolMode::Codemode => {
+            "Use the yarr tool with a code argument. Search and describe operations in Code Mode before calling them."
+        }
+    };
+    format!(
+        "{discovery} Verify the target and ID before a change. Removing a queue item and deleting files are different actions. Ask before destructive changes. After a timeout, check state before retrying. Never include credentials in output."
+    )
+}
+
 /// SEP-2575 recommends identifying the server on every modern result. Preserve
 /// any result-specific metadata and add only the reserved serverInfo entry for
 /// 2026-07-28 callers; legacy peers keep their historical wire shape.
@@ -171,9 +197,7 @@ fn with_server_info<T: ResultMetadata>(
         .protocol_version()
         .is_some_and(|version| version >= ProtocolVersion::V_2026_07_28);
     if modern {
-        let implementation =
-            Implementation::new(state.config.server_name.clone(), env!("CARGO_PKG_VERSION"))
-                .with_icons(super::icons::server_icons());
+        let implementation = identity(state);
         let value = serde_json::to_value(implementation)
             .expect("MCP Implementation serialization cannot fail");
         result
@@ -256,17 +280,26 @@ impl ServerHandler for YarrRmcpServer {
 
     async fn list_tools(
         &self,
-        _request: Option<PaginatedRequestParams>,
+        request: Option<PaginatedRequestParams>,
         context: RequestContext<RoleServer>,
     ) -> Result<ListToolsResult, ErrorData> {
         require_modern_request_metadata(&context)?;
         require_auth_context(&self.state, &context)?;
-        let tools = rmcp_tool_definitions_for_service(&self.state)?;
+        let (tools, next_cursor) = if self.state.config.tool_mode == crate::config::ToolMode::Atomic
+        {
+            super::atomic::list_page(
+                &self.state,
+                request.as_ref().and_then(|r| r.cursor.as_deref()),
+            )?
+        } else {
+            (rmcp_tool_definitions_for_service(&self.state)?, None)
+        };
         tracing::debug!(tool_count = tools.len(), "MCP tools listed");
         Ok(with_server_info(
             with_cache_hints(
                 ListToolsResult {
                     tools,
+                    next_cursor,
                     ..Default::default()
                 },
                 &context,
@@ -282,9 +315,14 @@ impl ServerHandler for YarrRmcpServer {
         request: CallToolRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
-        let tool_name = request.name.to_string();
+        let mut request = request;
+        let mut tool_name = request.name.to_string();
         require_modern_request_metadata(&context)?;
         let auth = require_auth_context(&self.state, &context)?;
+        if self.state.config.tool_mode == crate::config::ToolMode::Atomic {
+            (tool_name, request.arguments) =
+                super::atomic::normalize(&self.state, &tool_name, request.arguments.take())?;
+        }
         // Tool identity is authoritative. The default `yarr` tool always means
         // write-scoped Code Mode and never accepts a caller-selected `action`.
         // Flat mode accepts only the exact configured tool names it advertises.
@@ -412,6 +450,8 @@ impl ServerHandler for YarrRmcpServer {
         let started = Instant::now();
         tracing::info!(tool = %tool_name, action = %action, "MCP tool execution started");
 
+        let output_schema =
+            super::outputs::schema_for_call(&self.state, &tool_name, &action, &arguments);
         match execute_tool(
             &self.state,
             &tool_name,
@@ -428,8 +468,10 @@ impl ServerHandler for YarrRmcpServer {
                     elapsed_ms = started.elapsed().as_millis(),
                     "MCP tool execution completed"
                 );
-                tool_result_from_json(result)
-                    .map(|result| with_server_info(result, &self.state, &context).into())
+                typed_result_with_meta(result, &output_schema, |response| {
+                    with_server_info(response, &self.state, &context)
+                })
+                .map(Into::into)
             }
             Err(error) if crate::actions::is_validation_error(&error) => {
                 tracing::warn!(
@@ -468,7 +510,9 @@ impl ServerHandler for YarrRmcpServer {
         Ok(with_server_info(
             with_cache_hints(
                 ListResourcesResult {
-                    resources: vec![schema_resource()],
+                    resources: vec![schema_resource(
+                        self.state.config.tool_mode == crate::config::ToolMode::Atomic,
+                    )],
                     ..Default::default()
                 },
                 &context,
@@ -516,7 +560,11 @@ impl ServerHandler for YarrRmcpServer {
                 None,
             ));
         }
-        let schema = tool_definitions();
+        let schema = if self.state.config.tool_mode == crate::config::ToolMode::Atomic {
+            super::atomic::schema_index(&self.state)?
+        } else {
+            Value::Array(tool_definitions().clone())
+        };
         let text = serde_json::to_string_pretty(&schema)
             .map_err(|e| ErrorData::internal_error(format!("serialization error: {e}"), None))?;
         Ok(with_server_info(
@@ -576,13 +624,8 @@ impl ServerHandler for YarrRmcpServer {
                 .enable_prompts()
                 .build(),
         )
-        .with_server_info(
-            Implementation::new(
-                self.state.config.server_name.clone(),
-                env!("CARGO_PKG_VERSION"),
-            )
-            .with_icons(super::icons::server_icons()),
-        )
+        .with_server_info(identity(&self.state))
+        .with_instructions(instructions(&self.state.config.tool_mode))
     }
 }
 

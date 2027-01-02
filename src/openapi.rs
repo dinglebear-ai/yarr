@@ -215,6 +215,8 @@ pub struct TypeDef {
     pub name: &'static str,
     /// The generated TypeScript interface declaration.
     pub ts: &'static str,
+    /// JSON schema of the component, for per-operation MCP schemas.
+    pub schema: &'static str,
 }
 
 /// Whether a kind's API is generated from an OpenAPI spec (vs the doc-based,

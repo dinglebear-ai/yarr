@@ -521,29 +521,36 @@ pub static TYPES: &[TypeDef] = &[
     TypeDef {
         name: "CompatInfo",
         ts: "export interface CompatInfo {\n  Id?: string;\n  ProductName?: string;\n  ServerName?: string;\n  Version?: string;\n}",
+        schema: "{\"properties\":{\"Id\":{\"type\":\"string\"},\"ProductName\":{\"type\":\"string\"},\"ServerName\":{\"type\":\"string\"},\"Version\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Hints",
         ts: "export interface Hints {\n  SearchHints?: unknown[];\n  TotalRecordCount?: number;\n}",
+        schema: "{\"properties\":{\"SearchHints\":{\"items\":{\"type\":\"object\"},\"type\":\"array\"},\"TotalRecordCount\":{\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Item",
         ts: "export interface Item {\n  Id?: string;\n  Name?: string;\n  RunTimeTicks?: number;\n  SeasonId?: string;\n  SeriesId?: string;\n  Type?: string;\n  UserData?: ItemUserData;\n}",
+        schema: "{\"properties\":{\"Id\":{\"type\":\"string\"},\"Name\":{\"type\":\"string\"},\"RunTimeTicks\":{\"format\":\"int64\",\"type\":\"integer\"},\"SeasonId\":{\"type\":\"string\"},\"SeriesId\":{\"type\":\"string\"},\"Type\":{\"type\":\"string\"},\"UserData\":{\"$ref\":\"#/components/schemas/ItemUserData\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ItemCounts",
         ts: "export interface ItemCounts {\n  EpisodeCount?: number;\n  ItemCount?: number;\n  MovieCount?: number;\n  SeriesCount?: number;\n}",
+        schema: "{\"properties\":{\"EpisodeCount\":{\"type\":\"integer\"},\"ItemCount\":{\"type\":\"integer\"},\"MovieCount\":{\"type\":\"integer\"},\"SeriesCount\":{\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ItemPage",
         ts: "export interface ItemPage {\n  Items?: Item[];\n  StartIndex?: number;\n  TotalRecordCount?: number;\n}",
+        schema: "{\"properties\":{\"Items\":{\"items\":{\"$ref\":\"#/components/schemas/Item\"},\"type\":\"array\"},\"StartIndex\":{\"type\":\"integer\"},\"TotalRecordCount\":{\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ItemUserData",
         ts: "export interface ItemUserData {\n  PlaybackPositionTicks?: number;\n  Played?: boolean;\n}",
+        schema: "{\"properties\":{\"PlaybackPositionTicks\":{\"format\":\"int64\",\"type\":\"integer\"},\"Played\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PlaybackSession",
         ts: "export interface PlaybackSession {\n  Client?: string;\n  DeviceName?: string;\n  Id?: string;\n}",
+        schema: "{\"properties\":{\"Client\":{\"type\":\"string\"},\"DeviceName\":{\"type\":\"string\"},\"Id\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
 ];

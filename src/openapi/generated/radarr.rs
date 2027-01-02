@@ -7293,641 +7293,801 @@ pub static TYPES: &[TypeDef] = &[
     TypeDef {
         name: "AddMovieMethod",
         ts: "export type AddMovieMethod = \"manual\" | \"list\" | \"collection\";",
+        schema: "{\"enum\":[\"manual\",\"list\",\"collection\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AddMovieOptions",
         ts: "export interface AddMovieOptions {\n  addMethod?: AddMovieMethod;\n  ignoreEpisodesWithFiles?: boolean;\n  ignoreEpisodesWithoutFiles?: boolean;\n  monitor?: MonitorTypes;\n  searchForMovie?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"addMethod\":{\"$ref\":\"#/components/schemas/AddMovieMethod\"},\"ignoreEpisodesWithFiles\":{\"type\":\"boolean\"},\"ignoreEpisodesWithoutFiles\":{\"type\":\"boolean\"},\"monitor\":{\"$ref\":\"#/components/schemas/MonitorTypes\"},\"searchForMovie\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "AlternativeTitle",
         ts: "export interface AlternativeTitle {\n  cleanTitle?: string | null;\n  id?: number;\n  movieMetadataId?: number;\n  sourceType?: SourceType;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"cleanTitle\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"movieMetadataId\":{\"format\":\"int32\",\"type\":\"integer\"},\"sourceType\":{\"$ref\":\"#/components/schemas/SourceType\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "AlternativeTitleResource",
         ts: "export interface AlternativeTitleResource {\n  cleanTitle?: string | null;\n  id?: number;\n  movieMetadataId?: number;\n  sourceType?: SourceType;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"cleanTitle\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"movieMetadataId\":{\"format\":\"int32\",\"type\":\"integer\"},\"sourceType\":{\"$ref\":\"#/components/schemas/SourceType\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ApiInfoResource",
         ts: "export interface ApiInfoResource {\n  current?: string | null;\n  deprecated?: string[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"current\":{\"nullable\":true,\"type\":\"string\"},\"deprecated\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ApplyTags",
         ts: "export type ApplyTags = \"add\" | \"remove\" | \"replace\";",
+        schema: "{\"enum\":[\"add\",\"remove\",\"replace\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AuthenticationRequiredType",
         ts: "export type AuthenticationRequiredType = \"enabled\" | \"disabledForLocalAddresses\" | \"disabledForLocalhost\";",
+        schema: "{\"enum\":[\"enabled\",\"disabledForLocalAddresses\",\"disabledForLocalhost\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AuthenticationType",
         ts: "export type AuthenticationType = \"none\" | \"basic\" | \"forms\" | \"external\" | \"oidc\";",
+        schema: "{\"enum\":[\"none\",\"basic\",\"forms\",\"external\",\"oidc\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "AutoTaggingResource",
         ts: "export interface AutoTaggingResource {\n  id?: number;\n  name?: string | null;\n  removeTagsAutomatically?: boolean;\n  specifications?: AutoTaggingSpecificationSchema[] | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"removeTagsAutomatically\":{\"type\":\"boolean\"},\"specifications\":{\"items\":{\"$ref\":\"#/components/schemas/AutoTaggingSpecificationSchema\"},\"nullable\":true,\"type\":\"array\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "AutoTaggingSpecificationSchema",
         ts: "export interface AutoTaggingSpecificationSchema {\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  name?: string | null;\n  negate?: boolean;\n  required?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"negate\":{\"type\":\"boolean\"},\"required\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BackupResource",
         ts: "export interface BackupResource {\n  id?: number;\n  name?: string | null;\n  path?: string | null;\n  size?: number;\n  time?: string;\n  type?: BackupType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"},\"time\":{\"format\":\"date-time\",\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/BackupType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BackupRestoreErrorResource",
         ts: "export interface BackupRestoreErrorResource {\n  error?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"error\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BackupRestoreResource",
         ts: "export interface BackupRestoreResource {\n  restartRequired?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"restartRequired\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BackupType",
         ts: "export type BackupType = \"scheduled\" | \"manual\" | \"update\";",
+        schema: "{\"enum\":[\"scheduled\",\"manual\",\"update\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "BlocklistBulkResource",
         ts: "export interface BlocklistBulkResource {\n  ids?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BlocklistResource",
         ts: "export interface BlocklistResource {\n  customFormats?: CustomFormatResource[] | null;\n  date?: string;\n  id?: number;\n  indexer?: string | null;\n  languages?: Language[] | null;\n  message?: string | null;\n  movie?: MovieResource;\n  movieId?: number;\n  protocol?: DownloadProtocol;\n  quality?: QualityModel;\n  sourceTitle?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"date\":{\"format\":\"date-time\",\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexer\":{\"nullable\":true,\"type\":\"string\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"movie\":{\"$ref\":\"#/components/schemas/MovieResource\"},\"movieId\":{\"format\":\"int32\",\"type\":\"integer\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"sourceTitle\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "BlocklistResourcePagingResource",
         ts: "export interface BlocklistResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: BlocklistResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/BlocklistResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CalendarReleaseType",
         ts: "export type CalendarReleaseType = \"cinemaRelease\" | \"digitalRelease\" | \"physicalRelease\";",
+        schema: "{\"enum\":[\"cinemaRelease\",\"digitalRelease\",\"physicalRelease\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CertificateValidationType",
         ts: "export type CertificateValidationType = \"enabled\" | \"disabledForLocalAddresses\" | \"disabled\";",
+        schema: "{\"enum\":[\"enabled\",\"disabledForLocalAddresses\",\"disabled\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CollectionMovieResource",
         ts: "export interface CollectionMovieResource {\n  cleanTitle?: string | null;\n  folder?: string | null;\n  genres?: string[] | null;\n  images?: MediaCover[] | null;\n  imdbId?: string | null;\n  isExcluded?: boolean;\n  isExisting?: boolean;\n  overview?: string | null;\n  ratings?: Ratings;\n  runtime?: number;\n  sortTitle?: string | null;\n  status?: MovieStatusType;\n  title?: string | null;\n  tmdbId?: number;\n  year?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"cleanTitle\":{\"nullable\":true,\"type\":\"string\"},\"folder\":{\"nullable\":true,\"type\":\"string\"},\"genres\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"imdbId\":{\"nullable\":true,\"type\":\"string\"},\"isExcluded\":{\"type\":\"boolean\"},\"isExisting\":{\"type\":\"boolean\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"ratings\":{\"$ref\":\"#/components/schemas/Ratings\"},\"runtime\":{\"format\":\"int32\",\"type\":\"integer\"},\"sortTitle\":{\"nullable\":true,\"type\":\"string\"},\"status\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"year\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CollectionResource",
         ts: "export interface CollectionResource {\n  id?: number;\n  images?: MediaCover[] | null;\n  minimumAvailability?: MovieStatusType;\n  missingMovies?: number;\n  monitored?: boolean;\n  movies?: CollectionMovieResource[] | null;\n  overview?: string | null;\n  qualityProfileId?: number;\n  rootFolderPath?: string | null;\n  searchOnAdd?: boolean;\n  sortTitle?: string | null;\n  tags?: number[] | null;\n  title?: string | null;\n  tmdbId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"minimumAvailability\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"missingMovies\":{\"format\":\"int32\",\"type\":\"integer\"},\"monitored\":{\"type\":\"boolean\"},\"movies\":{\"items\":{\"$ref\":\"#/components/schemas/CollectionMovieResource\"},\"nullable\":true,\"type\":\"array\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"qualityProfileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"searchOnAdd\":{\"type\":\"boolean\"},\"sortTitle\":{\"nullable\":true,\"type\":\"string\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CollectionUpdateResource",
         ts: "export interface CollectionUpdateResource {\n  collectionIds?: number[] | null;\n  minimumAvailability?: MovieStatusType;\n  monitorMovies?: boolean | null;\n  monitored?: boolean | null;\n  qualityProfileId?: number | null;\n  rootFolderPath?: string | null;\n  searchOnAdd?: boolean | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"collectionIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"minimumAvailability\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"monitorMovies\":{\"nullable\":true,\"type\":\"boolean\"},\"monitored\":{\"nullable\":true,\"type\":\"boolean\"},\"qualityProfileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"searchOnAdd\":{\"nullable\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ColonReplacementFormat",
         ts: "export type ColonReplacementFormat = \"delete\" | \"dash\" | \"spaceDash\" | \"spaceDashSpace\" | \"smart\";",
+        schema: "{\"enum\":[\"delete\",\"dash\",\"spaceDash\",\"spaceDashSpace\",\"smart\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Command",
         ts: "export interface Command {\n  clientUserAgent?: string | null;\n  completionMessage?: string | null;\n  isExclusive?: boolean;\n  isLongRunning?: boolean;\n  isTypeExclusive?: boolean;\n  lastExecutionTime?: string | null;\n  lastStartTime?: string | null;\n  name?: string | null;\n  requiresDiskAccess?: boolean;\n  sendUpdatesToClient?: boolean;\n  suppressMessages?: boolean;\n  trigger?: CommandTrigger;\n  updateScheduledTask?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"clientUserAgent\":{\"nullable\":true,\"type\":\"string\"},\"completionMessage\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"isExclusive\":{\"readOnly\":true,\"type\":\"boolean\"},\"isLongRunning\":{\"readOnly\":true,\"type\":\"boolean\"},\"isTypeExclusive\":{\"readOnly\":true,\"type\":\"boolean\"},\"lastExecutionTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"lastStartTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"requiresDiskAccess\":{\"readOnly\":true,\"type\":\"boolean\"},\"sendUpdatesToClient\":{\"type\":\"boolean\"},\"suppressMessages\":{\"type\":\"boolean\"},\"trigger\":{\"$ref\":\"#/components/schemas/CommandTrigger\"},\"updateScheduledTask\":{\"readOnly\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CommandPriority",
         ts: "export type CommandPriority = \"normal\" | \"high\" | \"low\";",
+        schema: "{\"enum\":[\"normal\",\"high\",\"low\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CommandResource",
         ts: "export interface CommandResource {\n  body?: Command;\n  clientUserAgent?: string | null;\n  commandName?: string | null;\n  duration?: string | null;\n  ended?: string | null;\n  exception?: string | null;\n  id?: number;\n  lastExecutionTime?: string | null;\n  message?: string | null;\n  name?: string | null;\n  priority?: CommandPriority;\n  queued?: string;\n  result?: CommandResult;\n  sendUpdatesToClient?: boolean;\n  started?: string | null;\n  stateChangeTime?: string | null;\n  status?: CommandStatus;\n  trigger?: CommandTrigger;\n  updateScheduledTask?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"body\":{\"$ref\":\"#/components/schemas/Command\"},\"clientUserAgent\":{\"nullable\":true,\"type\":\"string\"},\"commandName\":{\"nullable\":true,\"type\":\"string\"},\"duration\":{\"format\":\"date-span\",\"nullable\":true,\"type\":\"string\"},\"ended\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"exception\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastExecutionTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"priority\":{\"$ref\":\"#/components/schemas/CommandPriority\"},\"queued\":{\"format\":\"date-time\",\"type\":\"string\"},\"result\":{\"$ref\":\"#/components/schemas/CommandResult\"},\"sendUpdatesToClient\":{\"type\":\"boolean\"},\"started\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"stateChangeTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"status\":{\"$ref\":\"#/components/schemas/CommandStatus\"},\"trigger\":{\"$ref\":\"#/components/schemas/CommandTrigger\"},\"updateScheduledTask\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CommandResult",
         ts: "export type CommandResult = \"unknown\" | \"successful\" | \"unsuccessful\";",
+        schema: "{\"enum\":[\"unknown\",\"successful\",\"unsuccessful\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CommandStatus",
         ts: "export type CommandStatus = \"queued\" | \"started\" | \"completed\" | \"failed\" | \"aborted\" | \"cancelled\" | \"orphaned\";",
+        schema: "{\"enum\":[\"queued\",\"started\",\"completed\",\"failed\",\"aborted\",\"cancelled\",\"orphaned\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CommandTrigger",
         ts: "export type CommandTrigger = \"unspecified\" | \"manual\" | \"scheduled\";",
+        schema: "{\"enum\":[\"unspecified\",\"manual\",\"scheduled\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CreditResource",
         ts: "export interface CreditResource {\n  character?: string | null;\n  creditTmdbId?: string | null;\n  department?: string | null;\n  id?: number;\n  images?: MediaCover[] | null;\n  job?: string | null;\n  movieMetadataId?: number;\n  order?: number;\n  personName?: string | null;\n  personTmdbId?: number;\n  type?: CreditType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"character\":{\"nullable\":true,\"type\":\"string\"},\"creditTmdbId\":{\"nullable\":true,\"type\":\"string\"},\"department\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"job\":{\"nullable\":true,\"type\":\"string\"},\"movieMetadataId\":{\"format\":\"int32\",\"type\":\"integer\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"personName\":{\"nullable\":true,\"type\":\"string\"},\"personTmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"type\":{\"$ref\":\"#/components/schemas/CreditType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CreditType",
         ts: "export type CreditType = \"cast\" | \"crew\";",
+        schema: "{\"enum\":[\"cast\",\"crew\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "CustomFilterResource",
         ts: "export interface CustomFilterResource {\n  filters?: Record<string, unknown>[] | null;\n  id?: number;\n  label?: string | null;\n  type?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"filters\":{\"items\":{\"additionalProperties\":{},\"type\":\"object\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CustomFormatBulkResource",
         ts: "export interface CustomFormatBulkResource {\n  ids?: number[] | null;\n  includeCustomFormatWhenRenaming?: boolean | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"includeCustomFormatWhenRenaming\":{\"nullable\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CustomFormatResource",
         ts: "export interface CustomFormatResource {\n  id?: number;\n  includeCustomFormatWhenRenaming?: boolean | null;\n  name?: string | null;\n  specifications?: CustomFormatSpecificationSchema[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"includeCustomFormatWhenRenaming\":{\"nullable\":true,\"type\":\"boolean\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"specifications\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatSpecificationSchema\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CustomFormatSpecificationSchema",
         ts: "export interface CustomFormatSpecificationSchema {\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  name?: string | null;\n  negate?: boolean;\n  presets?: CustomFormatSpecificationSchema[] | null;\n  required?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"negate\":{\"type\":\"boolean\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatSpecificationSchema\"},\"nullable\":true,\"type\":\"array\"},\"required\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DatabaseType",
         ts: "export type DatabaseType = \"sqLite\" | \"postgreSQL\";",
+        schema: "{\"enum\":[\"sqLite\",\"postgreSQL\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "DelayProfileResource",
         ts: "export interface DelayProfileResource {\n  bypassIfAboveCustomFormatScore?: boolean;\n  bypassIfHighestQuality?: boolean;\n  enableTorrent?: boolean;\n  enableUsenet?: boolean;\n  id?: number;\n  minimumCustomFormatScore?: number;\n  order?: number;\n  preferredProtocol?: DownloadProtocol;\n  tags?: number[] | null;\n  torrentDelay?: number;\n  usenetDelay?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"bypassIfAboveCustomFormatScore\":{\"type\":\"boolean\"},\"bypassIfHighestQuality\":{\"type\":\"boolean\"},\"enableTorrent\":{\"type\":\"boolean\"},\"enableUsenet\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"minimumCustomFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"preferredProtocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"torrentDelay\":{\"format\":\"int32\",\"type\":\"integer\"},\"usenetDelay\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DiskSpaceResource",
         ts: "export interface DiskSpaceResource {\n  freeSpace?: number;\n  id?: number;\n  label?: string | null;\n  path?: string | null;\n  totalSpace?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"freeSpace\":{\"format\":\"int64\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"totalSpace\":{\"format\":\"int64\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientBulkResource",
         ts: "export interface DownloadClientBulkResource {\n  applyTags?: ApplyTags;\n  enable?: boolean | null;\n  ids?: number[] | null;\n  priority?: number | null;\n  removeCompletedDownloads?: boolean | null;\n  removeFailedDownloads?: boolean | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"enable\":{\"nullable\":true,\"type\":\"boolean\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"removeCompletedDownloads\":{\"nullable\":true,\"type\":\"boolean\"},\"removeFailedDownloads\":{\"nullable\":true,\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientConfigResource",
         ts: "export interface DownloadClientConfigResource {\n  autoRedownloadFailed?: boolean;\n  autoRedownloadFailedFromInteractiveSearch?: boolean;\n  checkForFinishedDownloadInterval?: number;\n  downloadClientWorkingFolders?: string | null;\n  enableCompletedDownloadHandling?: boolean;\n  id?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"autoRedownloadFailed\":{\"type\":\"boolean\"},\"autoRedownloadFailedFromInteractiveSearch\":{\"type\":\"boolean\"},\"checkForFinishedDownloadInterval\":{\"format\":\"int32\",\"type\":\"integer\"},\"downloadClientWorkingFolders\":{\"nullable\":true,\"type\":\"string\"},\"enableCompletedDownloadHandling\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadClientResource",
         ts: "export interface DownloadClientResource {\n  configContract?: string | null;\n  enable?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: DownloadClientResource[] | null;\n  priority?: number;\n  protocol?: DownloadProtocol;\n  removeCompletedDownloads?: boolean;\n  removeFailedDownloads?: boolean;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"enable\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/DownloadClientResource\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"type\":\"integer\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"removeCompletedDownloads\":{\"type\":\"boolean\"},\"removeFailedDownloads\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DownloadProtocol",
         ts: "export type DownloadProtocol = \"unknown\" | \"usenet\" | \"torrent\";",
+        schema: "{\"enum\":[\"unknown\",\"usenet\",\"torrent\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ExtraFileResource",
         ts: "export interface ExtraFileResource {\n  extension?: string | null;\n  id?: number;\n  languageTags?: string[] | null;\n  movieFileId?: number | null;\n  movieId?: number;\n  relativePath?: string | null;\n  title?: string | null;\n  type?: ExtraFileType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"extension\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"languageTags\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"movieFileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"movieId\":{\"format\":\"int32\",\"type\":\"integer\"},\"relativePath\":{\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/ExtraFileType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ExtraFileType",
         ts: "export type ExtraFileType = \"subtitle\" | \"metadata\" | \"other\";",
+        schema: "{\"enum\":[\"subtitle\",\"metadata\",\"other\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Field",
         ts: "export interface Field {\n  advanced?: boolean;\n  helpLink?: string | null;\n  helpText?: string | null;\n  helpTextWarning?: string | null;\n  hidden?: string | null;\n  isFloat?: boolean;\n  label?: string | null;\n  name?: string | null;\n  order?: number;\n  placeholder?: string | null;\n  privacy?: PrivacyLevel;\n  section?: string | null;\n  selectOptions?: SelectOption[] | null;\n  selectOptionsProviderAction?: string | null;\n  type?: string | null;\n  unit?: string | null;\n  value?: unknown;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"advanced\":{\"type\":\"boolean\"},\"helpLink\":{\"nullable\":true,\"type\":\"string\"},\"helpText\":{\"nullable\":true,\"type\":\"string\"},\"helpTextWarning\":{\"nullable\":true,\"type\":\"string\"},\"hidden\":{\"nullable\":true,\"type\":\"string\"},\"isFloat\":{\"type\":\"boolean\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"placeholder\":{\"nullable\":true,\"type\":\"string\"},\"privacy\":{\"$ref\":\"#/components/schemas/PrivacyLevel\"},\"section\":{\"nullable\":true,\"type\":\"string\"},\"selectOptions\":{\"items\":{\"$ref\":\"#/components/schemas/SelectOption\"},\"nullable\":true,\"type\":\"array\"},\"selectOptionsProviderAction\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"nullable\":true,\"type\":\"string\"},\"unit\":{\"nullable\":true,\"type\":\"string\"},\"value\":{}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "FileDateType",
         ts: "export type FileDateType = \"none\" | \"cinemas\" | \"release\";",
+        schema: "{\"enum\":[\"none\",\"cinemas\",\"release\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "FileSystemEntityType",
         ts: "export type FileSystemEntityType = \"parent\" | \"drive\" | \"folder\" | \"file\";",
+        schema: "{\"enum\":[\"parent\",\"drive\",\"folder\",\"file\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "FileSystemMediaFileResource",
         ts: "export interface FileSystemMediaFileResource {\n  name?: string | null;\n  path?: string | null;\n  relativePath?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"relativePath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "FileSystemModel",
         ts: "export interface FileSystemModel {\n  extension?: string | null;\n  lastModified?: string | null;\n  name?: string | null;\n  path?: string | null;\n  size?: number;\n  type?: FileSystemEntityType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"extension\":{\"nullable\":true,\"type\":\"string\"},\"lastModified\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"},\"type\":{\"$ref\":\"#/components/schemas/FileSystemEntityType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "FileSystemResult",
         ts: "export interface FileSystemResult {\n  directories?: FileSystemModel[] | null;\n  files?: FileSystemModel[] | null;\n  parent?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"directories\":{\"items\":{\"$ref\":\"#/components/schemas/FileSystemModel\"},\"nullable\":true,\"type\":\"array\"},\"files\":{\"items\":{\"$ref\":\"#/components/schemas/FileSystemModel\"},\"nullable\":true,\"type\":\"array\"},\"parent\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "FileSystemTypeResource",
         ts: "export interface FileSystemTypeResource {\n  type?: FileSystemEntityType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"type\":{\"$ref\":\"#/components/schemas/FileSystemEntityType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HealthCheckResult",
         ts: "export type HealthCheckResult = \"ok\" | \"notice\" | \"warning\" | \"error\";",
+        schema: "{\"enum\":[\"ok\",\"notice\",\"warning\",\"error\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "HealthResource",
         ts: "export interface HealthResource {\n  id?: number;\n  message?: string | null;\n  source?: string | null;\n  type?: HealthCheckResult;\n  wikiUrl?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"source\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/HealthCheckResult\"},\"wikiUrl\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HistoryResource",
         ts: "export interface HistoryResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  data?: Record<string, string | null> | null;\n  date?: string;\n  downloadId?: string | null;\n  eventType?: MovieHistoryEventType;\n  id?: number;\n  languages?: Language[] | null;\n  movie?: MovieResource;\n  movieId?: number;\n  quality?: QualityModel;\n  qualityCutoffNotMet?: boolean;\n  sourceTitle?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"data\":{\"additionalProperties\":{\"nullable\":true,\"type\":\"string\"},\"nullable\":true,\"type\":\"object\"},\"date\":{\"format\":\"date-time\",\"type\":\"string\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"eventType\":{\"$ref\":\"#/components/schemas/MovieHistoryEventType\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"movie\":{\"$ref\":\"#/components/schemas/MovieResource\"},\"movieId\":{\"format\":\"int32\",\"type\":\"integer\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"qualityCutoffNotMet\":{\"type\":\"boolean\"},\"sourceTitle\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HistoryResourcePagingResource",
         ts: "export interface HistoryResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: HistoryResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/HistoryResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "HostConfigResource",
         ts: "export interface HostConfigResource {\n  allowedHosts?: string | null;\n  analyticsEnabled?: boolean;\n  apiKey?: string | null;\n  applicationUrl?: string | null;\n  authenticationMethod?: AuthenticationType;\n  authenticationRequired?: AuthenticationRequiredType;\n  backupFolder?: string | null;\n  backupInterval?: number;\n  backupRetention?: number;\n  bindAddress?: string | null;\n  branch?: string | null;\n  certificateValidation?: CertificateValidationType;\n  consoleLogLevel?: string | null;\n  enableSsl?: boolean;\n  id?: number;\n  instanceName?: string | null;\n  launchBrowser?: boolean;\n  logLevel?: string | null;\n  logSizeLimit?: number;\n  oidcAuthority?: string | null;\n  oidcClientId?: string | null;\n  oidcClientSecret?: string | null;\n  oidcProviderName?: string | null;\n  oidcScopes?: string | null;\n  oidcUserIdentifier?: string | null;\n  password?: string | null;\n  passwordConfirmation?: string | null;\n  port?: number;\n  proxyBypassFilter?: string | null;\n  proxyBypassLocalAddresses?: boolean;\n  proxyEnabled?: boolean;\n  proxyHostname?: string | null;\n  proxyPassword?: string | null;\n  proxyPort?: number;\n  proxyType?: ProxyType;\n  proxyUsername?: string | null;\n  sslCertPassword?: string | null;\n  sslCertPath?: string | null;\n  sslKeyPath?: string | null;\n  sslPort?: number;\n  trustCgnatIpAddresses?: boolean;\n  trustedNetworks?: string | null;\n  updateAutomatically?: boolean;\n  updateMechanism?: UpdateMechanism;\n  updateScriptPath?: string | null;\n  urlBase?: string | null;\n  username?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"allowedHosts\":{\"nullable\":true,\"type\":\"string\"},\"analyticsEnabled\":{\"type\":\"boolean\"},\"apiKey\":{\"nullable\":true,\"type\":\"string\"},\"applicationUrl\":{\"nullable\":true,\"type\":\"string\"},\"authenticationMethod\":{\"$ref\":\"#/components/schemas/AuthenticationType\"},\"authenticationRequired\":{\"$ref\":\"#/components/schemas/AuthenticationRequiredType\"},\"backupFolder\":{\"nullable\":true,\"type\":\"string\"},\"backupInterval\":{\"format\":\"int32\",\"type\":\"integer\"},\"backupRetention\":{\"format\":\"int32\",\"type\":\"integer\"},\"bindAddress\":{\"nullable\":true,\"type\":\"string\"},\"branch\":{\"nullable\":true,\"type\":\"string\"},\"certificateValidation\":{\"$ref\":\"#/components/schemas/CertificateValidationType\"},\"consoleLogLevel\":{\"nullable\":true,\"type\":\"string\"},\"enableSsl\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"instanceName\":{\"nullable\":true,\"type\":\"string\"},\"launchBrowser\":{\"type\":\"boolean\"},\"logLevel\":{\"nullable\":true,\"type\":\"string\"},\"logSizeLimit\":{\"format\":\"int32\",\"type\":\"integer\"},\"oidcAuthority\":{\"nullable\":true,\"type\":\"string\"},\"oidcClientId\":{\"nullable\":true,\"type\":\"string\"},\"oidcClientSecret\":{\"nullable\":true,\"type\":\"string\"},\"oidcProviderName\":{\"nullable\":true,\"type\":\"string\"},\"oidcScopes\":{\"nullable\":true,\"type\":\"string\"},\"oidcUserIdentifier\":{\"nullable\":true,\"type\":\"string\"},\"password\":{\"nullable\":true,\"type\":\"string\"},\"passwordConfirmation\":{\"nullable\":true,\"type\":\"string\"},\"port\":{\"format\":\"int32\",\"type\":\"integer\"},\"proxyBypassFilter\":{\"nullable\":true,\"type\":\"string\"},\"proxyBypassLocalAddresses\":{\"type\":\"boolean\"},\"proxyEnabled\":{\"type\":\"boolean\"},\"proxyHostname\":{\"nullable\":true,\"type\":\"string\"},\"proxyPassword\":{\"nullable\":true,\"type\":\"string\"},\"proxyPort\":{\"format\":\"int32\",\"type\":\"integer\"},\"proxyType\":{\"$ref\":\"#/components/schemas/ProxyType\"},\"proxyUsername\":{\"nullable\":true,\"type\":\"string\"},\"sslCertPassword\":{\"nullable\":true,\"type\":\"string\"},\"sslCertPath\":{\"nullable\":true,\"type\":\"string\"},\"sslKeyPath\":{\"nullable\":true,\"type\":\"string\"},\"sslPort\":{\"format\":\"int32\",\"type\":\"integer\"},\"trustCgnatIpAddresses\":{\"type\":\"boolean\"},\"trustedNetworks\":{\"nullable\":true,\"type\":\"string\"},\"updateAutomatically\":{\"type\":\"boolean\"},\"updateMechanism\":{\"$ref\":\"#/components/schemas/UpdateMechanism\"},\"updateScriptPath\":{\"nullable\":true,\"type\":\"string\"},\"urlBase\":{\"nullable\":true,\"type\":\"string\"},\"username\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListBulkResource",
         ts: "export interface ImportListBulkResource {\n  applyTags?: ApplyTags;\n  enableAuto?: boolean | null;\n  enabled?: boolean | null;\n  ids?: number[] | null;\n  minimumAvailability?: MovieStatusType;\n  qualityProfileId?: number | null;\n  rootFolderPath?: string | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"enableAuto\":{\"nullable\":true,\"type\":\"boolean\"},\"enabled\":{\"nullable\":true,\"type\":\"boolean\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"minimumAvailability\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"qualityProfileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListConfigResource",
         ts: "export interface ImportListConfigResource {\n  id?: number;\n  listSyncLevel?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"listSyncLevel\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListExclusionBulkResource",
         ts: "export interface ImportListExclusionBulkResource {\n  ids?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListExclusionResource",
         ts: "export interface ImportListExclusionResource {\n  configContract?: string | null;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  movieTitle?: string | null;\n  movieYear?: number;\n  name?: string | null;\n  presets?: ImportListExclusionResource[] | null;\n  tags?: number[] | null;\n  tmdbId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"movieTitle\":{\"nullable\":true,\"type\":\"string\"},\"movieYear\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/ImportListExclusionResource\"},\"nullable\":true,\"type\":\"array\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListExclusionResourcePagingResource",
         ts: "export interface ImportListExclusionResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: ImportListExclusionResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/ImportListExclusionResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListMoviesResource",
         ts: "export interface ImportListMoviesResource {\n  certification?: string | null;\n  collection?: MovieCollection;\n  digitalRelease?: string | null;\n  folder?: string | null;\n  genres?: string[] | null;\n  id?: number;\n  images?: MediaCover[] | null;\n  imdbId?: string | null;\n  inCinemas?: string | null;\n  isExcluded?: boolean;\n  isExisting?: boolean;\n  isPopular?: boolean;\n  isRecommendation?: boolean;\n  isTrending?: boolean;\n  lists?: number[] | null;\n  originalLanguage?: Language;\n  overview?: string | null;\n  physicalRelease?: string | null;\n  popularity?: number;\n  ratings?: Ratings;\n  remotePoster?: string | null;\n  runtime?: number;\n  sortTitle?: string | null;\n  status?: MovieStatusType;\n  studio?: string | null;\n  title?: string | null;\n  tmdbId?: number;\n  website?: string | null;\n  wikidataId?: string | null;\n  year?: number;\n  youTubeTrailerId?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"certification\":{\"nullable\":true,\"type\":\"string\"},\"collection\":{\"$ref\":\"#/components/schemas/MovieCollection\"},\"digitalRelease\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"folder\":{\"nullable\":true,\"type\":\"string\"},\"genres\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"imdbId\":{\"nullable\":true,\"type\":\"string\"},\"inCinemas\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"isExcluded\":{\"type\":\"boolean\"},\"isExisting\":{\"type\":\"boolean\"},\"isPopular\":{\"type\":\"boolean\"},\"isRecommendation\":{\"type\":\"boolean\"},\"isTrending\":{\"type\":\"boolean\"},\"lists\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"originalLanguage\":{\"$ref\":\"#/components/schemas/Language\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"physicalRelease\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"popularity\":{\"format\":\"float\",\"type\":\"number\"},\"ratings\":{\"$ref\":\"#/components/schemas/Ratings\"},\"remotePoster\":{\"nullable\":true,\"type\":\"string\"},\"runtime\":{\"format\":\"int32\",\"type\":\"integer\"},\"sortTitle\":{\"nullable\":true,\"type\":\"string\"},\"status\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"studio\":{\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"website\":{\"nullable\":true,\"type\":\"string\"},\"wikidataId\":{\"nullable\":true,\"type\":\"string\"},\"year\":{\"format\":\"int32\",\"type\":\"integer\"},\"youTubeTrailerId\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListResource",
         ts: "export interface ImportListResource {\n  configContract?: string | null;\n  enableAuto?: boolean;\n  enabled?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  listOrder?: number;\n  listType?: ImportListType;\n  message?: ProviderMessage;\n  minRefreshInterval?: string;\n  minimumAvailability?: MovieStatusType;\n  monitor?: MonitorTypes;\n  name?: string | null;\n  presets?: ImportListResource[] | null;\n  qualityProfileId?: number;\n  rootFolderPath?: string | null;\n  searchOnAdd?: boolean;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"enableAuto\":{\"type\":\"boolean\"},\"enabled\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"listOrder\":{\"format\":\"int32\",\"type\":\"integer\"},\"listType\":{\"$ref\":\"#/components/schemas/ImportListType\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"minRefreshInterval\":{\"format\":\"date-span\",\"type\":\"string\"},\"minimumAvailability\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"monitor\":{\"$ref\":\"#/components/schemas/MonitorTypes\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/ImportListResource\"},\"nullable\":true,\"type\":\"array\"},\"qualityProfileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"searchOnAdd\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ImportListType",
         ts: "export type ImportListType = \"program\" | \"tmdb\" | \"trakt\" | \"plex\" | \"simkl\" | \"other\" | \"advanced\";",
+        schema: "{\"enum\":[\"program\",\"tmdb\",\"trakt\",\"plex\",\"simkl\",\"other\",\"advanced\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ImportRejectionResource",
         ts: "export interface ImportRejectionResource {\n  reason?: string | null;\n  type?: RejectionType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"reason\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/RejectionType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerBulkResource",
         ts: "export interface IndexerBulkResource {\n  applyTags?: ApplyTags;\n  enableAutomaticSearch?: boolean | null;\n  enableInteractiveSearch?: boolean | null;\n  enableRss?: boolean | null;\n  ids?: number[] | null;\n  priority?: number | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"enableAutomaticSearch\":{\"nullable\":true,\"type\":\"boolean\"},\"enableInteractiveSearch\":{\"nullable\":true,\"type\":\"boolean\"},\"enableRss\":{\"nullable\":true,\"type\":\"boolean\"},\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerConfigResource",
         ts: "export interface IndexerConfigResource {\n  allowHardcodedSubs?: boolean;\n  availabilityDelay?: number;\n  id?: number;\n  maximumSize?: number;\n  minimumAge?: number;\n  preferIndexerFlags?: boolean;\n  retention?: number;\n  rssSyncInterval?: number;\n  whitelistedHardcodedSubs?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"allowHardcodedSubs\":{\"type\":\"boolean\"},\"availabilityDelay\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"maximumSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"minimumAge\":{\"format\":\"int32\",\"type\":\"integer\"},\"preferIndexerFlags\":{\"type\":\"boolean\"},\"retention\":{\"format\":\"int32\",\"type\":\"integer\"},\"rssSyncInterval\":{\"format\":\"int32\",\"type\":\"integer\"},\"whitelistedHardcodedSubs\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerFlagResource",
         ts: "export interface IndexerFlagResource {\n  id?: number;\n  name?: string | null;\n  nameLower?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"nameLower\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IndexerResource",
         ts: "export interface IndexerResource {\n  configContract?: string | null;\n  downloadClientId?: number;\n  enableAutomaticSearch?: boolean;\n  enableInteractiveSearch?: boolean;\n  enableRss?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: IndexerResource[] | null;\n  priority?: number;\n  protocol?: DownloadProtocol;\n  supportsRss?: boolean;\n  supportsSearch?: boolean;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"downloadClientId\":{\"format\":\"int32\",\"type\":\"integer\"},\"enableAutomaticSearch\":{\"type\":\"boolean\"},\"enableInteractiveSearch\":{\"type\":\"boolean\"},\"enableRss\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/IndexerResource\"},\"nullable\":true,\"type\":\"array\"},\"priority\":{\"format\":\"int32\",\"type\":\"integer\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"supportsRss\":{\"type\":\"boolean\"},\"supportsSearch\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Language",
         ts: "export interface Language {\n  id?: number;\n  name?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LanguageResource",
         ts: "export interface LanguageResource {\n  id?: number;\n  name?: string | null;\n  nameLower?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"nameLower\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LocalizationLanguageResource",
         ts: "export interface LocalizationLanguageResource {\n  identifier?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"identifier\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogFileResource",
         ts: "export interface LogFileResource {\n  contentsUrl?: string | null;\n  downloadUrl?: string | null;\n  filename?: string | null;\n  id?: number;\n  lastWriteTime?: string;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"contentsUrl\":{\"nullable\":true,\"type\":\"string\"},\"downloadUrl\":{\"nullable\":true,\"type\":\"string\"},\"filename\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastWriteTime\":{\"format\":\"date-time\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogResource",
         ts: "export interface LogResource {\n  exception?: string | null;\n  exceptionType?: string | null;\n  id?: number;\n  level?: string | null;\n  logger?: string | null;\n  message?: string | null;\n  method?: string | null;\n  time?: string;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"exception\":{\"nullable\":true,\"type\":\"string\"},\"exceptionType\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"level\":{\"nullable\":true,\"type\":\"string\"},\"logger\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"nullable\":true,\"type\":\"string\"},\"method\":{\"nullable\":true,\"type\":\"string\"},\"time\":{\"format\":\"date-time\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "LogResourcePagingResource",
         ts: "export interface LogResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: LogResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/LogResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ManualImportReprocessResource",
         ts: "export interface ManualImportReprocessResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  downloadId?: string | null;\n  id?: number;\n  indexerFlags?: number;\n  languages?: Language[] | null;\n  movie?: MovieResource;\n  movieId?: number;\n  path?: string | null;\n  quality?: QualityModel;\n  rejections?: ImportRejectionResource[] | null;\n  releaseGroup?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerFlags\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"movie\":{\"$ref\":\"#/components/schemas/MovieResource\"},\"movieId\":{\"format\":\"int32\",\"type\":\"integer\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"rejections\":{\"items\":{\"$ref\":\"#/components/schemas/ImportRejectionResource\"},\"nullable\":true,\"type\":\"array\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ManualImportResource",
         ts: "export interface ManualImportResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  downloadId?: string | null;\n  folderName?: string | null;\n  id?: number;\n  indexerFlags?: number;\n  languages?: Language[] | null;\n  movie?: MovieResource;\n  movieFileId?: number | null;\n  name?: string | null;\n  path?: string | null;\n  quality?: QualityModel;\n  qualityWeight?: number;\n  rejections?: ImportRejectionResource[] | null;\n  relativePath?: string | null;\n  releaseGroup?: string | null;\n  size?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"folderName\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerFlags\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"movie\":{\"$ref\":\"#/components/schemas/MovieResource\"},\"movieFileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"qualityWeight\":{\"format\":\"int32\",\"type\":\"integer\"},\"rejections\":{\"items\":{\"$ref\":\"#/components/schemas/ImportRejectionResource\"},\"nullable\":true,\"type\":\"array\"},\"relativePath\":{\"nullable\":true,\"type\":\"string\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaCover",
         ts: "export interface MediaCover {\n  coverType?: MediaCoverTypes;\n  remoteUrl?: string | null;\n  url?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"coverType\":{\"$ref\":\"#/components/schemas/MediaCoverTypes\"},\"remoteUrl\":{\"nullable\":true,\"type\":\"string\"},\"url\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaCoverTypes",
         ts: "export type MediaCoverTypes = \"unknown\" | \"poster\" | \"banner\" | \"fanart\" | \"screenshot\" | \"headshot\" | \"clearlogo\";",
+        schema: "{\"enum\":[\"unknown\",\"poster\",\"banner\",\"fanart\",\"screenshot\",\"headshot\",\"clearlogo\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MediaInfoAudioStreamResource",
         ts: "export interface MediaInfoAudioStreamResource {\n  bitrate?: number;\n  channelPositions?: string | null;\n  channels?: number;\n  codec?: string | null;\n  language?: string | null;\n  profile?: string | null;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"bitrate\":{\"format\":\"int64\",\"type\":\"integer\"},\"channelPositions\":{\"nullable\":true,\"type\":\"string\"},\"channels\":{\"format\":\"double\",\"type\":\"number\"},\"codec\":{\"nullable\":true,\"type\":\"string\"},\"language\":{\"nullable\":true,\"type\":\"string\"},\"profile\":{\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaInfoResource",
         ts: "export interface MediaInfoResource {\n  audioBitrate?: number;\n  audioChannels?: number;\n  audioCodec?: string | null;\n  audioLanguages?: string | null;\n  audioStreamCount?: number;\n  audioStreams?: MediaInfoAudioStreamResource[] | null;\n  id?: number;\n  resolution?: string | null;\n  runTime?: string | null;\n  scanType?: string | null;\n  subtitleStreams?: MediaInfoSubtitleStreamResource[] | null;\n  subtitles?: string | null;\n  videoBitDepth?: number;\n  videoBitrate?: number;\n  videoCodec?: string | null;\n  videoDynamicRange?: string | null;\n  videoDynamicRangeType?: string | null;\n  videoFps?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"audioBitrate\":{\"deprecated\":true,\"format\":\"int64\",\"type\":\"integer\"},\"audioChannels\":{\"deprecated\":true,\"format\":\"double\",\"type\":\"number\"},\"audioCodec\":{\"deprecated\":true,\"nullable\":true,\"type\":\"string\"},\"audioLanguages\":{\"deprecated\":true,\"nullable\":true,\"type\":\"string\"},\"audioStreamCount\":{\"deprecated\":true,\"format\":\"int32\",\"type\":\"integer\"},\"audioStreams\":{\"items\":{\"$ref\":\"#/components/schemas/MediaInfoAudioStreamResource\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"resolution\":{\"nullable\":true,\"type\":\"string\"},\"runTime\":{\"nullable\":true,\"type\":\"string\"},\"scanType\":{\"nullable\":true,\"type\":\"string\"},\"subtitleStreams\":{\"items\":{\"$ref\":\"#/components/schemas/MediaInfoSubtitleStreamResource\"},\"nullable\":true,\"type\":\"array\"},\"subtitles\":{\"deprecated\":true,\"nullable\":true,\"type\":\"string\"},\"videoBitDepth\":{\"format\":\"int32\",\"type\":\"integer\"},\"videoBitrate\":{\"format\":\"int64\",\"type\":\"integer\"},\"videoCodec\":{\"nullable\":true,\"type\":\"string\"},\"videoDynamicRange\":{\"nullable\":true,\"type\":\"string\"},\"videoDynamicRangeType\":{\"nullable\":true,\"type\":\"string\"},\"videoFps\":{\"format\":\"double\",\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaInfoSubtitleStreamResource",
         ts: "export interface MediaInfoSubtitleStreamResource {\n  forced?: boolean | null;\n  format?: string | null;\n  hearingImpaired?: boolean | null;\n  language?: string | null;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"forced\":{\"nullable\":true,\"type\":\"boolean\"},\"format\":{\"nullable\":true,\"type\":\"string\"},\"hearingImpaired\":{\"nullable\":true,\"type\":\"boolean\"},\"language\":{\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaManagementConfigResource",
         ts: "export interface MediaManagementConfigResource {\n  autoRenameFolders?: boolean;\n  autoUnmonitorPreviouslyDownloadedMovies?: boolean;\n  chmodFolder?: string | null;\n  chownGroup?: string | null;\n  copyUsingHardlinks?: boolean;\n  createEmptyMovieFolders?: boolean;\n  deleteEmptyFolders?: boolean;\n  downloadPropersAndRepacks?: ProperDownloadTypes;\n  enableMediaInfo?: boolean;\n  extraFileExtensions?: string | null;\n  fileDate?: FileDateType;\n  id?: number;\n  importExtraFiles?: boolean;\n  minimumFreeSpaceWhenImporting?: number;\n  pathsDefaultStatic?: boolean;\n  recycleBin?: string | null;\n  recycleBinCleanupDays?: number;\n  rescanAfterRefresh?: RescanAfterRefreshType;\n  scriptImportPath?: string | null;\n  setPermissionsLinux?: boolean;\n  skipFreeSpaceCheckWhenImporting?: boolean;\n  useScriptImport?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"autoRenameFolders\":{\"type\":\"boolean\"},\"autoUnmonitorPreviouslyDownloadedMovies\":{\"type\":\"boolean\"},\"chmodFolder\":{\"nullable\":true,\"type\":\"string\"},\"chownGroup\":{\"nullable\":true,\"type\":\"string\"},\"copyUsingHardlinks\":{\"type\":\"boolean\"},\"createEmptyMovieFolders\":{\"type\":\"boolean\"},\"deleteEmptyFolders\":{\"type\":\"boolean\"},\"downloadPropersAndRepacks\":{\"$ref\":\"#/components/schemas/ProperDownloadTypes\"},\"enableMediaInfo\":{\"type\":\"boolean\"},\"extraFileExtensions\":{\"nullable\":true,\"type\":\"string\"},\"fileDate\":{\"$ref\":\"#/components/schemas/FileDateType\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"importExtraFiles\":{\"type\":\"boolean\"},\"minimumFreeSpaceWhenImporting\":{\"format\":\"int32\",\"type\":\"integer\"},\"pathsDefaultStatic\":{\"type\":\"boolean\"},\"recycleBin\":{\"nullable\":true,\"type\":\"string\"},\"recycleBinCleanupDays\":{\"format\":\"int32\",\"type\":\"integer\"},\"rescanAfterRefresh\":{\"$ref\":\"#/components/schemas/RescanAfterRefreshType\"},\"scriptImportPath\":{\"nullable\":true,\"type\":\"string\"},\"setPermissionsLinux\":{\"type\":\"boolean\"},\"skipFreeSpaceCheckWhenImporting\":{\"type\":\"boolean\"},\"useScriptImport\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MetadataConfigResource",
         ts: "export interface MetadataConfigResource {\n  certificationCountry?: TMDbCountryCode;\n  id?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"certificationCountry\":{\"$ref\":\"#/components/schemas/TMDbCountryCode\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MetadataResource",
         ts: "export interface MetadataResource {\n  configContract?: string | null;\n  enable?: boolean;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  infoLink?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  presets?: MetadataResource[] | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"enable\":{\"type\":\"boolean\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/MetadataResource\"},\"nullable\":true,\"type\":\"array\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Modifier",
         ts: "export type Modifier = \"none\" | \"regional\" | \"screener\" | \"rawhd\" | \"brdisk\" | \"remux\";",
+        schema: "{\"enum\":[\"none\",\"regional\",\"screener\",\"rawhd\",\"brdisk\",\"remux\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MonitorTypes",
         ts: "export type MonitorTypes = \"movieOnly\" | \"movieAndCollection\" | \"none\";",
+        schema: "{\"enum\":[\"movieOnly\",\"movieAndCollection\",\"none\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MovieCollection",
         ts: "export interface MovieCollection {\n  added?: string;\n  cleanTitle?: string | null;\n  id?: number;\n  images?: MediaCover[] | null;\n  lastInfoSync?: string | null;\n  minimumAvailability?: MovieStatusType;\n  monitored?: boolean;\n  movies?: MovieMetadata[] | null;\n  overview?: string | null;\n  qualityProfileId?: number;\n  rootFolderPath?: string | null;\n  searchOnAdd?: boolean;\n  sortTitle?: string | null;\n  tags?: number[] | null;\n  title?: string | null;\n  tmdbId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"added\":{\"format\":\"date-time\",\"type\":\"string\"},\"cleanTitle\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"lastInfoSync\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"minimumAvailability\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"monitored\":{\"type\":\"boolean\"},\"movies\":{\"items\":{\"$ref\":\"#/components/schemas/MovieMetadata\"},\"nullable\":true,\"type\":\"array\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"qualityProfileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"searchOnAdd\":{\"type\":\"boolean\"},\"sortTitle\":{\"nullable\":true,\"type\":\"string\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieCollectionResource",
         ts: "export interface MovieCollectionResource {\n  title?: string | null;\n  tmdbId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieEditorResource",
         ts: "export interface MovieEditorResource {\n  addImportExclusion?: boolean;\n  applyTags?: ApplyTags;\n  deleteFiles?: boolean;\n  minimumAvailability?: MovieStatusType;\n  monitored?: boolean | null;\n  moveFiles?: boolean;\n  movieIds?: number[] | null;\n  qualityProfileId?: number | null;\n  rootFolderPath?: string | null;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"addImportExclusion\":{\"type\":\"boolean\"},\"applyTags\":{\"$ref\":\"#/components/schemas/ApplyTags\"},\"deleteFiles\":{\"type\":\"boolean\"},\"minimumAvailability\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"monitored\":{\"nullable\":true,\"type\":\"boolean\"},\"moveFiles\":{\"type\":\"boolean\"},\"movieIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"qualityProfileId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieFileListResource",
         ts: "export interface MovieFileListResource {\n  edition?: string | null;\n  indexerFlags?: number | null;\n  languages?: Language[] | null;\n  movieFileIds?: number[] | null;\n  quality?: QualityModel;\n  releaseGroup?: string | null;\n  sceneName?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"edition\":{\"nullable\":true,\"type\":\"string\"},\"indexerFlags\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"movieFileIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"sceneName\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieFileResource",
         ts: "export interface MovieFileResource {\n  customFormatScore?: number | null;\n  customFormats?: CustomFormatResource[] | null;\n  dateAdded?: string;\n  edition?: string | null;\n  id?: number;\n  indexerFlags?: number | null;\n  languages?: Language[] | null;\n  mediaInfo?: MediaInfoResource;\n  movieId?: number;\n  originalFilePath?: string | null;\n  path?: string | null;\n  quality?: QualityModel;\n  qualityCutoffNotMet?: boolean;\n  relativePath?: string | null;\n  releaseGroup?: string | null;\n  sceneName?: string | null;\n  size?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"dateAdded\":{\"format\":\"date-time\",\"type\":\"string\"},\"edition\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexerFlags\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"mediaInfo\":{\"$ref\":\"#/components/schemas/MediaInfoResource\"},\"movieId\":{\"format\":\"int32\",\"type\":\"integer\"},\"originalFilePath\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"qualityCutoffNotMet\":{\"type\":\"boolean\"},\"relativePath\":{\"nullable\":true,\"type\":\"string\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"sceneName\":{\"nullable\":true,\"type\":\"string\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieFolderResource",
         ts: "export interface MovieFolderResource {\n  folder?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"folder\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieHistoryEventType",
         ts: "export type MovieHistoryEventType = \"unknown\" | \"grabbed\" | \"downloadFolderImported\" | \"downloadFailed\" | \"movieFileDeleted\" | \"movieFolderImported\" | \"movieFileRenamed\" | \"downloadIgnored\";",
+        schema: "{\"enum\":[\"unknown\",\"grabbed\",\"downloadFolderImported\",\"downloadFailed\",\"movieFileDeleted\",\"movieFolderImported\",\"movieFileRenamed\",\"downloadIgnored\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MovieMetadata",
         ts: "export interface MovieMetadata {\n  alternativeTitles?: AlternativeTitle[] | null;\n  certification?: string | null;\n  cleanOriginalTitle?: string | null;\n  cleanTitle?: string | null;\n  collectionTitle?: string | null;\n  collectionTmdbId?: number;\n  digitalRelease?: string | null;\n  genres?: string[] | null;\n  id?: number;\n  images?: MediaCover[] | null;\n  imdbId?: string | null;\n  inCinemas?: string | null;\n  isRecentMovie?: boolean;\n  keywords?: string[] | null;\n  lastInfoSync?: string | null;\n  originalLanguage?: Language;\n  originalTitle?: string | null;\n  overview?: string | null;\n  physicalRelease?: string | null;\n  popularity?: number;\n  ratings?: Ratings;\n  recommendations?: number[] | null;\n  runtime?: number;\n  secondaryYear?: number | null;\n  sortTitle?: string | null;\n  status?: MovieStatusType;\n  studio?: string | null;\n  title?: string | null;\n  tmdbId?: number;\n  translations?: MovieTranslation[] | null;\n  website?: string | null;\n  wikidataId?: string | null;\n  year?: number;\n  youTubeTrailerId?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"alternativeTitles\":{\"items\":{\"$ref\":\"#/components/schemas/AlternativeTitle\"},\"nullable\":true,\"type\":\"array\"},\"certification\":{\"nullable\":true,\"type\":\"string\"},\"cleanOriginalTitle\":{\"nullable\":true,\"type\":\"string\"},\"cleanTitle\":{\"nullable\":true,\"type\":\"string\"},\"collectionTitle\":{\"nullable\":true,\"type\":\"string\"},\"collectionTmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"digitalRelease\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"genres\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"imdbId\":{\"nullable\":true,\"type\":\"string\"},\"inCinemas\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"isRecentMovie\":{\"readOnly\":true,\"type\":\"boolean\"},\"keywords\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"lastInfoSync\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"originalLanguage\":{\"$ref\":\"#/components/schemas/Language\"},\"originalTitle\":{\"nullable\":true,\"type\":\"string\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"physicalRelease\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"popularity\":{\"format\":\"float\",\"type\":\"number\"},\"ratings\":{\"$ref\":\"#/components/schemas/Ratings\"},\"recommendations\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"runtime\":{\"format\":\"int32\",\"type\":\"integer\"},\"secondaryYear\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"sortTitle\":{\"nullable\":true,\"type\":\"string\"},\"status\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"studio\":{\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"translations\":{\"items\":{\"$ref\":\"#/components/schemas/MovieTranslation\"},\"nullable\":true,\"type\":\"array\"},\"website\":{\"nullable\":true,\"type\":\"string\"},\"wikidataId\":{\"nullable\":true,\"type\":\"string\"},\"year\":{\"format\":\"int32\",\"type\":\"integer\"},\"youTubeTrailerId\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieResource",
         ts: "export interface MovieResource {\n  addOptions?: AddMovieOptions;\n  added?: string;\n  alternateTitles?: AlternativeTitleResource[] | null;\n  certification?: string | null;\n  cleanTitle?: string | null;\n  collection?: MovieCollectionResource;\n  digitalRelease?: string | null;\n  folder?: string | null;\n  folderName?: string | null;\n  genres?: string[] | null;\n  hasFile?: boolean | null;\n  id?: number;\n  images?: MediaCover[] | null;\n  imdbId?: string | null;\n  inCinemas?: string | null;\n  isAvailable?: boolean;\n  keywords?: string[] | null;\n  lastSearchTime?: string | null;\n  minimumAvailability?: MovieStatusType;\n  monitored?: boolean;\n  movieFile?: MovieFileResource;\n  movieFileId?: number;\n  originalLanguage?: Language;\n  originalTitle?: string | null;\n  overview?: string | null;\n  path?: string | null;\n  physicalRelease?: string | null;\n  physicalReleaseNote?: string | null;\n  popularity?: number;\n  qualityProfileId?: number;\n  ratings?: Ratings;\n  releaseDate?: string | null;\n  remotePoster?: string | null;\n  rootFolderPath?: string | null;\n  runtime?: number;\n  secondaryYear?: number | null;\n  secondaryYearSourceId?: number;\n  sizeOnDisk?: number | null;\n  sortTitle?: string | null;\n  statistics?: MovieStatisticsResource;\n  status?: MovieStatusType;\n  studio?: string | null;\n  tags?: number[] | null;\n  title?: string | null;\n  titleSlug?: string | null;\n  tmdbId?: number;\n  website?: string | null;\n  wikidataId?: string | null;\n  year?: number;\n  youTubeTrailerId?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"addOptions\":{\"$ref\":\"#/components/schemas/AddMovieOptions\"},\"added\":{\"format\":\"date-time\",\"type\":\"string\"},\"alternateTitles\":{\"items\":{\"$ref\":\"#/components/schemas/AlternativeTitleResource\"},\"nullable\":true,\"type\":\"array\"},\"certification\":{\"nullable\":true,\"type\":\"string\"},\"cleanTitle\":{\"nullable\":true,\"type\":\"string\"},\"collection\":{\"$ref\":\"#/components/schemas/MovieCollectionResource\"},\"digitalRelease\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"folder\":{\"nullable\":true,\"type\":\"string\"},\"folderName\":{\"nullable\":true,\"type\":\"string\"},\"genres\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"hasFile\":{\"nullable\":true,\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"images\":{\"items\":{\"$ref\":\"#/components/schemas/MediaCover\"},\"nullable\":true,\"type\":\"array\"},\"imdbId\":{\"nullable\":true,\"type\":\"string\"},\"inCinemas\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"isAvailable\":{\"type\":\"boolean\"},\"keywords\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"lastSearchTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"minimumAvailability\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"monitored\":{\"type\":\"boolean\"},\"movieFile\":{\"$ref\":\"#/components/schemas/MovieFileResource\"},\"movieFileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"originalLanguage\":{\"$ref\":\"#/components/schemas/Language\"},\"originalTitle\":{\"nullable\":true,\"type\":\"string\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"physicalRelease\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"physicalReleaseNote\":{\"nullable\":true,\"type\":\"string\"},\"popularity\":{\"format\":\"float\",\"type\":\"number\"},\"qualityProfileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"ratings\":{\"$ref\":\"#/components/schemas/Ratings\"},\"releaseDate\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"remotePoster\":{\"nullable\":true,\"type\":\"string\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"runtime\":{\"format\":\"int32\",\"type\":\"integer\"},\"secondaryYear\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"secondaryYearSourceId\":{\"format\":\"int32\",\"type\":\"integer\"},\"sizeOnDisk\":{\"format\":\"int64\",\"nullable\":true,\"type\":\"integer\"},\"sortTitle\":{\"nullable\":true,\"type\":\"string\"},\"statistics\":{\"$ref\":\"#/components/schemas/MovieStatisticsResource\"},\"status\":{\"$ref\":\"#/components/schemas/MovieStatusType\"},\"studio\":{\"nullable\":true,\"type\":\"string\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"title\":{\"nullable\":true,\"type\":\"string\"},\"titleSlug\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"website\":{\"nullable\":true,\"type\":\"string\"},\"wikidataId\":{\"nullable\":true,\"type\":\"string\"},\"year\":{\"format\":\"int32\",\"type\":\"integer\"},\"youTubeTrailerId\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieResourcePagingResource",
         ts: "export interface MovieResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: MovieResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/MovieResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieRuntimeFormatType",
         ts: "export type MovieRuntimeFormatType = \"hoursMinutes\" | \"minutes\";",
+        schema: "{\"enum\":[\"hoursMinutes\",\"minutes\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MovieStatisticsResource",
         ts: "export interface MovieStatisticsResource {\n  movieFileCount?: number;\n  movieFileQualities?: Quality[] | null;\n  releaseGroups?: string[] | null;\n  sizeOnDisk?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"movieFileCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"movieFileQualities\":{\"items\":{\"$ref\":\"#/components/schemas/Quality\"},\"nullable\":true,\"type\":\"array\"},\"releaseGroups\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"sizeOnDisk\":{\"format\":\"int64\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieStatusType",
         ts: "export type MovieStatusType = \"tba\" | \"announced\" | \"inCinemas\" | \"released\" | \"deleted\";",
+        schema: "{\"enum\":[\"tba\",\"announced\",\"inCinemas\",\"released\",\"deleted\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "MovieTranslation",
         ts: "export interface MovieTranslation {\n  cleanTitle?: string | null;\n  id?: number;\n  language?: Language;\n  movieMetadataId?: number;\n  overview?: string | null;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"cleanTitle\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"language\":{\"$ref\":\"#/components/schemas/Language\"},\"movieMetadataId\":{\"format\":\"int32\",\"type\":\"integer\"},\"overview\":{\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NamingConfigResource",
         ts: "export interface NamingConfigResource {\n  colonReplacementFormat?: ColonReplacementFormat;\n  id?: number;\n  movieFolderFormat?: string | null;\n  renameMovies?: boolean;\n  replaceIllegalCharacters?: boolean;\n  standardMovieFormat?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"colonReplacementFormat\":{\"$ref\":\"#/components/schemas/ColonReplacementFormat\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"movieFolderFormat\":{\"nullable\":true,\"type\":\"string\"},\"renameMovies\":{\"type\":\"boolean\"},\"replaceIllegalCharacters\":{\"type\":\"boolean\"},\"standardMovieFormat\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NamingExampleResource",
         ts: "export interface NamingExampleResource {\n  movieExample?: string | null;\n  movieFolderExample?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"movieExample\":{\"nullable\":true,\"type\":\"string\"},\"movieFolderExample\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NotificationResource",
         ts: "export interface NotificationResource {\n  configContract?: string | null;\n  fields?: Field[] | null;\n  id?: number;\n  implementation?: string | null;\n  implementationName?: string | null;\n  includeHealthWarnings?: boolean;\n  infoLink?: string | null;\n  link?: string | null;\n  message?: ProviderMessage;\n  name?: string | null;\n  onApplicationUpdate?: boolean;\n  onDownload?: boolean;\n  onGrab?: boolean;\n  onHealthIssue?: boolean;\n  onHealthRestored?: boolean;\n  onManualInteractionRequired?: boolean;\n  onMovieAdded?: boolean;\n  onMovieDelete?: boolean;\n  onMovieFileDelete?: boolean;\n  onMovieFileDeleteForUpgrade?: boolean;\n  onRename?: boolean;\n  onUpgrade?: boolean;\n  presets?: NotificationResource[] | null;\n  supportsOnApplicationUpdate?: boolean;\n  supportsOnDownload?: boolean;\n  supportsOnGrab?: boolean;\n  supportsOnHealthIssue?: boolean;\n  supportsOnHealthRestored?: boolean;\n  supportsOnManualInteractionRequired?: boolean;\n  supportsOnMovieAdded?: boolean;\n  supportsOnMovieDelete?: boolean;\n  supportsOnMovieFileDelete?: boolean;\n  supportsOnMovieFileDeleteForUpgrade?: boolean;\n  supportsOnRename?: boolean;\n  supportsOnUpgrade?: boolean;\n  tags?: number[] | null;\n  testCommand?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"configContract\":{\"nullable\":true,\"type\":\"string\"},\"fields\":{\"items\":{\"$ref\":\"#/components/schemas/Field\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"implementation\":{\"nullable\":true,\"type\":\"string\"},\"implementationName\":{\"nullable\":true,\"type\":\"string\"},\"includeHealthWarnings\":{\"type\":\"boolean\"},\"infoLink\":{\"nullable\":true,\"type\":\"string\"},\"link\":{\"nullable\":true,\"type\":\"string\"},\"message\":{\"$ref\":\"#/components/schemas/ProviderMessage\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"onApplicationUpdate\":{\"type\":\"boolean\"},\"onDownload\":{\"type\":\"boolean\"},\"onGrab\":{\"type\":\"boolean\"},\"onHealthIssue\":{\"type\":\"boolean\"},\"onHealthRestored\":{\"type\":\"boolean\"},\"onManualInteractionRequired\":{\"type\":\"boolean\"},\"onMovieAdded\":{\"type\":\"boolean\"},\"onMovieDelete\":{\"type\":\"boolean\"},\"onMovieFileDelete\":{\"type\":\"boolean\"},\"onMovieFileDeleteForUpgrade\":{\"type\":\"boolean\"},\"onRename\":{\"type\":\"boolean\"},\"onUpgrade\":{\"type\":\"boolean\"},\"presets\":{\"items\":{\"$ref\":\"#/components/schemas/NotificationResource\"},\"nullable\":true,\"type\":\"array\"},\"supportsOnApplicationUpdate\":{\"type\":\"boolean\"},\"supportsOnDownload\":{\"type\":\"boolean\"},\"supportsOnGrab\":{\"type\":\"boolean\"},\"supportsOnHealthIssue\":{\"type\":\"boolean\"},\"supportsOnHealthRestored\":{\"type\":\"boolean\"},\"supportsOnManualInteractionRequired\":{\"type\":\"boolean\"},\"supportsOnMovieAdded\":{\"type\":\"boolean\"},\"supportsOnMovieDelete\":{\"type\":\"boolean\"},\"supportsOnMovieFileDelete\":{\"type\":\"boolean\"},\"supportsOnMovieFileDeleteForUpgrade\":{\"type\":\"boolean\"},\"supportsOnRename\":{\"type\":\"boolean\"},\"supportsOnUpgrade\":{\"type\":\"boolean\"},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true},\"testCommand\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ParseResource",
         ts: "export interface ParseResource {\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  id?: number;\n  languages?: Language[] | null;\n  movie?: MovieResource;\n  parsedMovieInfo?: ParsedMovieInfo;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"movie\":{\"$ref\":\"#/components/schemas/MovieResource\"},\"parsedMovieInfo\":{\"$ref\":\"#/components/schemas/ParsedMovieInfo\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ParsedMovieInfo",
         ts: "export interface ParsedMovieInfo {\n  edition?: string | null;\n  hardcodedSubs?: string | null;\n  imdbId?: string | null;\n  languages?: Language[] | null;\n  movieTitle?: string | null;\n  movieTitles?: string[] | null;\n  originalTitle?: string | null;\n  primaryMovieTitle?: string | null;\n  quality?: QualityModel;\n  releaseGroup?: string | null;\n  releaseHash?: string | null;\n  releaseTitle?: string | null;\n  simpleReleaseTitle?: string | null;\n  tmdbId?: number;\n  year?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"edition\":{\"nullable\":true,\"type\":\"string\"},\"hardcodedSubs\":{\"nullable\":true,\"type\":\"string\"},\"imdbId\":{\"nullable\":true,\"type\":\"string\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"movieTitle\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"movieTitles\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"originalTitle\":{\"nullable\":true,\"type\":\"string\"},\"primaryMovieTitle\":{\"nullable\":true,\"readOnly\":true,\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"releaseHash\":{\"nullable\":true,\"type\":\"string\"},\"releaseTitle\":{\"nullable\":true,\"type\":\"string\"},\"simpleReleaseTitle\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"year\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PingResource",
         ts: "export interface PingResource {\n  status?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"status\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PrivacyLevel",
         ts: "export type PrivacyLevel = \"normal\" | \"password\" | \"apiKey\" | \"userName\";",
+        schema: "{\"enum\":[\"normal\",\"password\",\"apiKey\",\"userName\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ProblemDetails",
         ts: "export interface ProblemDetails {\n  detail?: string | null;\n  instance?: string | null;\n  status?: number | null;\n  title?: string | null;\n  type?: string | null;\n  [key: string]: unknown;\n}",
+        schema: "{\"additionalProperties\":{},\"properties\":{\"detail\":{\"nullable\":true,\"type\":\"string\"},\"instance\":{\"nullable\":true,\"type\":\"string\"},\"status\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProfileFormatItemResource",
         ts: "export interface ProfileFormatItemResource {\n  format?: number;\n  id?: number;\n  name?: string | null;\n  score?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"format\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"score\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProperDownloadTypes",
         ts: "export type ProperDownloadTypes = \"preferAndUpgrade\" | \"doNotUpgrade\" | \"doNotPrefer\";",
+        schema: "{\"enum\":[\"preferAndUpgrade\",\"doNotUpgrade\",\"doNotPrefer\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ProviderMessage",
         ts: "export interface ProviderMessage {\n  message?: string | null;\n  type?: ProviderMessageType;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"message\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"$ref\":\"#/components/schemas/ProviderMessageType\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProviderMessageType",
         ts: "export type ProviderMessageType = \"info\" | \"warning\" | \"error\";",
+        schema: "{\"enum\":[\"info\",\"warning\",\"error\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ProviderTestAllResult",
         ts: "export interface ProviderTestAllResult {\n  id?: number;\n  isValid?: boolean;\n  validationFailures?: ValidationFailure[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"isValid\":{\"readOnly\":true,\"type\":\"boolean\"},\"validationFailures\":{\"items\":{\"$ref\":\"#/components/schemas/ValidationFailure\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProxyType",
         ts: "export type ProxyType = \"http\" | \"socks4\" | \"socks5\";",
+        schema: "{\"enum\":[\"http\",\"socks4\",\"socks5\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Quality",
         ts: "export interface Quality {\n  id?: number;\n  modifier?: Modifier;\n  name?: string | null;\n  resolution?: number;\n  source?: QualitySource;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"modifier\":{\"$ref\":\"#/components/schemas/Modifier\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"resolution\":{\"format\":\"int32\",\"type\":\"integer\"},\"source\":{\"$ref\":\"#/components/schemas/QualitySource\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityDefinitionLimitsResource",
         ts: "export interface QualityDefinitionLimitsResource {\n  max?: number;\n  min?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"max\":{\"format\":\"int32\",\"type\":\"integer\"},\"min\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityDefinitionResource",
         ts: "export interface QualityDefinitionResource {\n  id?: number;\n  maxSize?: number | null;\n  minSize?: number | null;\n  preferredSize?: number | null;\n  quality?: Quality;\n  title?: string | null;\n  weight?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"maxSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"minSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"preferredSize\":{\"format\":\"double\",\"nullable\":true,\"type\":\"number\"},\"quality\":{\"$ref\":\"#/components/schemas/Quality\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"weight\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityModel",
         ts: "export interface QualityModel {\n  quality?: Quality;\n  revision?: Revision;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"quality\":{\"$ref\":\"#/components/schemas/Quality\"},\"revision\":{\"$ref\":\"#/components/schemas/Revision\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityProfileQualityItemResource",
         ts: "export interface QualityProfileQualityItemResource {\n  allowed?: boolean;\n  id?: number;\n  items?: QualityProfileQualityItemResource[] | null;\n  name?: string | null;\n  quality?: Quality;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"allowed\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"items\":{\"items\":{\"$ref\":\"#/components/schemas/QualityProfileQualityItemResource\"},\"nullable\":true,\"type\":\"array\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/Quality\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualityProfileResource",
         ts: "export interface QualityProfileResource {\n  cutoff?: number;\n  cutoffFormatScore?: number;\n  formatItems?: ProfileFormatItemResource[] | null;\n  id?: number;\n  items?: QualityProfileQualityItemResource[] | null;\n  language?: Language;\n  minFormatScore?: number;\n  minUpgradeFormatScore?: number;\n  name?: string | null;\n  upgradeAllowed?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"cutoff\":{\"format\":\"int32\",\"type\":\"integer\"},\"cutoffFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"formatItems\":{\"items\":{\"$ref\":\"#/components/schemas/ProfileFormatItemResource\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"items\":{\"items\":{\"$ref\":\"#/components/schemas/QualityProfileQualityItemResource\"},\"nullable\":true,\"type\":\"array\"},\"language\":{\"$ref\":\"#/components/schemas/Language\"},\"minFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"minUpgradeFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"upgradeAllowed\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QualitySource",
         ts: "export type QualitySource = \"unknown\" | \"cam\" | \"telesync\" | \"telecine\" | \"workprint\" | \"dvd\" | \"tv\" | \"webdl\" | \"webrip\" | \"bluray\";",
+        schema: "{\"enum\":[\"unknown\",\"cam\",\"telesync\",\"telecine\",\"workprint\",\"dvd\",\"tv\",\"webdl\",\"webrip\",\"bluray\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "QueueBulkResource",
         ts: "export interface QueueBulkResource {\n  ids?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"ids\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QueueResource",
         ts: "export interface QueueResource {\n  added?: string | null;\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  downloadClient?: string | null;\n  downloadClientHasPostImportCategory?: boolean;\n  downloadId?: string | null;\n  errorMessage?: string | null;\n  estimatedCompletionTime?: string | null;\n  id?: number;\n  indexer?: string | null;\n  languages?: Language[] | null;\n  movie?: MovieResource;\n  movieId?: number | null;\n  outputPath?: string | null;\n  protocol?: DownloadProtocol;\n  quality?: QualityModel;\n  size?: number;\n  sizeleft?: number;\n  status?: QueueStatus;\n  statusMessages?: TrackedDownloadStatusMessage[] | null;\n  timeleft?: string | null;\n  title?: string | null;\n  trackedDownloadState?: TrackedDownloadState;\n  trackedDownloadStatus?: TrackedDownloadStatus;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"added\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"downloadClient\":{\"nullable\":true,\"type\":\"string\"},\"downloadClientHasPostImportCategory\":{\"type\":\"boolean\"},\"downloadId\":{\"nullable\":true,\"type\":\"string\"},\"errorMessage\":{\"nullable\":true,\"type\":\"string\"},\"estimatedCompletionTime\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexer\":{\"nullable\":true,\"type\":\"string\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"movie\":{\"$ref\":\"#/components/schemas/MovieResource\"},\"movieId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"outputPath\":{\"nullable\":true,\"type\":\"string\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"size\":{\"format\":\"double\",\"type\":\"number\"},\"sizeleft\":{\"deprecated\":true,\"format\":\"double\",\"type\":\"number\"},\"status\":{\"$ref\":\"#/components/schemas/QueueStatus\"},\"statusMessages\":{\"items\":{\"$ref\":\"#/components/schemas/TrackedDownloadStatusMessage\"},\"nullable\":true,\"type\":\"array\"},\"timeleft\":{\"deprecated\":true,\"format\":\"date-span\",\"nullable\":true,\"type\":\"string\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"trackedDownloadState\":{\"$ref\":\"#/components/schemas/TrackedDownloadState\"},\"trackedDownloadStatus\":{\"$ref\":\"#/components/schemas/TrackedDownloadStatus\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QueueResourcePagingResource",
         ts: "export interface QueueResourcePagingResource {\n  page?: number;\n  pageSize?: number;\n  records?: QueueResource[] | null;\n  sortDirection?: SortDirection;\n  sortKey?: string | null;\n  totalRecords?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"page\":{\"format\":\"int32\",\"type\":\"integer\"},\"pageSize\":{\"format\":\"int32\",\"type\":\"integer\"},\"records\":{\"items\":{\"$ref\":\"#/components/schemas/QueueResource\"},\"nullable\":true,\"type\":\"array\"},\"sortDirection\":{\"$ref\":\"#/components/schemas/SortDirection\"},\"sortKey\":{\"nullable\":true,\"type\":\"string\"},\"totalRecords\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "QueueStatus",
         ts: "export type QueueStatus = \"unknown\" | \"queued\" | \"paused\" | \"downloading\" | \"completed\" | \"failed\" | \"warning\" | \"delay\" | \"downloadClientUnavailable\" | \"fallback\";",
+        schema: "{\"enum\":[\"unknown\",\"queued\",\"paused\",\"downloading\",\"completed\",\"failed\",\"warning\",\"delay\",\"downloadClientUnavailable\",\"fallback\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "QueueStatusResource",
         ts: "export interface QueueStatusResource {\n  count?: number;\n  errors?: boolean;\n  id?: number;\n  totalCount?: number;\n  unknownCount?: number;\n  unknownErrors?: boolean;\n  unknownWarnings?: boolean;\n  warnings?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"count\":{\"format\":\"int32\",\"type\":\"integer\"},\"errors\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"totalCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"unknownCount\":{\"format\":\"int32\",\"type\":\"integer\"},\"unknownErrors\":{\"type\":\"boolean\"},\"unknownWarnings\":{\"type\":\"boolean\"},\"warnings\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RatingChild",
         ts: "export interface RatingChild {\n  type?: RatingType;\n  value?: number;\n  votes?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"type\":{\"$ref\":\"#/components/schemas/RatingType\"},\"value\":{\"format\":\"double\",\"type\":\"number\"},\"votes\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RatingType",
         ts: "export type RatingType = \"user\" | \"critic\";",
+        schema: "{\"enum\":[\"user\",\"critic\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Ratings",
         ts: "export interface Ratings {\n  imdb?: RatingChild;\n  metacritic?: RatingChild;\n  rottenTomatoes?: RatingChild;\n  tmdb?: RatingChild;\n  trakt?: RatingChild;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"imdb\":{\"$ref\":\"#/components/schemas/RatingChild\"},\"metacritic\":{\"$ref\":\"#/components/schemas/RatingChild\"},\"rottenTomatoes\":{\"$ref\":\"#/components/schemas/RatingChild\"},\"tmdb\":{\"$ref\":\"#/components/schemas/RatingChild\"},\"trakt\":{\"$ref\":\"#/components/schemas/RatingChild\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RejectionType",
         ts: "export type RejectionType = \"permanent\" | \"temporary\";",
+        schema: "{\"enum\":[\"permanent\",\"temporary\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "ReleaseHistoryResource",
         ts: "export interface ReleaseHistoryResource {\n  failed?: string | null;\n  grabbed?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"failed\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"grabbed\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ReleaseProfileResource",
         ts: "export interface ReleaseProfileResource {\n  enabled?: boolean;\n  id?: number;\n  ignored?: unknown;\n  indexerId?: number;\n  name?: string | null;\n  required?: unknown;\n  tags?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"enabled\":{\"type\":\"boolean\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"ignored\":{},\"indexerId\":{\"format\":\"int32\",\"type\":\"integer\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"required\":{},\"tags\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\",\"uniqueItems\":true}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ReleaseResource",
         ts: "export interface ReleaseResource {\n  age?: number;\n  ageHours?: number;\n  ageMinutes?: number;\n  approved?: boolean;\n  commentUrl?: string | null;\n  customFormatScore?: number;\n  customFormats?: CustomFormatResource[] | null;\n  downloadAllowed?: boolean;\n  downloadClient?: string | null;\n  downloadClientId?: number | null;\n  downloadUrl?: string | null;\n  edition?: string | null;\n  guid?: string | null;\n  history?: ReleaseHistoryResource;\n  id?: number;\n  imdbId?: number;\n  indexer?: string | null;\n  indexerFlags?: unknown;\n  indexerId?: number;\n  infoHash?: string | null;\n  infoUrl?: string | null;\n  languages?: Language[] | null;\n  leechers?: number | null;\n  magnetUrl?: string | null;\n  mappedMovieId?: number | null;\n  movieId?: number | null;\n  movieRequested?: boolean;\n  movieTitles?: string[] | null;\n  protocol?: DownloadProtocol;\n  publishDate?: string;\n  quality?: QualityModel;\n  qualityWeight?: number;\n  rejected?: boolean;\n  rejections?: string[] | null;\n  releaseGroup?: string | null;\n  releaseHash?: string | null;\n  releaseWeight?: number;\n  sceneSource?: boolean;\n  seeders?: number | null;\n  shouldOverride?: boolean | null;\n  size?: number;\n  subGroup?: string | null;\n  temporarilyRejected?: boolean;\n  title?: string | null;\n  tmdbId?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"age\":{\"format\":\"int32\",\"type\":\"integer\"},\"ageHours\":{\"format\":\"double\",\"type\":\"number\"},\"ageMinutes\":{\"format\":\"double\",\"type\":\"number\"},\"approved\":{\"type\":\"boolean\"},\"commentUrl\":{\"nullable\":true,\"type\":\"string\"},\"customFormatScore\":{\"format\":\"int32\",\"type\":\"integer\"},\"customFormats\":{\"items\":{\"$ref\":\"#/components/schemas/CustomFormatResource\"},\"nullable\":true,\"type\":\"array\"},\"downloadAllowed\":{\"type\":\"boolean\"},\"downloadClient\":{\"nullable\":true,\"type\":\"string\"},\"downloadClientId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"downloadUrl\":{\"nullable\":true,\"type\":\"string\"},\"edition\":{\"nullable\":true,\"type\":\"string\"},\"guid\":{\"nullable\":true,\"type\":\"string\"},\"history\":{\"$ref\":\"#/components/schemas/ReleaseHistoryResource\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"imdbId\":{\"format\":\"int32\",\"type\":\"integer\"},\"indexer\":{\"nullable\":true,\"type\":\"string\"},\"indexerFlags\":{},\"indexerId\":{\"format\":\"int32\",\"type\":\"integer\"},\"infoHash\":{\"nullable\":true,\"type\":\"string\"},\"infoUrl\":{\"nullable\":true,\"type\":\"string\"},\"languages\":{\"items\":{\"$ref\":\"#/components/schemas/Language\"},\"nullable\":true,\"type\":\"array\"},\"leechers\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"magnetUrl\":{\"nullable\":true,\"type\":\"string\"},\"mappedMovieId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"movieId\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"movieRequested\":{\"type\":\"boolean\"},\"movieTitles\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"protocol\":{\"$ref\":\"#/components/schemas/DownloadProtocol\"},\"publishDate\":{\"format\":\"date-time\",\"type\":\"string\"},\"quality\":{\"$ref\":\"#/components/schemas/QualityModel\"},\"qualityWeight\":{\"format\":\"int32\",\"type\":\"integer\"},\"rejected\":{\"type\":\"boolean\"},\"rejections\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"releaseGroup\":{\"nullable\":true,\"type\":\"string\"},\"releaseHash\":{\"nullable\":true,\"type\":\"string\"},\"releaseWeight\":{\"format\":\"int32\",\"type\":\"integer\"},\"sceneSource\":{\"type\":\"boolean\"},\"seeders\":{\"format\":\"int32\",\"nullable\":true,\"type\":\"integer\"},\"shouldOverride\":{\"nullable\":true,\"type\":\"boolean\"},\"size\":{\"format\":\"int64\",\"type\":\"integer\"},\"subGroup\":{\"nullable\":true,\"type\":\"string\"},\"temporarilyRejected\":{\"type\":\"boolean\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"tmdbId\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RemotePathMappingResource",
         ts: "export interface RemotePathMappingResource {\n  host?: string | null;\n  id?: number;\n  localPath?: string | null;\n  remotePath?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"host\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"localPath\":{\"nullable\":true,\"type\":\"string\"},\"remotePath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RenameMovieResource",
         ts: "export interface RenameMovieResource {\n  existingPath?: string | null;\n  id?: number;\n  movieFileId?: number;\n  movieId?: number;\n  newPath?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"existingPath\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"movieFileId\":{\"format\":\"int32\",\"type\":\"integer\"},\"movieId\":{\"format\":\"int32\",\"type\":\"integer\"},\"newPath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RescanAfterRefreshType",
         ts: "export type RescanAfterRefreshType = \"always\" | \"afterManual\" | \"never\";",
+        schema: "{\"enum\":[\"always\",\"afterManual\",\"never\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "Revision",
         ts: "export interface Revision {\n  isRepack?: boolean;\n  real?: number;\n  version?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"isRepack\":{\"type\":\"boolean\"},\"real\":{\"format\":\"int32\",\"type\":\"integer\"},\"version\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RootFolderResource",
         ts: "export interface RootFolderResource {\n  accessible?: boolean;\n  freeSpace?: number | null;\n  id?: number;\n  path?: string | null;\n  unmappedFolders?: UnmappedFolder[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"accessible\":{\"type\":\"boolean\"},\"freeSpace\":{\"format\":\"int64\",\"nullable\":true,\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"unmappedFolders\":{\"items\":{\"$ref\":\"#/components/schemas/UnmappedFolder\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RuntimeMode",
         ts: "export type RuntimeMode = \"console\" | \"service\" | \"tray\";",
+        schema: "{\"enum\":[\"console\",\"service\",\"tray\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SelectOption",
         ts: "export interface SelectOption {\n  dividerAfter?: boolean;\n  hint?: string | null;\n  name?: string | null;\n  order?: number;\n  value?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"dividerAfter\":{\"type\":\"boolean\"},\"hint\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"order\":{\"format\":\"int32\",\"type\":\"integer\"},\"value\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Severity",
         ts: "export type Severity = \"error\" | \"warning\" | \"info\";",
+        schema: "{\"enum\":[\"error\",\"warning\",\"info\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SortDirection",
         ts: "export type SortDirection = \"default\" | \"ascending\" | \"descending\";",
+        schema: "{\"enum\":[\"default\",\"ascending\",\"descending\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SourceType",
         ts: "export type SourceType = \"tmdb\" | \"mappings\" | \"user\" | \"indexer\";",
+        schema: "{\"enum\":[\"tmdb\",\"mappings\",\"user\",\"indexer\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "SystemResource",
         ts: "export interface SystemResource {\n  appData?: string | null;\n  appName?: string | null;\n  authentication?: AuthenticationType;\n  branch?: string | null;\n  buildTime?: string;\n  databaseType?: DatabaseType;\n  databaseVersion?: string | null;\n  instanceName?: string | null;\n  isAdmin?: boolean;\n  isContainerized?: boolean;\n  isDebug?: boolean;\n  isDocker?: boolean;\n  isLinux?: boolean;\n  isNetCore?: boolean;\n  isOsx?: boolean;\n  isProduction?: boolean;\n  isUserInteractive?: boolean;\n  isWindows?: boolean;\n  migrationVersion?: number;\n  mode?: RuntimeMode;\n  osName?: string | null;\n  osVersion?: string | null;\n  packageAuthor?: string | null;\n  packageUpdateMechanism?: UpdateMechanism;\n  packageUpdateMechanismMessage?: string | null;\n  packageVersion?: string | null;\n  runtimeName?: string | null;\n  runtimeVersion?: string | null;\n  startTime?: string;\n  startupPath?: string | null;\n  urlBase?: string | null;\n  version?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"appData\":{\"nullable\":true,\"type\":\"string\"},\"appName\":{\"nullable\":true,\"type\":\"string\"},\"authentication\":{\"$ref\":\"#/components/schemas/AuthenticationType\"},\"branch\":{\"nullable\":true,\"type\":\"string\"},\"buildTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"databaseType\":{\"$ref\":\"#/components/schemas/DatabaseType\"},\"databaseVersion\":{\"nullable\":true,\"type\":\"string\"},\"instanceName\":{\"nullable\":true,\"type\":\"string\"},\"isAdmin\":{\"type\":\"boolean\"},\"isContainerized\":{\"type\":\"boolean\"},\"isDebug\":{\"type\":\"boolean\"},\"isDocker\":{\"type\":\"boolean\"},\"isLinux\":{\"type\":\"boolean\"},\"isNetCore\":{\"type\":\"boolean\"},\"isOsx\":{\"type\":\"boolean\"},\"isProduction\":{\"type\":\"boolean\"},\"isUserInteractive\":{\"type\":\"boolean\"},\"isWindows\":{\"type\":\"boolean\"},\"migrationVersion\":{\"format\":\"int32\",\"type\":\"integer\"},\"mode\":{\"$ref\":\"#/components/schemas/RuntimeMode\"},\"osName\":{\"nullable\":true,\"type\":\"string\"},\"osVersion\":{\"nullable\":true,\"type\":\"string\"},\"packageAuthor\":{\"nullable\":true,\"type\":\"string\"},\"packageUpdateMechanism\":{\"$ref\":\"#/components/schemas/UpdateMechanism\"},\"packageUpdateMechanismMessage\":{\"nullable\":true,\"type\":\"string\"},\"packageVersion\":{\"nullable\":true,\"type\":\"string\"},\"runtimeName\":{\"nullable\":true,\"type\":\"string\"},\"runtimeVersion\":{\"nullable\":true,\"type\":\"string\"},\"startTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"startupPath\":{\"nullable\":true,\"type\":\"string\"},\"urlBase\":{\"nullable\":true,\"type\":\"string\"},\"version\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SystemRestartResource",
         ts: "export interface SystemRestartResource {\n  restarting?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"restarting\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SystemShutdownResource",
         ts: "export interface SystemShutdownResource {\n  shuttingDown?: boolean;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"shuttingDown\":{\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TMDbCountryCode",
         ts: "export type TMDbCountryCode = \"au\" | \"br\" | \"ca\" | \"fr\" | \"de\" | \"gb\" | \"in\" | \"ie\" | \"it\" | \"nz\" | \"ro\" | \"es\" | \"us\";",
+        schema: "{\"enum\":[\"au\",\"br\",\"ca\",\"fr\",\"de\",\"gb\",\"in\",\"ie\",\"it\",\"nz\",\"ro\",\"es\",\"us\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "TagDetailsResource",
         ts: "export interface TagDetailsResource {\n  autoTagIds?: number[] | null;\n  delayProfileIds?: number[] | null;\n  downloadClientIds?: number[] | null;\n  id?: number;\n  importListIds?: number[] | null;\n  indexerIds?: number[] | null;\n  label?: string | null;\n  movieIds?: number[] | null;\n  notificationIds?: number[] | null;\n  releaseProfileIds?: number[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"autoTagIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"delayProfileIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"downloadClientIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"importListIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"indexerIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"label\":{\"nullable\":true,\"type\":\"string\"},\"movieIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"notificationIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"},\"releaseProfileIds\":{\"items\":{\"format\":\"int32\",\"type\":\"integer\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TagResource",
         ts: "export interface TagResource {\n  id?: number;\n  label?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"label\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TaskResource",
         ts: "export interface TaskResource {\n  id?: number;\n  interval?: number;\n  lastDuration?: string;\n  lastExecution?: string;\n  lastStartTime?: string;\n  name?: string | null;\n  nextExecution?: string;\n  taskName?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"interval\":{\"format\":\"int32\",\"type\":\"integer\"},\"lastDuration\":{\"format\":\"date-span\",\"readOnly\":true,\"type\":\"string\"},\"lastExecution\":{\"format\":\"date-time\",\"type\":\"string\"},\"lastStartTime\":{\"format\":\"date-time\",\"type\":\"string\"},\"name\":{\"nullable\":true,\"type\":\"string\"},\"nextExecution\":{\"format\":\"date-time\",\"type\":\"string\"},\"taskName\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TrackedDownloadState",
         ts: "export type TrackedDownloadState = \"downloading\" | \"importBlocked\" | \"importPending\" | \"importing\" | \"imported\" | \"failedPending\" | \"failed\" | \"ignored\";",
+        schema: "{\"enum\":[\"downloading\",\"importBlocked\",\"importPending\",\"importing\",\"imported\",\"failedPending\",\"failed\",\"ignored\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "TrackedDownloadStatus",
         ts: "export type TrackedDownloadStatus = \"ok\" | \"warning\" | \"error\";",
+        schema: "{\"enum\":[\"ok\",\"warning\",\"error\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "TrackedDownloadStatusMessage",
         ts: "export interface TrackedDownloadStatusMessage {\n  messages?: string[] | null;\n  title?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"messages\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"title\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UiConfigResource",
         ts: "export interface UiConfigResource {\n  calendarWeekColumnHeader?: string | null;\n  enableColorImpairedMode?: boolean;\n  firstDayOfWeek?: number;\n  id?: number;\n  longDateFormat?: string | null;\n  movieInfoLanguage?: number;\n  movieRuntimeFormat?: MovieRuntimeFormatType;\n  shortDateFormat?: string | null;\n  showRelativeDates?: boolean;\n  theme?: string | null;\n  timeFormat?: string | null;\n  uiLanguage?: number;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"calendarWeekColumnHeader\":{\"nullable\":true,\"type\":\"string\"},\"enableColorImpairedMode\":{\"type\":\"boolean\"},\"firstDayOfWeek\":{\"format\":\"int32\",\"type\":\"integer\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"longDateFormat\":{\"nullable\":true,\"type\":\"string\"},\"movieInfoLanguage\":{\"format\":\"int32\",\"type\":\"integer\"},\"movieRuntimeFormat\":{\"$ref\":\"#/components/schemas/MovieRuntimeFormatType\"},\"shortDateFormat\":{\"nullable\":true,\"type\":\"string\"},\"showRelativeDates\":{\"type\":\"boolean\"},\"theme\":{\"nullable\":true,\"type\":\"string\"},\"timeFormat\":{\"nullable\":true,\"type\":\"string\"},\"uiLanguage\":{\"format\":\"int32\",\"type\":\"integer\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UnmappedFolder",
         ts: "export interface UnmappedFolder {\n  name?: string | null;\n  path?: string | null;\n  relativePath?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"name\":{\"nullable\":true,\"type\":\"string\"},\"path\":{\"nullable\":true,\"type\":\"string\"},\"relativePath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UpdateChanges",
         ts: "export interface UpdateChanges {\n  fixed?: string[] | null;\n  new?: string[] | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"fixed\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"new\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UpdateMechanism",
         ts: "export type UpdateMechanism = \"builtIn\" | \"script\" | \"external\" | \"apt\" | \"docker\";",
+        schema: "{\"enum\":[\"builtIn\",\"script\",\"external\",\"apt\",\"docker\"],\"type\":\"string\"}",
     },
     TypeDef {
         name: "UpdateResource",
         ts: "export interface UpdateResource {\n  branch?: string | null;\n  changes?: UpdateChanges;\n  fileName?: string | null;\n  hash?: string | null;\n  id?: number;\n  installable?: boolean;\n  installed?: boolean;\n  installedOn?: string | null;\n  latest?: boolean;\n  releaseDate?: string;\n  url?: string | null;\n  version?: string | null;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"branch\":{\"nullable\":true,\"type\":\"string\"},\"changes\":{\"$ref\":\"#/components/schemas/UpdateChanges\"},\"fileName\":{\"nullable\":true,\"type\":\"string\"},\"hash\":{\"nullable\":true,\"type\":\"string\"},\"id\":{\"format\":\"int32\",\"type\":\"integer\"},\"installable\":{\"type\":\"boolean\"},\"installed\":{\"type\":\"boolean\"},\"installedOn\":{\"format\":\"date-time\",\"nullable\":true,\"type\":\"string\"},\"latest\":{\"type\":\"boolean\"},\"releaseDate\":{\"format\":\"date-time\",\"type\":\"string\"},\"url\":{\"nullable\":true,\"type\":\"string\"},\"version\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ValidationFailure",
         ts: "export interface ValidationFailure {\n  attemptedValue?: unknown;\n  customState?: unknown;\n  errorCode?: string | null;\n  errorMessage?: string | null;\n  formattedMessageArguments?: unknown[] | null;\n  formattedMessagePlaceholderValues?: Record<string, unknown> | null;\n  propertyName?: string | null;\n  severity?: Severity;\n}",
+        schema: "{\"additionalProperties\":false,\"properties\":{\"attemptedValue\":{},\"customState\":{},\"errorCode\":{\"nullable\":true,\"type\":\"string\"},\"errorMessage\":{\"nullable\":true,\"type\":\"string\"},\"formattedMessageArguments\":{\"deprecated\":true,\"items\":{},\"nullable\":true,\"type\":\"array\"},\"formattedMessagePlaceholderValues\":{\"additionalProperties\":{},\"nullable\":true,\"type\":\"object\"},\"propertyName\":{\"nullable\":true,\"type\":\"string\"},\"severity\":{\"$ref\":\"#/components/schemas/Severity\"}},\"type\":\"object\"}",
     },
 ];

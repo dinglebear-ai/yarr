@@ -104,7 +104,7 @@ pub fn resolve_auth_policy_kind(config: &Config, trusted_gateway: bool) -> Resul
     {
         anyhow::bail!(
             "Static bearer auth cannot use YARR_MCP_TOOL_MODE=codemode without yarr:write. \
-             Add yarr:write to YARR_MCP_STATIC_TOKEN_SCOPES or set YARR_MCP_TOOL_MODE=flat \
+             Add yarr:write to YARR_MCP_STATIC_TOKEN_SCOPES or set YARR_MCP_TOOL_MODE=flat or atomic \
              for a read-only bearer deployment."
         );
     }

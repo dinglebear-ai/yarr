@@ -113,7 +113,8 @@ pub struct TorrentInfo {
     pub seq_dl: Option<bool>,
     /// Total size (bytes) of files selected for download.
     pub size: Option<i64>,
-    /// Torrent state.
+    /// Raw queue state, including stoppedDL, stoppedUP and future provider values.
+    #[schemars(with = "Option<String>")]
     pub state: Option<TorrentState>,
     /// True if super seeding is enabled.
     pub super_seeding: Option<bool>,

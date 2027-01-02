@@ -6928,269 +6928,336 @@ pub static TYPES: &[TypeDef] = &[
     TypeDef {
         name: "Blocklist",
         ts: "export interface Blocklist {\n  media?: MediaInfo;\n  title?: string;\n  tmdbId?: number;\n  userId?: number;\n}",
+        schema: "{\"properties\":{\"media\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"title\":{\"type\":\"string\"},\"tmdbId\":{\"example\":1,\"type\":\"number\"},\"userId\":{\"example\":1,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Cast",
         ts: "export interface Cast {\n  castId?: number;\n  character?: string;\n  creditId?: string;\n  gender?: number;\n  id?: number;\n  name?: string;\n  order?: number;\n  profilePath?: string | null;\n}",
+        schema: "{\"properties\":{\"castId\":{\"example\":1,\"type\":\"number\"},\"character\":{\"example\":\"Some Character Name\",\"type\":\"string\"},\"creditId\":{\"type\":\"string\"},\"gender\":{\"type\":\"number\"},\"id\":{\"example\":123,\"type\":\"number\"},\"name\":{\"example\":\"Some Persons Name\",\"type\":\"string\"},\"order\":{\"type\":\"number\"},\"profilePath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Certification",
         ts: "export interface Certification {\n  certification: string;\n  meaning?: string | null;\n  order?: number | null;\n}",
+        schema: "{\"properties\":{\"certification\":{\"example\":\"PG-13\",\"type\":\"string\"},\"meaning\":{\"example\":\"Some material may be inappropriate for children under 13.\",\"nullable\":true,\"type\":\"string\"},\"order\":{\"example\":3,\"nullable\":true,\"type\":\"number\"}},\"required\":[\"certification\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "CertificationResponse",
         ts: "export interface CertificationResponse {\n  certifications?: Record<string, Certification[]>;\n}",
+        schema: "{\"example\":{\"certifications\":{\"US\":[{\"certification\":\"G\",\"meaning\":\"All ages admitted\",\"order\":1},{\"certification\":\"PG\",\"meaning\":\"Some material may not be suitable for children under 10.\",\"order\":2}]}},\"properties\":{\"certifications\":{\"additionalProperties\":{\"items\":{\"$ref\":\"#/components/schemas/Certification\"},\"type\":\"array\"},\"type\":\"object\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Collection",
         ts: "export interface Collection {\n  backdropPath?: string;\n  id?: number;\n  name?: string;\n  overview?: string;\n  parts?: MovieResult[];\n  posterPath?: string;\n}",
+        schema: "{\"properties\":{\"backdropPath\":{\"type\":\"string\"},\"id\":{\"example\":123,\"type\":\"number\"},\"name\":{\"example\":\"A Movie Collection\",\"type\":\"string\"},\"overview\":{\"example\":\"Overview of collection\",\"type\":\"string\"},\"parts\":{\"items\":{\"$ref\":\"#/components/schemas/MovieResult\"},\"type\":\"array\"},\"posterPath\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Company",
         ts: "export interface Company {\n  id?: number;\n  logo_path?: string | null;\n  name?: string;\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":1,\"type\":\"number\"},\"logo_path\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CreditCast",
         ts: "export interface CreditCast {\n  adult?: boolean;\n  backdropPath?: string;\n  character?: string;\n  creditId?: string;\n  episodeCount?: number;\n  firstAirDate?: string;\n  genreIds?: number[];\n  id?: number;\n  mediaInfo?: MediaInfo;\n  mediaType?: string;\n  name?: string;\n  originCountry?: string[];\n  originalLanguage?: string;\n  originalName?: string;\n  originalTitle?: string;\n  overview?: string;\n  popularity?: number;\n  posterPath?: string;\n  releaseDate?: string;\n  title?: string;\n  video?: boolean;\n  voteAverage?: number;\n  voteCount?: number;\n}",
+        schema: "{\"properties\":{\"adult\":{\"type\":\"boolean\"},\"backdropPath\":{\"type\":\"string\"},\"character\":{\"type\":\"string\"},\"creditId\":{\"type\":\"string\"},\"episodeCount\":{\"type\":\"number\"},\"firstAirDate\":{\"type\":\"string\"},\"genreIds\":{\"items\":{\"type\":\"number\"},\"type\":\"array\"},\"id\":{\"example\":1,\"type\":\"number\"},\"mediaInfo\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"mediaType\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"originCountry\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"originalLanguage\":{\"type\":\"string\"},\"originalName\":{\"type\":\"string\"},\"originalTitle\":{\"type\":\"string\"},\"overview\":{\"type\":\"string\"},\"popularity\":{\"type\":\"number\"},\"posterPath\":{\"type\":\"string\"},\"releaseDate\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"video\":{\"type\":\"boolean\"},\"voteAverage\":{\"type\":\"number\"},\"voteCount\":{\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "CreditCrew",
         ts: "export interface CreditCrew {\n  adult?: boolean;\n  backdropPath?: string;\n  creditId?: string;\n  department?: string;\n  episodeCount?: number;\n  firstAirDate?: string;\n  genreIds?: number[];\n  id?: number;\n  job?: string;\n  mediaInfo?: MediaInfo;\n  mediaType?: string;\n  name?: string;\n  originCountry?: string[];\n  originalLanguage?: string;\n  originalName?: string;\n  originalTitle?: string;\n  overview?: string;\n  popularity?: number;\n  posterPath?: string;\n  releaseDate?: string;\n  title?: string;\n  video?: boolean;\n  voteAverage?: number;\n  voteCount?: number;\n}",
+        schema: "{\"properties\":{\"adult\":{\"type\":\"boolean\"},\"backdropPath\":{\"type\":\"string\"},\"creditId\":{\"type\":\"string\"},\"department\":{\"type\":\"string\"},\"episodeCount\":{\"type\":\"number\"},\"firstAirDate\":{\"type\":\"string\"},\"genreIds\":{\"items\":{\"type\":\"number\"},\"type\":\"array\"},\"id\":{\"example\":1,\"type\":\"number\"},\"job\":{\"type\":\"string\"},\"mediaInfo\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"mediaType\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"originCountry\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"originalLanguage\":{\"type\":\"string\"},\"originalName\":{\"type\":\"string\"},\"originalTitle\":{\"type\":\"string\"},\"overview\":{\"type\":\"string\"},\"popularity\":{\"type\":\"number\"},\"posterPath\":{\"type\":\"string\"},\"releaseDate\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"video\":{\"type\":\"boolean\"},\"voteAverage\":{\"type\":\"number\"},\"voteCount\":{\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Crew",
         ts: "export interface Crew {\n  creditId?: string;\n  department?: string;\n  gender?: number;\n  id?: number;\n  job?: string;\n  name?: string;\n  profilePath?: string | null;\n}",
+        schema: "{\"properties\":{\"creditId\":{\"type\":\"string\"},\"department\":{\"type\":\"string\"},\"gender\":{\"type\":\"number\"},\"id\":{\"example\":123,\"type\":\"number\"},\"job\":{\"type\":\"string\"},\"name\":{\"example\":\"Some Persons Name\",\"type\":\"string\"},\"profilePath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DiscordSettings",
         ts: "export interface DiscordSettings {\n  enabled?: boolean;\n  options?: { botAvatarUrl?: string; botUsername?: string; enableMentions?: boolean; webhookRoleId?: string; webhookUrl?: string; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"botAvatarUrl\":{\"type\":\"string\"},\"botUsername\":{\"type\":\"string\"},\"enableMentions\":{\"type\":\"boolean\"},\"webhookRoleId\":{\"type\":\"string\"},\"webhookUrl\":{\"type\":\"string\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "DiscoverSlider",
         ts: "export interface DiscoverSlider {\n  data: string | null;\n  enabled: boolean;\n  id?: number;\n  isBuiltIn?: boolean;\n  title: string | null;\n  type: number;\n}",
+        schema: "{\"properties\":{\"data\":{\"example\":\"1234\",\"nullable\":true,\"type\":\"string\"},\"enabled\":{\"type\":\"boolean\"},\"id\":{\"example\":1,\"type\":\"number\"},\"isBuiltIn\":{\"type\":\"boolean\"},\"title\":{\"nullable\":true,\"type\":\"string\"},\"type\":{\"example\":1,\"type\":\"number\"}},\"required\":[\"type\",\"enabled\",\"title\",\"data\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "Episode",
         ts: "export interface Episode {\n  airDate?: string | null;\n  episodeNumber?: number;\n  id?: number;\n  name?: string;\n  overview?: string;\n  productionCode?: string;\n  seasonNumber?: number;\n  showId?: number;\n  stillPath?: string | null;\n  voteAverage?: number;\n  voteCount?: number;\n}",
+        schema: "{\"properties\":{\"airDate\":{\"nullable\":true,\"type\":\"string\"},\"episodeNumber\":{\"type\":\"number\"},\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"overview\":{\"type\":\"string\"},\"productionCode\":{\"type\":\"string\"},\"seasonNumber\":{\"type\":\"number\"},\"showId\":{\"type\":\"number\"},\"stillPath\":{\"nullable\":true,\"type\":\"string\"},\"voteAverage\":{\"type\":\"number\"},\"voteCount\":{\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ExternalIds",
         ts: "export interface ExternalIds {\n  facebookId?: string | null;\n  freebaseId?: string | null;\n  freebaseMid?: string | null;\n  imdbId?: string | null;\n  instagramId?: string | null;\n  tvdbId?: number | null;\n  tvrageId?: number | null;\n  twitterId?: string | null;\n}",
+        schema: "{\"properties\":{\"facebookId\":{\"nullable\":true,\"type\":\"string\"},\"freebaseId\":{\"nullable\":true,\"type\":\"string\"},\"freebaseMid\":{\"nullable\":true,\"type\":\"string\"},\"imdbId\":{\"nullable\":true,\"type\":\"string\"},\"instagramId\":{\"nullable\":true,\"type\":\"string\"},\"tvdbId\":{\"nullable\":true,\"type\":\"number\"},\"tvrageId\":{\"nullable\":true,\"type\":\"number\"},\"twitterId\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Genre",
         ts: "export interface Genre {\n  id?: number;\n  name?: string;\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":1,\"type\":\"number\"},\"name\":{\"example\":\"Adventure\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "GotifySettings",
         ts: "export interface GotifySettings {\n  enabled?: boolean;\n  options?: { token?: string; url?: string; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"token\":{\"type\":\"string\"},\"url\":{\"type\":\"string\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Issue",
         ts: "export interface Issue {\n  comments?: IssueComment[];\n  createdBy?: User;\n  id?: number;\n  issueType?: number;\n  media?: MediaInfo;\n  modifiedBy?: User;\n}",
+        schema: "{\"properties\":{\"comments\":{\"items\":{\"$ref\":\"#/components/schemas/IssueComment\"},\"type\":\"array\"},\"createdBy\":{\"$ref\":\"#/components/schemas/User\"},\"id\":{\"example\":1,\"type\":\"number\"},\"issueType\":{\"example\":1,\"type\":\"number\"},\"media\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"modifiedBy\":{\"$ref\":\"#/components/schemas/User\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "IssueComment",
         ts: "export interface IssueComment {\n  id?: number;\n  message?: string;\n  user?: User;\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":1,\"type\":\"number\"},\"message\":{\"example\":\"A comment\",\"type\":\"string\"},\"user\":{\"$ref\":\"#/components/schemas/User\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "JellyfinLibrary",
         ts: "export interface JellyfinLibrary {\n  enabled: boolean;\n  id: string;\n  name: string;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"id\":{\"type\":\"string\"},\"name\":{\"example\":\"Movies\",\"type\":\"string\"}},\"required\":[\"id\",\"name\",\"enabled\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "JellyfinSettings",
         ts: "export interface JellyfinSettings {\n  adminPass?: string;\n  adminUser?: string;\n  externalHostname?: string;\n  hostname?: string;\n  jellyfinForgotPasswordUrl?: string;\n  libraries?: JellyfinLibrary[];\n  name?: string;\n  serverID?: string;\n}",
+        schema: "{\"properties\":{\"adminPass\":{\"example\":\"mypassword\",\"type\":\"string\"},\"adminUser\":{\"example\":\"admin\",\"type\":\"string\"},\"externalHostname\":{\"example\":\"http://my.jellyfin.host\",\"type\":\"string\"},\"hostname\":{\"example\":\"http://my.jellyfin.host\",\"type\":\"string\"},\"jellyfinForgotPasswordUrl\":{\"example\":\"http://my.jellyfin.host/web/index.html#!/forgotpassword.html\",\"type\":\"string\"},\"libraries\":{\"items\":{\"$ref\":\"#/components/schemas/JellyfinLibrary\"},\"readOnly\":true,\"type\":\"array\"},\"name\":{\"example\":\"Main Server\",\"readOnly\":true,\"type\":\"string\"},\"serverID\":{\"readOnly\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Job",
         ts: "export interface Job {\n  id?: string;\n  interval?: \"short\" | \"long\" | \"fixed\";\n  name?: string;\n  nextExecutionTime?: string;\n  running?: boolean;\n  type?: \"process\" | \"command\";\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":\"job-name\",\"type\":\"string\"},\"interval\":{\"enum\":[\"short\",\"long\",\"fixed\"],\"type\":\"string\"},\"name\":{\"example\":\"A Job Name\",\"type\":\"string\"},\"nextExecutionTime\":{\"example\":\"2020-09-02T05:02:23.000Z\",\"type\":\"string\"},\"running\":{\"example\":false,\"type\":\"boolean\"},\"type\":{\"enum\":[\"process\",\"command\"],\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Keyword",
         ts: "export interface Keyword {\n  id?: number;\n  name?: string;\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":1,\"type\":\"number\"},\"name\":{\"example\":\"anime\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MainSettings",
         ts: "export interface MainSettings {\n  apiKey?: string;\n  appLanguage?: string;\n  applicationTitle?: string;\n  applicationUrl?: string;\n  defaultPermissions?: number;\n  enableSpecialEpisodes?: boolean;\n  hideAvailable?: boolean;\n  hideRequested?: boolean;\n  localLogin?: boolean;\n  mediaServerType?: number;\n  newPlexLogin?: boolean;\n  partialRequestsEnabled?: boolean;\n  versionCheck?: boolean;\n}",
+        schema: "{\"properties\":{\"apiKey\":{\"readOnly\":true,\"type\":\"string\"},\"appLanguage\":{\"example\":\"en\",\"type\":\"string\"},\"applicationTitle\":{\"example\":\"Seerr\",\"type\":\"string\"},\"applicationUrl\":{\"example\":\"https://os.example.com\",\"type\":\"string\"},\"defaultPermissions\":{\"example\":32,\"type\":\"number\"},\"enableSpecialEpisodes\":{\"example\":false,\"type\":\"boolean\"},\"hideAvailable\":{\"example\":false,\"type\":\"boolean\"},\"hideRequested\":{\"example\":false,\"type\":\"boolean\"},\"localLogin\":{\"example\":true,\"type\":\"boolean\"},\"mediaServerType\":{\"example\":1,\"type\":\"number\"},\"newPlexLogin\":{\"example\":true,\"type\":\"boolean\"},\"partialRequestsEnabled\":{\"example\":false,\"type\":\"boolean\"},\"versionCheck\":{\"example\":false,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaInfo",
         ts: "export interface MediaInfo {\n  createdAt?: string;\n  id?: number;\n  requests?: MediaRequest[];\n  status?: number;\n  tmdbId?: number;\n  tvdbId?: number | null;\n  updatedAt?: string;\n}",
+        schema: "{\"properties\":{\"createdAt\":{\"example\":\"2020-09-12T10:00:27.000Z\",\"readOnly\":true,\"type\":\"string\"},\"id\":{\"readOnly\":true,\"type\":\"number\"},\"requests\":{\"items\":{\"$ref\":\"#/components/schemas/MediaRequest\"},\"readOnly\":true,\"type\":\"array\"},\"status\":{\"description\":\"Availability of the media. 1 = `UNKNOWN`, 2 = `PENDING`, 3 = `PROCESSING`, 4 = `PARTIALLY_AVAILABLE`, 5 = `AVAILABLE`, 6 = `DELETED`\",\"example\":0,\"type\":\"number\"},\"tmdbId\":{\"readOnly\":true,\"type\":\"number\"},\"tvdbId\":{\"nullable\":true,\"readOnly\":true,\"type\":\"number\"},\"updatedAt\":{\"example\":\"2020-09-12T10:00:27.000Z\",\"readOnly\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MediaRequest",
         ts: "export interface MediaRequest {\n  createdAt?: string;\n  id: number;\n  ignoreQuota?: boolean;\n  is4k?: boolean;\n  media?: MediaInfo;\n  modifiedBy?: User | string | null;\n  profileId?: number;\n  requestedBy?: User;\n  rootFolder?: string;\n  serverId?: number;\n  status: number;\n  updatedAt?: string;\n}",
+        schema: "{\"properties\":{\"createdAt\":{\"example\":\"2020-09-12T10:00:27.000Z\",\"readOnly\":true,\"type\":\"string\"},\"id\":{\"example\":123,\"readOnly\":true,\"type\":\"number\"},\"ignoreQuota\":{\"description\":\"If true, this request will not count against the user's quota. Requires MANAGE_REQUESTS permission.\",\"example\":false,\"type\":\"boolean\"},\"is4k\":{\"example\":false,\"type\":\"boolean\"},\"media\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"modifiedBy\":{\"anyOf\":[{\"$ref\":\"#/components/schemas/User\"},{\"nullable\":true,\"type\":\"string\"}]},\"profileId\":{\"type\":\"number\"},\"requestedBy\":{\"$ref\":\"#/components/schemas/User\"},\"rootFolder\":{\"type\":\"string\"},\"serverId\":{\"type\":\"number\"},\"status\":{\"description\":\"Status of the request. 1 = PENDING APPROVAL, 2 = APPROVED, 3 = DECLINED\",\"example\":0,\"readOnly\":true,\"type\":\"number\"},\"updatedAt\":{\"example\":\"2020-09-12T10:00:27.000Z\",\"readOnly\":true,\"type\":\"string\"}},\"required\":[\"id\",\"status\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "MetadataSettings",
         ts: "export interface MetadataSettings {\n  settings?: { anime?: \"tvdb\" | \"tmdb\"; tv?: \"tvdb\" | \"tmdb\"; };\n}",
+        schema: "{\"properties\":{\"settings\":{\"properties\":{\"anime\":{\"enum\":[\"tvdb\",\"tmdb\"],\"example\":\"tvdb\",\"type\":\"string\"},\"tv\":{\"enum\":[\"tvdb\",\"tmdb\"],\"example\":\"tvdb\",\"type\":\"string\"}},\"type\":\"object\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieDetails",
         ts: "export interface MovieDetails {\n  adult?: boolean;\n  backdropPath?: string;\n  budget?: number;\n  collection?: { backdropPath?: string; id?: number; name?: string; posterPath?: string; };\n  credits?: { cast?: Cast[]; crew?: Crew[]; };\n  externalIds?: ExternalIds;\n  genres?: Genre[];\n  homepage?: string;\n  id?: number;\n  imdbId?: string;\n  mediaInfo?: MediaInfo;\n  originalLanguage?: string;\n  originalTitle?: string;\n  overview?: string;\n  popularity?: number;\n  posterPath?: string;\n  productionCompanies?: ProductionCompany[];\n  productionCountries?: { iso_3166_1?: string; name?: string; }[];\n  relatedVideos?: RelatedVideo[];\n  releaseDate?: string;\n  releases?: { results?: ({ iso_3166_1?: string; rating?: string | null; release_dates?: ({ certification?: string; iso_639_1?: string | null; note?: string | null; release_date?: string; type?: number; })[]; })[]; };\n  revenue?: number | null;\n  runtime?: number;\n  spokenLanguages?: SpokenLanguage[];\n  status?: string;\n  tagline?: string;\n  title?: string;\n  video?: boolean;\n  voteAverage?: number;\n  voteCount?: number;\n  watchProviders?: WatchProviders[];\n}",
+        schema: "{\"properties\":{\"adult\":{\"type\":\"boolean\"},\"backdropPath\":{\"type\":\"string\"},\"budget\":{\"example\":1000000,\"type\":\"number\"},\"collection\":{\"properties\":{\"backdropPath\":{\"type\":\"string\"},\"id\":{\"example\":1,\"type\":\"number\"},\"name\":{\"example\":\"A collection\",\"type\":\"string\"},\"posterPath\":{\"type\":\"string\"}},\"type\":\"object\"},\"credits\":{\"properties\":{\"cast\":{\"items\":{\"$ref\":\"#/components/schemas/Cast\"},\"type\":\"array\"},\"crew\":{\"items\":{\"$ref\":\"#/components/schemas/Crew\"},\"type\":\"array\"}},\"type\":\"object\"},\"externalIds\":{\"$ref\":\"#/components/schemas/ExternalIds\"},\"genres\":{\"items\":{\"$ref\":\"#/components/schemas/Genre\"},\"type\":\"array\"},\"homepage\":{\"type\":\"string\"},\"id\":{\"example\":123,\"readOnly\":true,\"type\":\"number\"},\"imdbId\":{\"example\":\"tt123\",\"type\":\"string\"},\"mediaInfo\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"originalLanguage\":{\"type\":\"string\"},\"originalTitle\":{\"type\":\"string\"},\"overview\":{\"type\":\"string\"},\"popularity\":{\"type\":\"number\"},\"posterPath\":{\"type\":\"string\"},\"productionCompanies\":{\"items\":{\"$ref\":\"#/components/schemas/ProductionCompany\"},\"type\":\"array\"},\"productionCountries\":{\"items\":{\"properties\":{\"iso_3166_1\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"}},\"type\":\"object\"},\"type\":\"array\"},\"relatedVideos\":{\"items\":{\"$ref\":\"#/components/schemas/RelatedVideo\"},\"type\":\"array\"},\"releaseDate\":{\"type\":\"string\"},\"releases\":{\"properties\":{\"results\":{\"items\":{\"properties\":{\"iso_3166_1\":{\"example\":\"US\",\"type\":\"string\"},\"rating\":{\"nullable\":true,\"type\":\"string\"},\"release_dates\":{\"items\":{\"properties\":{\"certification\":{\"example\":\"PG-13\",\"type\":\"string\"},\"iso_639_1\":{\"nullable\":true,\"type\":\"string\"},\"note\":{\"example\":\"Blu ray\",\"nullable\":true,\"type\":\"string\"},\"release_date\":{\"example\":\"2017-07-12T00:00:00.000Z\",\"type\":\"string\"},\"type\":{\"example\":1,\"type\":\"number\"}},\"type\":\"object\"},\"type\":\"array\"}},\"type\":\"object\"},\"type\":\"array\"}},\"type\":\"object\"},\"revenue\":{\"nullable\":true,\"type\":\"number\"},\"runtime\":{\"type\":\"number\"},\"spokenLanguages\":{\"items\":{\"$ref\":\"#/components/schemas/SpokenLanguage\"},\"type\":\"array\"},\"status\":{\"type\":\"string\"},\"tagline\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"video\":{\"type\":\"boolean\"},\"voteAverage\":{\"type\":\"number\"},\"voteCount\":{\"type\":\"number\"},\"watchProviders\":{\"items\":{\"$ref\":\"#/components/schemas/WatchProviders\"},\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "MovieResult",
         ts: "export interface MovieResult {\n  adult?: boolean;\n  backdropPath?: string;\n  genreIds?: number[];\n  id: number;\n  mediaInfo?: MediaInfo;\n  mediaType: string;\n  originalLanguage?: string;\n  originalTitle?: string;\n  overview?: string;\n  popularity?: number;\n  posterPath?: string;\n  releaseDate?: string;\n  title: string;\n  video?: boolean;\n  voteAverage?: number;\n  voteCount?: number;\n}",
+        schema: "{\"properties\":{\"adult\":{\"example\":false,\"type\":\"boolean\"},\"backdropPath\":{\"type\":\"string\"},\"genreIds\":{\"items\":{\"type\":\"number\"},\"type\":\"array\"},\"id\":{\"example\":1234,\"type\":\"number\"},\"mediaInfo\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"mediaType\":{\"type\":\"string\"},\"originalLanguage\":{\"example\":\"en\",\"type\":\"string\"},\"originalTitle\":{\"example\":\"Original Movie Title\",\"type\":\"string\"},\"overview\":{\"example\":\"Overview of the movie\",\"type\":\"string\"},\"popularity\":{\"example\":10,\"type\":\"number\"},\"posterPath\":{\"type\":\"string\"},\"releaseDate\":{\"type\":\"string\"},\"title\":{\"example\":\"Movie Title\",\"type\":\"string\"},\"video\":{\"example\":false,\"type\":\"boolean\"},\"voteAverage\":{\"type\":\"number\"},\"voteCount\":{\"type\":\"number\"}},\"required\":[\"id\",\"mediaType\",\"title\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "Network",
         ts: "export interface Network {\n  id?: number;\n  logoPath?: string | null;\n  name?: string;\n  originCountry?: string;\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":1,\"type\":\"number\"},\"logoPath\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"originCountry\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NetworkSettings",
         ts: "export interface NetworkSettings {\n  csrfProtection?: boolean;\n  dnsCache?: { enabled?: boolean; forceMaxTtl?: number; forceMinTtl?: number; };\n  forceIpv4First?: boolean;\n  proxy?: { bypassFilter?: string; bypassLocalAddresses?: boolean; enabled?: boolean; hostname?: string; password?: string; port?: number; useSsl?: boolean; user?: string; };\n  trustProxy?: boolean;\n}",
+        schema: "{\"properties\":{\"csrfProtection\":{\"example\":false,\"type\":\"boolean\"},\"dnsCache\":{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"forceMaxTtl\":{\"example\":-1,\"type\":\"number\"},\"forceMinTtl\":{\"example\":0,\"type\":\"number\"}},\"type\":\"object\"},\"forceIpv4First\":{\"example\":false,\"type\":\"boolean\"},\"proxy\":{\"properties\":{\"bypassFilter\":{\"example\":\"\",\"type\":\"string\"},\"bypassLocalAddresses\":{\"example\":true,\"type\":\"boolean\"},\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"hostname\":{\"example\":\"\",\"type\":\"string\"},\"password\":{\"example\":\"\",\"type\":\"string\"},\"port\":{\"example\":8080,\"type\":\"number\"},\"useSsl\":{\"example\":false,\"type\":\"boolean\"},\"user\":{\"example\":\"\",\"type\":\"string\"}},\"type\":\"object\"},\"trustProxy\":{\"example\":false,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NotificationAgentTypes",
         ts: "export interface NotificationAgentTypes {\n  discord?: number;\n  email?: number;\n  pushbullet?: number;\n  pushover?: number;\n  slack?: number;\n  telegram?: number;\n  webhook?: number;\n  webpush?: number;\n}",
+        schema: "{\"properties\":{\"discord\":{\"type\":\"number\"},\"email\":{\"type\":\"number\"},\"pushbullet\":{\"type\":\"number\"},\"pushover\":{\"type\":\"number\"},\"slack\":{\"type\":\"number\"},\"telegram\":{\"type\":\"number\"},\"webhook\":{\"type\":\"number\"},\"webpush\":{\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NotificationEmailSettings",
         ts: "export interface NotificationEmailSettings {\n  enabled?: boolean;\n  options?: { allowSelfSigned?: boolean; authPass?: string | null; authUser?: string | null; emailFrom?: string; ignoreTls?: boolean; requireTls?: boolean; secure?: boolean; senderName?: string; smtpHost?: string; smtpPort?: number; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"allowSelfSigned\":{\"example\":false,\"type\":\"boolean\"},\"authPass\":{\"nullable\":true,\"type\":\"string\"},\"authUser\":{\"nullable\":true,\"type\":\"string\"},\"emailFrom\":{\"example\":\"no-reply@example.com\",\"type\":\"string\"},\"ignoreTls\":{\"example\":false,\"type\":\"boolean\"},\"requireTls\":{\"example\":false,\"type\":\"boolean\"},\"secure\":{\"example\":false,\"type\":\"boolean\"},\"senderName\":{\"example\":\"Seerr\",\"type\":\"string\"},\"smtpHost\":{\"example\":\"127.0.0.1\",\"type\":\"string\"},\"smtpPort\":{\"example\":465,\"type\":\"number\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "NtfySettings",
         ts: "export interface NtfySettings {\n  enabled?: boolean;\n  options?: { authMethodToken?: boolean; authMethodUsernamePassword?: boolean; locale?: string; password?: string; priority?: number; tags?: string; token?: string; topic?: string; url?: string; username?: string; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"authMethodToken\":{\"type\":\"boolean\"},\"authMethodUsernamePassword\":{\"type\":\"boolean\"},\"locale\":{\"type\":\"string\"},\"password\":{\"type\":\"string\"},\"priority\":{\"type\":\"number\"},\"tags\":{\"type\":\"string\"},\"token\":{\"type\":\"string\"},\"topic\":{\"type\":\"string\"},\"url\":{\"type\":\"string\"},\"username\":{\"type\":\"string\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "OverrideRule",
         ts: "export interface OverrideRule {\n  id?: string;\n}",
+        schema: "{\"properties\":{\"id\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PageInfo",
         ts: "export interface PageInfo {\n  page?: number;\n  pages?: number;\n  results?: number;\n}",
+        schema: "{\"properties\":{\"page\":{\"example\":1,\"type\":\"number\"},\"pages\":{\"example\":10,\"type\":\"number\"},\"results\":{\"example\":100,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PersonDetails",
         ts: "export interface PersonDetails {\n  adult?: boolean;\n  alsoKnownAs?: string[];\n  biography?: string;\n  deathday?: string;\n  gender?: string;\n  homepage?: string;\n  id?: number;\n  imdbId?: string;\n  knownForDepartment?: string;\n  name?: string;\n  placeOfBirth?: string;\n  popularity?: string;\n  profilePath?: string;\n}",
+        schema: "{\"properties\":{\"adult\":{\"type\":\"boolean\"},\"alsoKnownAs\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"biography\":{\"type\":\"string\"},\"deathday\":{\"type\":\"string\"},\"gender\":{\"type\":\"string\"},\"homepage\":{\"type\":\"string\"},\"id\":{\"example\":1,\"type\":\"number\"},\"imdbId\":{\"type\":\"string\"},\"knownForDepartment\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"placeOfBirth\":{\"type\":\"string\"},\"popularity\":{\"type\":\"string\"},\"profilePath\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PersonResult",
         ts: "export interface PersonResult {\n  adult?: boolean;\n  id?: number;\n  knownFor?: (MovieResult | TvResult)[];\n  mediaType?: string;\n  profilePath?: string;\n}",
+        schema: "{\"properties\":{\"adult\":{\"example\":false,\"type\":\"boolean\"},\"id\":{\"example\":12345,\"type\":\"number\"},\"knownFor\":{\"items\":{\"oneOf\":[{\"$ref\":\"#/components/schemas/MovieResult\"},{\"$ref\":\"#/components/schemas/TvResult\"}]},\"type\":\"array\"},\"mediaType\":{\"default\":\"person\",\"type\":\"string\"},\"profilePath\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PlexConnection",
         ts: "export interface PlexConnection {\n  address: string;\n  local: boolean;\n  message?: string;\n  port: number;\n  protocol: string;\n  status?: number;\n  uri: string;\n}",
+        schema: "{\"properties\":{\"address\":{\"example\":\"127.0.0.1\",\"type\":\"string\"},\"local\":{\"example\":true,\"type\":\"boolean\"},\"message\":{\"example\":\"OK\",\"type\":\"string\"},\"port\":{\"example\":32400,\"type\":\"number\"},\"protocol\":{\"example\":\"https\",\"type\":\"string\"},\"status\":{\"example\":200,\"type\":\"number\"},\"uri\":{\"example\":\"https://127-0-0-1.2ab6ce1a093d465e910def96cf4e4799.plex.direct:32400\",\"type\":\"string\"}},\"required\":[\"protocol\",\"address\",\"port\",\"uri\",\"local\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "PlexDevice",
         ts: "export interface PlexDevice {\n  accessToken?: string;\n  clientIdentifier: string;\n  connection: PlexConnection[];\n  createdAt: string;\n  device: string;\n  dnsRebindingProtection?: boolean;\n  home?: boolean;\n  httpsRequired?: boolean;\n  lastSeenAt: string;\n  name: string;\n  natLoopbackSupported?: boolean;\n  owned: boolean;\n  ownerID?: string;\n  platform: string;\n  platformVersion?: string;\n  presence?: boolean;\n  product: string;\n  productVersion: string;\n  provides: string[];\n  publicAddress?: string;\n  publicAddressMatches?: boolean;\n  relay?: boolean;\n  sourceTitle?: string;\n  synced?: boolean;\n}",
+        schema: "{\"properties\":{\"accessToken\":{\"example\":\"supersecretaccesstoken\",\"type\":\"string\"},\"clientIdentifier\":{\"example\":\"85a943ce-a0cc-4d2a-a4ec-f74f06e40feb\",\"type\":\"string\"},\"connection\":{\"items\":{\"$ref\":\"#/components/schemas/PlexConnection\"},\"type\":\"array\"},\"createdAt\":{\"example\":\"2021-01-01T00:00:00.000Z\",\"type\":\"string\"},\"device\":{\"example\":\"PC\",\"type\":\"string\"},\"dnsRebindingProtection\":{\"example\":false,\"type\":\"boolean\"},\"home\":{\"example\":true,\"type\":\"boolean\"},\"httpsRequired\":{\"example\":true,\"type\":\"boolean\"},\"lastSeenAt\":{\"example\":\"2021-01-01T00:00:00.000Z\",\"type\":\"string\"},\"name\":{\"example\":\"My Plex Server\",\"type\":\"string\"},\"natLoopbackSupported\":{\"example\":false,\"type\":\"boolean\"},\"owned\":{\"example\":true,\"type\":\"boolean\"},\"ownerID\":{\"example\":\"12345\",\"type\":\"string\"},\"platform\":{\"example\":\"Linux\",\"type\":\"string\"},\"platformVersion\":{\"example\":\"default/linux/amd64/17.1/systemd\",\"type\":\"string\"},\"presence\":{\"example\":true,\"type\":\"boolean\"},\"product\":{\"example\":\"Plex Media Server\",\"type\":\"string\"},\"productVersion\":{\"example\":\"1.21\",\"type\":\"string\"},\"provides\":{\"items\":{\"example\":\"server\",\"type\":\"string\"},\"type\":\"array\"},\"publicAddress\":{\"example\":\"127.0.0.1\",\"type\":\"string\"},\"publicAddressMatches\":{\"example\":false,\"type\":\"boolean\"},\"relay\":{\"example\":true,\"type\":\"boolean\"},\"sourceTitle\":{\"example\":\"xyzabc\",\"type\":\"string\"},\"synced\":{\"example\":true,\"type\":\"boolean\"}},\"required\":[\"name\",\"product\",\"productVersion\",\"platform\",\"device\",\"clientIdentifier\",\"createdAt\",\"lastSeenAt\",\"provides\",\"owned\",\"connection\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "PlexLibrary",
         ts: "export interface PlexLibrary {\n  enabled: boolean;\n  id: string;\n  name: string;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"id\":{\"type\":\"string\"},\"name\":{\"example\":\"Movies\",\"type\":\"string\"}},\"required\":[\"id\",\"name\",\"enabled\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "PlexSettings",
         ts: "export interface PlexSettings {\n  ip: string;\n  libraries?: PlexLibrary[];\n  machineId: string;\n  name: string;\n  port: number;\n  useSsl?: boolean | null;\n  webAppUrl?: string | null;\n}",
+        schema: "{\"properties\":{\"ip\":{\"example\":\"127.0.0.1\",\"type\":\"string\"},\"libraries\":{\"items\":{\"$ref\":\"#/components/schemas/PlexLibrary\"},\"readOnly\":true,\"type\":\"array\"},\"machineId\":{\"example\":\"1234123412341234\",\"readOnly\":true,\"type\":\"string\"},\"name\":{\"example\":\"Main Server\",\"readOnly\":true,\"type\":\"string\"},\"port\":{\"example\":32400,\"type\":\"number\"},\"useSsl\":{\"nullable\":true,\"type\":\"boolean\"},\"webAppUrl\":{\"example\":\"https://app.plex.tv/desktop\",\"nullable\":true,\"type\":\"string\"}},\"required\":[\"name\",\"machineId\",\"ip\",\"port\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "ProductionCompany",
         ts: "export interface ProductionCompany {\n  id?: number;\n  logoPath?: string | null;\n  name?: string;\n  originCountry?: string;\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":1,\"type\":\"number\"},\"logoPath\":{\"nullable\":true,\"type\":\"string\"},\"name\":{\"type\":\"string\"},\"originCountry\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PublicSettings",
         ts: "export interface PublicSettings {\n  initialized: boolean;\n  plexClientIdentifier: string;\n}",
+        schema: "{\"properties\":{\"initialized\":{\"example\":false,\"type\":\"boolean\"},\"plexClientIdentifier\":{\"description\":\"Instance Plex OAuth client identifier\",\"example\":\"6919275e-142a-48d8-be6b-93594cbd4626\",\"format\":\"uuid\",\"type\":\"string\"}},\"required\":[\"initialized\",\"plexClientIdentifier\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "PushbulletSettings",
         ts: "export interface PushbulletSettings {\n  enabled?: boolean;\n  options?: { accessToken?: string; channelTag?: string | null; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"accessToken\":{\"type\":\"string\"},\"channelTag\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "PushoverSettings",
         ts: "export interface PushoverSettings {\n  enabled?: boolean;\n  options?: { accessToken?: string; sound?: string; userToken?: string; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"accessToken\":{\"type\":\"string\"},\"sound\":{\"type\":\"string\"},\"userToken\":{\"type\":\"string\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "RadarrSettings",
         ts: "export interface RadarrSettings {\n  activeDirectory: string;\n  activeProfileId: number;\n  activeProfileName: string;\n  apiKey: string;\n  baseUrl?: string;\n  externalUrl?: string;\n  hostname: string;\n  id?: number;\n  is4k: boolean;\n  isDefault: boolean;\n  minimumAvailability: string;\n  name: string;\n  port: number;\n  preventSearch?: boolean;\n  syncEnabled?: boolean;\n  useSsl: boolean;\n}",
+        schema: "{\"properties\":{\"activeDirectory\":{\"example\":\"/movies\",\"type\":\"string\"},\"activeProfileId\":{\"example\":1,\"type\":\"number\"},\"activeProfileName\":{\"example\":\"720p/1080p\",\"type\":\"string\"},\"apiKey\":{\"example\":\"exampleapikey\",\"type\":\"string\"},\"baseUrl\":{\"type\":\"string\"},\"externalUrl\":{\"example\":\"http://radarr.example.com\",\"type\":\"string\"},\"hostname\":{\"example\":\"127.0.0.1\",\"type\":\"string\"},\"id\":{\"example\":0,\"readOnly\":true,\"type\":\"number\"},\"is4k\":{\"example\":false,\"type\":\"boolean\"},\"isDefault\":{\"example\":false,\"type\":\"boolean\"},\"minimumAvailability\":{\"example\":\"In Cinema\",\"type\":\"string\"},\"name\":{\"example\":\"Radarr Main\",\"type\":\"string\"},\"port\":{\"example\":7878,\"type\":\"number\"},\"preventSearch\":{\"example\":false,\"type\":\"boolean\"},\"syncEnabled\":{\"example\":false,\"type\":\"boolean\"},\"useSsl\":{\"example\":false,\"type\":\"boolean\"}},\"required\":[\"name\",\"hostname\",\"port\",\"apiKey\",\"useSsl\",\"activeProfileId\",\"activeProfileName\",\"activeDirectory\",\"is4k\",\"minimumAvailability\",\"isDefault\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "RelatedVideo",
         ts: "export interface RelatedVideo {\n  key?: string;\n  name?: string;\n  site?: \"YouTube\";\n  size?: number;\n  type?: \"Clip\" | \"Teaser\" | \"Trailer\" | \"Featurette\" | \"Opening Credits\" | \"Behind the Scenes\" | \"Bloopers\";\n  url?: string;\n}",
+        schema: "{\"properties\":{\"key\":{\"example\":\"9qhL2_UxXM0\",\"type\":\"string\"},\"name\":{\"example\":\"Trailer for some movie (1978)\",\"type\":\"string\"},\"site\":{\"enum\":[\"YouTube\"],\"type\":\"string\"},\"size\":{\"example\":1080,\"type\":\"number\"},\"type\":{\"enum\":[\"Clip\",\"Teaser\",\"Trailer\",\"Featurette\",\"Opening Credits\",\"Behind the Scenes\",\"Bloopers\"],\"example\":\"Trailer\",\"type\":\"string\"},\"url\":{\"example\":\"https://www.youtube.com/watch?v=9qhL2_UxXM0/\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "Season",
         ts: "export interface Season {\n  airDate?: string | null;\n  episodeCount?: number;\n  episodes?: Episode[];\n  id?: number;\n  name?: string;\n  overview?: string;\n  posterPath?: string;\n  seasonNumber?: number;\n}",
+        schema: "{\"properties\":{\"airDate\":{\"nullable\":true,\"type\":\"string\"},\"episodeCount\":{\"type\":\"number\"},\"episodes\":{\"items\":{\"$ref\":\"#/components/schemas/Episode\"},\"type\":\"array\"},\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"overview\":{\"type\":\"string\"},\"posterPath\":{\"type\":\"string\"},\"seasonNumber\":{\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ServarrTag",
         ts: "export interface ServarrTag {\n  id?: number;\n  label?: string;\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":1,\"type\":\"number\"},\"label\":{\"example\":\"A Label\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "ServiceProfile",
         ts: "export interface ServiceProfile {\n  id?: number;\n  name?: string;\n}",
+        schema: "{\"properties\":{\"id\":{\"example\":1,\"type\":\"number\"},\"name\":{\"example\":\"720p/1080p\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SlackSettings",
         ts: "export interface SlackSettings {\n  enabled?: boolean;\n  options?: { webhookUrl?: string; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"webhookUrl\":{\"type\":\"string\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SonarrSeries",
         ts: "export interface SonarrSeries {\n  addOptions?: ({ ignoreEpisodesWithFiles?: boolean | null; ignoreEpisodesWithoutFiles?: boolean | null; searchForMissingEpisodes?: boolean | null; })[];\n  added?: string;\n  airTime?: string;\n  certification?: string;\n  cleanTitle?: string;\n  firstAired?: string;\n  genres?: string[];\n  id?: number | null;\n  images?: { coverType?: string; url?: string; }[];\n  imdbId?: string;\n  languageProfileId?: number;\n  lastInfoSync?: string | null;\n  monitored?: boolean;\n  network?: string;\n  overview?: string;\n  path?: string;\n  profileId?: number;\n  qualityProfileId?: number;\n  ratings?: { value?: number; votes?: number; }[];\n  remotePoster?: string;\n  rootFolderPath?: string | null;\n  runtime?: number;\n  seasonCount?: number;\n  seasonFolder?: boolean;\n  seasons?: { monitored?: boolean; seasonNumber?: number; }[];\n  seriesType?: string;\n  sortTitle?: string;\n  status?: string;\n  tags?: string[];\n  title?: string;\n  titleSlug?: string;\n  tvMazeId?: number;\n  tvRageId?: number;\n  tvdbId?: number;\n  useSceneNumbering?: boolean;\n  year?: number;\n}",
+        schema: "{\"properties\":{\"addOptions\":{\"items\":{\"properties\":{\"ignoreEpisodesWithFiles\":{\"nullable\":true,\"type\":\"boolean\"},\"ignoreEpisodesWithoutFiles\":{\"nullable\":true,\"type\":\"boolean\"},\"searchForMissingEpisodes\":{\"nullable\":true,\"type\":\"boolean\"}},\"type\":\"object\"},\"type\":\"array\"},\"added\":{\"type\":\"string\"},\"airTime\":{\"example\":\"02:15\",\"type\":\"string\"},\"certification\":{\"type\":\"string\"},\"cleanTitle\":{\"type\":\"string\"},\"firstAired\":{\"type\":\"string\"},\"genres\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"id\":{\"nullable\":true,\"type\":\"number\"},\"images\":{\"items\":{\"properties\":{\"coverType\":{\"example\":\"banner\",\"type\":\"string\"},\"url\":{\"example\":\"/sonarr/MediaCoverProxy/6467f05d9872726ad08cbf920e5fee4bf69198682260acab8eab5d3c2c958e92/5c8f116c6aa5c.jpg\",\"type\":\"string\"}},\"type\":\"object\"},\"type\":\"array\"},\"imdbId\":{\"type\":\"string\"},\"languageProfileId\":{\"type\":\"number\"},\"lastInfoSync\":{\"nullable\":true,\"type\":\"string\"},\"monitored\":{\"type\":\"boolean\"},\"network\":{\"example\":\"CBS\",\"type\":\"string\"},\"overview\":{\"example\":\"The thread is picked up again by Marianne Schmidt which ...\",\"type\":\"string\"},\"path\":{\"type\":\"string\"},\"profileId\":{\"type\":\"number\"},\"qualityProfileId\":{\"type\":\"number\"},\"ratings\":{\"items\":{\"properties\":{\"value\":{\"type\":\"number\"},\"votes\":{\"type\":\"number\"}},\"type\":\"object\"},\"type\":\"array\"},\"remotePoster\":{\"example\":\"https://artworks.thetvdb.com/banners/posters/5c8f116129983.jpg\",\"type\":\"string\"},\"rootFolderPath\":{\"nullable\":true,\"type\":\"string\"},\"runtime\":{\"type\":\"number\"},\"seasonCount\":{\"example\":1,\"type\":\"number\"},\"seasonFolder\":{\"type\":\"boolean\"},\"seasons\":{\"items\":{\"properties\":{\"monitored\":{\"example\":true,\"type\":\"boolean\"},\"seasonNumber\":{\"example\":1,\"type\":\"number\"}},\"type\":\"object\"},\"type\":\"array\"},\"seriesType\":{\"type\":\"string\"},\"sortTitle\":{\"example\":\"covid 25\",\"type\":\"string\"},\"status\":{\"example\":\"upcoming\",\"type\":\"string\"},\"tags\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"title\":{\"example\":\"COVID-25\",\"type\":\"string\"},\"titleSlug\":{\"type\":\"string\"},\"tvMazeId\":{\"type\":\"number\"},\"tvRageId\":{\"type\":\"number\"},\"tvdbId\":{\"example\":12345,\"type\":\"number\"},\"useSceneNumbering\":{\"type\":\"boolean\"},\"year\":{\"example\":2015,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "SonarrSettings",
         ts: "export interface SonarrSettings {\n  activeAnimeDirectory?: string | null;\n  activeAnimeLanguageProfileId?: number | null;\n  activeAnimeProfileId?: number | null;\n  activeAnimeProfileName?: string | null;\n  activeDirectory: string;\n  activeLanguageProfileId?: number;\n  activeProfileId: number;\n  activeProfileName: string;\n  apiKey: string;\n  baseUrl?: string;\n  enableSeasonFolders: boolean;\n  externalUrl?: string;\n  hostname: string;\n  id?: number;\n  is4k: boolean;\n  isDefault: boolean;\n  name: string;\n  port: number;\n  preventSearch?: boolean;\n  syncEnabled?: boolean;\n  useSsl: boolean;\n}",
+        schema: "{\"properties\":{\"activeAnimeDirectory\":{\"nullable\":true,\"type\":\"string\"},\"activeAnimeLanguageProfileId\":{\"nullable\":true,\"type\":\"number\"},\"activeAnimeProfileId\":{\"nullable\":true,\"type\":\"number\"},\"activeAnimeProfileName\":{\"example\":\"720p/1080p\",\"nullable\":true,\"type\":\"string\"},\"activeDirectory\":{\"example\":\"/tv/\",\"type\":\"string\"},\"activeLanguageProfileId\":{\"example\":1,\"type\":\"number\"},\"activeProfileId\":{\"example\":1,\"type\":\"number\"},\"activeProfileName\":{\"example\":\"720p/1080p\",\"type\":\"string\"},\"apiKey\":{\"example\":\"exampleapikey\",\"type\":\"string\"},\"baseUrl\":{\"type\":\"string\"},\"enableSeasonFolders\":{\"example\":false,\"type\":\"boolean\"},\"externalUrl\":{\"example\":\"http://radarr.example.com\",\"type\":\"string\"},\"hostname\":{\"example\":\"127.0.0.1\",\"type\":\"string\"},\"id\":{\"example\":0,\"readOnly\":true,\"type\":\"number\"},\"is4k\":{\"example\":false,\"type\":\"boolean\"},\"isDefault\":{\"example\":false,\"type\":\"boolean\"},\"name\":{\"example\":\"Sonarr Main\",\"type\":\"string\"},\"port\":{\"example\":8989,\"type\":\"number\"},\"preventSearch\":{\"example\":false,\"type\":\"boolean\"},\"syncEnabled\":{\"example\":false,\"type\":\"boolean\"},\"useSsl\":{\"example\":false,\"type\":\"boolean\"}},\"required\":[\"name\",\"hostname\",\"port\",\"apiKey\",\"useSsl\",\"activeProfileId\",\"activeProfileName\",\"activeDirectory\",\"is4k\",\"enableSeasonFolders\",\"isDefault\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "SpokenLanguage",
         ts: "export interface SpokenLanguage {\n  englishName?: string | null;\n  iso_639_1?: string;\n  name?: string;\n}",
+        schema: "{\"properties\":{\"englishName\":{\"example\":\"English\",\"nullable\":true,\"type\":\"string\"},\"iso_639_1\":{\"example\":\"en\",\"type\":\"string\"},\"name\":{\"example\":\"English\",\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TautulliSettings",
         ts: "export interface TautulliSettings {\n  apiKey?: string | null;\n  externalUrl?: string | null;\n  hostname?: string | null;\n  port?: number | null;\n  useSsl?: boolean | null;\n}",
+        schema: "{\"properties\":{\"apiKey\":{\"nullable\":true,\"type\":\"string\"},\"externalUrl\":{\"nullable\":true,\"type\":\"string\"},\"hostname\":{\"example\":\"tautulli.example.com\",\"nullable\":true,\"type\":\"string\"},\"port\":{\"example\":8181,\"nullable\":true,\"type\":\"number\"},\"useSsl\":{\"nullable\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TelegramSettings",
         ts: "export interface TelegramSettings {\n  enabled?: boolean;\n  options?: { botAPI?: string; botUsername?: string; chatId?: string; messageThreadId?: string; sendSilently?: boolean; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"botAPI\":{\"type\":\"string\"},\"botUsername\":{\"type\":\"string\"},\"chatId\":{\"type\":\"string\"},\"messageThreadId\":{\"type\":\"string\"},\"sendSilently\":{\"type\":\"boolean\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TvDetails",
         ts: "export interface TvDetails {\n  backdropPath?: string;\n  contentRatings?: { results?: { iso_3166_1?: string; rating?: string; }[]; };\n  createdBy?: ({ gender?: number; id?: number; name?: string; profilePath?: string | null; })[];\n  credits?: { cast?: Cast[]; crew?: Crew[]; };\n  episodeRunTime?: number[];\n  externalIds?: ExternalIds;\n  firstAirDate?: string;\n  genres?: Genre[];\n  homepage?: string;\n  id?: number;\n  inProduction?: boolean;\n  keywords?: Keyword[];\n  languages?: string[];\n  lastAirDate?: string;\n  lastEpisodeToAir?: Episode;\n  mediaInfo?: MediaInfo;\n  name?: string;\n  networks?: ProductionCompany[];\n  nextEpisodeToAir?: Episode;\n  numberOfEpisodes?: number;\n  numberOfSeason?: number;\n  originCountry?: string[];\n  originalLanguage?: string;\n  originalName?: string;\n  overview?: string;\n  popularity?: number;\n  posterPath?: string;\n  productionCompanies?: ProductionCompany[];\n  productionCountries?: { iso_3166_1?: string; name?: string; }[];\n  seasons?: Season[];\n  spokenLanguages?: SpokenLanguage[];\n  status?: string;\n  tagline?: string;\n  type?: string;\n  voteAverage?: number;\n  voteCount?: number;\n  watchProviders?: WatchProviders[];\n}",
+        schema: "{\"properties\":{\"backdropPath\":{\"type\":\"string\"},\"contentRatings\":{\"properties\":{\"results\":{\"items\":{\"properties\":{\"iso_3166_1\":{\"example\":\"US\",\"type\":\"string\"},\"rating\":{\"example\":\"TV-14\",\"type\":\"string\"}},\"type\":\"object\"},\"type\":\"array\"}},\"type\":\"object\"},\"createdBy\":{\"items\":{\"properties\":{\"gender\":{\"type\":\"number\"},\"id\":{\"type\":\"number\"},\"name\":{\"type\":\"string\"},\"profilePath\":{\"nullable\":true,\"type\":\"string\"}},\"type\":\"object\"},\"type\":\"array\"},\"credits\":{\"properties\":{\"cast\":{\"items\":{\"$ref\":\"#/components/schemas/Cast\"},\"type\":\"array\"},\"crew\":{\"items\":{\"$ref\":\"#/components/schemas/Crew\"},\"type\":\"array\"}},\"type\":\"object\"},\"episodeRunTime\":{\"items\":{\"type\":\"number\"},\"type\":\"array\"},\"externalIds\":{\"$ref\":\"#/components/schemas/ExternalIds\"},\"firstAirDate\":{\"type\":\"string\"},\"genres\":{\"items\":{\"$ref\":\"#/components/schemas/Genre\"},\"type\":\"array\"},\"homepage\":{\"type\":\"string\"},\"id\":{\"example\":123,\"type\":\"number\"},\"inProduction\":{\"type\":\"boolean\"},\"keywords\":{\"items\":{\"$ref\":\"#/components/schemas/Keyword\"},\"type\":\"array\"},\"languages\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"lastAirDate\":{\"type\":\"string\"},\"lastEpisodeToAir\":{\"$ref\":\"#/components/schemas/Episode\"},\"mediaInfo\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"name\":{\"type\":\"string\"},\"networks\":{\"items\":{\"$ref\":\"#/components/schemas/ProductionCompany\"},\"type\":\"array\"},\"nextEpisodeToAir\":{\"$ref\":\"#/components/schemas/Episode\"},\"numberOfEpisodes\":{\"type\":\"number\"},\"numberOfSeason\":{\"type\":\"number\"},\"originCountry\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"originalLanguage\":{\"type\":\"string\"},\"originalName\":{\"type\":\"string\"},\"overview\":{\"type\":\"string\"},\"popularity\":{\"type\":\"number\"},\"posterPath\":{\"type\":\"string\"},\"productionCompanies\":{\"items\":{\"$ref\":\"#/components/schemas/ProductionCompany\"},\"type\":\"array\"},\"productionCountries\":{\"items\":{\"properties\":{\"iso_3166_1\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"}},\"type\":\"object\"},\"type\":\"array\"},\"seasons\":{\"items\":{\"$ref\":\"#/components/schemas/Season\"},\"type\":\"array\"},\"spokenLanguages\":{\"items\":{\"$ref\":\"#/components/schemas/SpokenLanguage\"},\"type\":\"array\"},\"status\":{\"type\":\"string\"},\"tagline\":{\"type\":\"string\"},\"type\":{\"type\":\"string\"},\"voteAverage\":{\"type\":\"number\"},\"voteCount\":{\"type\":\"number\"},\"watchProviders\":{\"items\":{\"$ref\":\"#/components/schemas/WatchProviders\"},\"type\":\"array\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "TvResult",
         ts: "export interface TvResult {\n  backdropPath?: string;\n  firstAirDate?: string;\n  genreIds?: number[];\n  id?: number;\n  mediaInfo?: MediaInfo;\n  mediaType?: string;\n  name?: string;\n  originCountry?: string[];\n  originalLanguage?: string;\n  originalName?: string;\n  overview?: string;\n  popularity?: number;\n  posterPath?: string;\n  voteAverage?: number;\n  voteCount?: number;\n}",
+        schema: "{\"properties\":{\"backdropPath\":{\"type\":\"string\"},\"firstAirDate\":{\"type\":\"string\"},\"genreIds\":{\"items\":{\"type\":\"number\"},\"type\":\"array\"},\"id\":{\"example\":1234,\"type\":\"number\"},\"mediaInfo\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"mediaType\":{\"type\":\"string\"},\"name\":{\"example\":\"TV Show Name\",\"type\":\"string\"},\"originCountry\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"originalLanguage\":{\"example\":\"en\",\"type\":\"string\"},\"originalName\":{\"example\":\"Original TV Show Name\",\"type\":\"string\"},\"overview\":{\"example\":\"Overview of the movie\",\"type\":\"string\"},\"popularity\":{\"example\":10,\"type\":\"number\"},\"posterPath\":{\"type\":\"string\"},\"voteAverage\":{\"type\":\"number\"},\"voteCount\":{\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "User",
         ts: "export interface User {\n  avatar?: string;\n  createdAt: string;\n  email: string;\n  id: number;\n  jellyfinAuthToken?: string;\n  permissions?: number;\n  plexToken?: string;\n  plexUsername?: string;\n  requestCount?: number;\n  updatedAt: string;\n  userType?: number;\n  username?: string;\n}",
+        schema: "{\"properties\":{\"avatar\":{\"readOnly\":true,\"type\":\"string\"},\"createdAt\":{\"example\":\"2020-09-02T05:02:23.000Z\",\"readOnly\":true,\"type\":\"string\"},\"email\":{\"example\":\"hey@itsme.com\",\"readOnly\":true,\"type\":\"string\"},\"id\":{\"example\":1,\"readOnly\":true,\"type\":\"integer\"},\"jellyfinAuthToken\":{\"readOnly\":true,\"type\":\"string\"},\"permissions\":{\"example\":0,\"type\":\"number\"},\"plexToken\":{\"readOnly\":true,\"type\":\"string\"},\"plexUsername\":{\"readOnly\":true,\"type\":\"string\"},\"requestCount\":{\"example\":5,\"readOnly\":true,\"type\":\"number\"},\"updatedAt\":{\"example\":\"2020-09-02T05:02:23.000Z\",\"readOnly\":true,\"type\":\"string\"},\"userType\":{\"example\":1,\"readOnly\":true,\"type\":\"integer\"},\"username\":{\"type\":\"string\"}},\"required\":[\"id\",\"email\",\"createdAt\",\"updatedAt\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "UserSettings",
         ts: "export interface UserSettings {\n  discoverRegion?: string | null;\n  email?: string;\n  globalMovieQuotaDays?: number | null;\n  globalMovieQuotaLimit?: number | null;\n  globalTvQuotaDays?: number | null;\n  globalTvQuotaLimit?: number | null;\n  locale?: string | null;\n  movieQuotaDays?: number | null;\n  movieQuotaLimit?: number | null;\n  originalLanguage?: string | null;\n  streamingRegion?: string | null;\n  tvQuotaDays?: number | null;\n  tvQuotaLimit?: number | null;\n  username?: string | null;\n  watchlistSyncMovies?: boolean | null;\n  watchlistSyncTv?: boolean | null;\n}",
+        schema: "{\"properties\":{\"discoverRegion\":{\"example\":\"US\",\"nullable\":true,\"type\":\"string\"},\"email\":{\"example\":\"user@example.com\",\"type\":\"string\"},\"globalMovieQuotaDays\":{\"description\":\"Global movie quota days setting\",\"example\":30,\"nullable\":true,\"type\":\"number\"},\"globalMovieQuotaLimit\":{\"description\":\"Global movie quota limit setting\",\"example\":10,\"nullable\":true,\"type\":\"number\"},\"globalTvQuotaDays\":{\"description\":\"Global TV quota days setting\",\"example\":14,\"nullable\":true,\"type\":\"number\"},\"globalTvQuotaLimit\":{\"description\":\"Global TV quota limit setting\",\"example\":5,\"nullable\":true,\"type\":\"number\"},\"locale\":{\"example\":\"en\",\"nullable\":true,\"type\":\"string\"},\"movieQuotaDays\":{\"description\":\"Time period in days for movie quota\",\"example\":30,\"nullable\":true,\"type\":\"number\"},\"movieQuotaLimit\":{\"description\":\"Maximum number of movie requests allowed\",\"example\":10,\"nullable\":true,\"type\":\"number\"},\"originalLanguage\":{\"example\":\"en\",\"nullable\":true,\"type\":\"string\"},\"streamingRegion\":{\"example\":\"US\",\"nullable\":true,\"type\":\"string\"},\"tvQuotaDays\":{\"description\":\"Time period in days for TV quota\",\"example\":14,\"nullable\":true,\"type\":\"number\"},\"tvQuotaLimit\":{\"description\":\"Maximum number of TV requests allowed\",\"example\":5,\"nullable\":true,\"type\":\"number\"},\"username\":{\"example\":\"Mr User\",\"nullable\":true,\"type\":\"string\"},\"watchlistSyncMovies\":{\"description\":\"Enable watchlist sync for movies\",\"example\":true,\"nullable\":true,\"type\":\"boolean\"},\"watchlistSyncTv\":{\"description\":\"Enable watchlist sync for TV\",\"example\":false,\"nullable\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "UserSettingsNotifications",
         ts: "export interface UserSettingsNotifications {\n  discordEnabled?: boolean;\n  discordEnabledTypes?: number | null;\n  discordIds?: string[] | null;\n  emailEnabled?: boolean;\n  notificationTypes?: NotificationAgentTypes;\n  pgpKey?: string | null;\n  pushbulletAccessToken?: string | null;\n  pushoverApplicationToken?: string | null;\n  pushoverSound?: string | null;\n  pushoverUserKey?: string | null;\n  telegramBotUsername?: string | null;\n  telegramChatId?: string | null;\n  telegramEnabled?: boolean;\n  telegramMessageThreadId?: string | null;\n  telegramSendSilently?: boolean | null;\n}",
+        schema: "{\"properties\":{\"discordEnabled\":{\"type\":\"boolean\"},\"discordEnabledTypes\":{\"nullable\":true,\"type\":\"number\"},\"discordIds\":{\"items\":{\"type\":\"string\"},\"nullable\":true,\"type\":\"array\"},\"emailEnabled\":{\"type\":\"boolean\"},\"notificationTypes\":{\"$ref\":\"#/components/schemas/NotificationAgentTypes\"},\"pgpKey\":{\"nullable\":true,\"type\":\"string\"},\"pushbulletAccessToken\":{\"nullable\":true,\"type\":\"string\"},\"pushoverApplicationToken\":{\"nullable\":true,\"type\":\"string\"},\"pushoverSound\":{\"nullable\":true,\"type\":\"string\"},\"pushoverUserKey\":{\"nullable\":true,\"type\":\"string\"},\"telegramBotUsername\":{\"nullable\":true,\"type\":\"string\"},\"telegramChatId\":{\"nullable\":true,\"type\":\"string\"},\"telegramEnabled\":{\"type\":\"boolean\"},\"telegramMessageThreadId\":{\"nullable\":true,\"type\":\"string\"},\"telegramSendSilently\":{\"nullable\":true,\"type\":\"boolean\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "WatchProviderDetails",
         ts: "export interface WatchProviderDetails {\n  displayPriority?: number;\n  id?: number;\n  logoPath?: string;\n  name?: string;\n}",
+        schema: "{\"properties\":{\"displayPriority\":{\"type\":\"number\"},\"id\":{\"type\":\"number\"},\"logoPath\":{\"type\":\"string\"},\"name\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "WatchProviderRegion",
         ts: "export interface WatchProviderRegion {\n  english_name?: string;\n  iso_3166_1?: string;\n  native_name?: string;\n}",
+        schema: "{\"properties\":{\"english_name\":{\"type\":\"string\"},\"iso_3166_1\":{\"type\":\"string\"},\"native_name\":{\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "WatchProviders",
         ts: "export type WatchProviders = { buy?: WatchProviderDetails[]; flatrate?: unknown; iso_3166_1?: string; link?: string; }[];",
+        schema: "{\"items\":{\"properties\":{\"buy\":{\"items\":{\"$ref\":\"#/components/schemas/WatchProviderDetails\"},\"type\":\"array\"},\"flatrate\":{\"items\":{\"$ref\":\"#/components/schemas/WatchProviderDetails\"}},\"iso_3166_1\":{\"type\":\"string\"},\"link\":{\"type\":\"string\"}},\"type\":\"object\"},\"type\":\"array\"}",
     },
     TypeDef {
         name: "Watchlist",
         ts: "export interface Watchlist {\n  createdAt?: string;\n  id?: number;\n  media?: MediaInfo;\n  ratingKey?: string;\n  requestedBy?: User;\n  title?: string;\n  tmdbId?: number;\n  type?: string;\n  updatedAt?: string;\n}",
+        schema: "{\"properties\":{\"createdAt\":{\"example\":\"2020-09-12T10:00:27.000Z\",\"readOnly\":true,\"type\":\"string\"},\"id\":{\"example\":1,\"readOnly\":true,\"type\":\"integer\"},\"media\":{\"$ref\":\"#/components/schemas/MediaInfo\"},\"ratingKey\":{\"type\":\"string\"},\"requestedBy\":{\"$ref\":\"#/components/schemas/User\"},\"title\":{\"type\":\"string\"},\"tmdbId\":{\"example\":1,\"type\":\"number\"},\"type\":{\"type\":\"string\"},\"updatedAt\":{\"example\":\"2020-09-12T10:00:27.000Z\",\"readOnly\":true,\"type\":\"string\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "WatchlistRequest",
         ts: "export interface WatchlistRequest {\n  mediaType: \"movie\" | \"tv\";\n  ratingKey?: string;\n  title?: string;\n  tmdbId: number;\n}",
+        schema: "{\"properties\":{\"mediaType\":{\"enum\":[\"movie\",\"tv\"],\"type\":\"string\"},\"ratingKey\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"tmdbId\":{\"example\":1,\"type\":\"number\"}},\"required\":[\"tmdbId\",\"mediaType\"],\"type\":\"object\"}",
     },
     TypeDef {
         name: "WebPushSettings",
         ts: "export interface WebPushSettings {\n  enabled?: boolean;\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
     TypeDef {
         name: "WebhookSettings",
         ts: "export interface WebhookSettings {\n  enabled?: boolean;\n  options?: { authHeader?: string; jsonPayload?: string; supportVariables?: boolean; webhookUrl?: string; };\n  types?: number;\n}",
+        schema: "{\"properties\":{\"enabled\":{\"example\":false,\"type\":\"boolean\"},\"options\":{\"properties\":{\"authHeader\":{\"type\":\"string\"},\"jsonPayload\":{\"type\":\"string\"},\"supportVariables\":{\"example\":false,\"type\":\"boolean\"},\"webhookUrl\":{\"type\":\"string\"}},\"type\":\"object\"},\"types\":{\"example\":2,\"type\":\"number\"}},\"type\":\"object\"}",
     },
 ];

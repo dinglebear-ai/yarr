@@ -393,3 +393,17 @@ fn plex_does_not_expose_paths_or_methods_with_server_overrides() {
         assert_eq!(op.omission_reason.is_none(), op.path == "/local");
     }
 }
+
+#[test]
+fn generated_component_schema_escapes_unicode_without_changing_runtime_text() {
+    let types = extract_types(
+        &json!({"components":{"schemas":{"Fixture":{"type":"string","description":"A \u{201c}quoted\u{201d} name"}}}}),
+    );
+    let output = emit_rust("fixture", &[], &types);
+    assert!(output.is_ascii());
+    assert!(output.contains(r"\u{201c}quoted\u{201d}"));
+    assert_eq!(
+        serde_json::from_str::<Value>(&types[0].schema).unwrap()["description"],
+        "A \u{201c}quoted\u{201d} name"
+    );
+}

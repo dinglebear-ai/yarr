@@ -30,6 +30,12 @@ fn server_info_advertises_tools_resources_prompts() {
 #[test]
 fn server_info_includes_implementation_metadata() {
     let server = super::rmcp_server(loopback_state());
-    let _info = server.get_info();
-    // get_info() must not panic — capabilities and server metadata are always set
+    let info = server.get_info();
+    let identity = serde_json::to_value(info.server_info).unwrap();
+    assert_eq!(identity["title"], "Yarr MCP");
+    assert_eq!(identity["description"], env!("CARGO_PKG_DESCRIPTION"));
+    assert_eq!(identity["websiteUrl"], env!("CARGO_PKG_REPOSITORY"));
+    let instructions = info.instructions.unwrap();
+    assert!(instructions.contains("deleting files"));
+    assert!(instructions.contains("before retrying"));
 }

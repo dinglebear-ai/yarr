@@ -306,13 +306,21 @@ async fn modern_codemode_confirms_preflight_targets_then_executes_once() {
 #[tokio::test]
 async fn server_opt_out_runs_each_delete_once_and_preserves_scope_checks() {
     use crate::config::ToolMode;
-    for mode in [ToolMode::Flat, ToolMode::Codemode] {
+    for mode in [ToolMode::Flat, ToolMode::Codemode, ToolMode::Atomic] {
         for modern in [true, false] {
             let (mut state, calls, server) = counting_state(mode).await;
             state.config.disable_delete_prompts = true;
             let (mut params, headers) = match mode {
                 ToolMode::Flat => (destructive_params(), modern_headers()),
                 ToolMode::Codemode => (destructive_codemode_params(), modern_yarr_headers()),
+                ToolMode::Atomic => (
+                    json!({"_meta":modern_meta_with_elicitation(),"name":"sonarr__op__delete_series_by_id","arguments":{"id":1}}),
+                    [
+                        ("mcp-protocol-version", "2026-07-28"),
+                        ("mcp-method", "tools/call"),
+                        ("mcp-name", "sonarr__op__delete_series_by_id"),
+                    ],
+                ),
             };
             let headers: &[(&str, &str)] = if modern {
                 &headers
