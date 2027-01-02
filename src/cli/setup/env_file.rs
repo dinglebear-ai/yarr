@@ -1,6 +1,7 @@
 //! Edits an existing `.env` file without touching lines that setup doesn't manage.
 
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{Result, bail};
 
@@ -82,17 +83,21 @@ fn line_key(line: &str) -> Option<String> {
 }
 
 fn replace_file(data_dir: &Path, path: &Path, contents: &str) -> Result<()> {
-    // Unique per-process temp name so concurrent writes don't race on a fixed path.
-    let temp_path = data_dir.join(format!(".env.tmp.{}", std::process::id()));
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let temp_path = data_dir.join(format!(
+        ".env.tmp.{}.{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
     #[cfg(unix)]
     {
         use std::io::Write;
         use std::os::unix::fs::OpenOptionsExt;
 
-        // mode(0o600) sets permissions at creation, so secrets are never readable by others.
+        // A new file gets mode 0o600 right away. An existing one would keep its own
+        // permissions while the secrets are written, so create_new refuses it.
         let mut file = std::fs::OpenOptions::new()
-            .create(true)
-            .truncate(true)
+            .create_new(true)
             .write(true)
             .mode(0o600)
             .open(&temp_path)?;
