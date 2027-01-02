@@ -10,7 +10,7 @@ recipe, use that.
 | `validate-plugin-layout.sh` | `just validate-plugin` | Checks the plugins: they agree, hide secrets, have no version, and have their hooks |
 | `test-plugin-distribution.js` | | Checks that the skills in `plugins/yarr` are exact copies of those in the small plugins, and that every plugin has its hooks |
 | `test-plugin-http.js` | | Runs the scripts of the small plugins against a fake app |
-| `sync-plugin-manifests.js` | | Puts the version of the npm package in every plugin file, plugin page and `server.json`. `--check` only says whether they match. A release does this by itself |
+| `sync-plugin-manifests.js` | | Puts the version of the npm package in every plugin file, plugin page and `server.json`, and in the README and "Get started". `--check` only says whether they match. A release does this by itself |
 | `check-plugin-hook-contract.py` | | Checks `setup plugin-hook` in this repo, and in our other servers if they are in folders beside it. `--execute` also runs it |
 | `check-schema-docs.py` | `just schema-docs-check` | Checks that `docs/MCP_SCHEMA.md`, the README, the help and the skill name every action. `just schema-docs` makes the file again |
 | `check-doc-links.py` | `just docs-links-check` | Checks every link between files, and to headings, in the docs |

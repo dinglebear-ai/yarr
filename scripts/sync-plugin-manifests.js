@@ -40,6 +40,9 @@ const pinnedLauncherFiles = [
   "plugins/README.md",
   "plugins/yarr/README.md",
   "plugins/yarr/CLAUDE.md",
+  "README.md",
+  "packages/yarr-mcp/README.md",
+  "docs/QUICKSTART.md",
 ];
 
 const launcherPin = new RegExp(`${name}@\\d+\\.\\d+\\.\\d+`, "g");
