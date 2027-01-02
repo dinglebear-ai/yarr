@@ -33,8 +33,17 @@ pub(super) fn save(data_dir: &Path, settings: &[(String, String)]) -> Result<()>
 
 pub(super) fn merge(path: &Path, existing: &str, settings: &[(String, String)]) -> Result<String> {
     let before = parse_dotenv(path, existing)?;
+    // `bearer` only replaces a mode that is already there. It is the default, and a new
+    // line would hide the mode in `config.toml`.
+    let settings: Vec<_> = settings
+        .iter()
+        .filter(|(key, value)| {
+            key != "YARR_MCP_AUTH_MODE" || value != "bearer" || before.contains_key(key)
+        })
+        .cloned()
+        .collect();
     let mut lines: Vec<String> = existing.lines().map(String::from).collect();
-    for (key, value) in settings {
+    for (key, value) in &settings {
         if before.get(key) == Some(value) {
             continue;
         }

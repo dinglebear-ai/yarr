@@ -356,8 +356,10 @@ fn env_settings(config: &Config) -> Vec<(String, String)> {
     if let Some(token) = mcp.api_token.as_ref().filter(|value| !value.is_empty()) {
         settings.push(("YARR_MCP_TOKEN".into(), token.clone()));
     }
-    if mcp.auth.mode == AuthMode::OAuth {
-        settings.push(("YARR_MCP_AUTH_MODE".into(), "oauth".into()));
+    let oauth = mcp.auth.mode == AuthMode::OAuth;
+    let mode = if oauth { "oauth" } else { "bearer" };
+    settings.push(("YARR_MCP_AUTH_MODE".into(), mode.into()));
+    if oauth {
         for (key, value) in [
             ("YARR_MCP_PUBLIC_URL", &mcp.auth.public_url),
             ("YARR_MCP_GOOGLE_CLIENT_ID", &mcp.auth.google_client_id),

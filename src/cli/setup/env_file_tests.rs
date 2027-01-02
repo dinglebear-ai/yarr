@@ -90,3 +90,22 @@ fn save_refuses_a_symlink() {
         "YARR_MCP_PORT=1\n"
     );
 }
+
+#[test]
+fn bearer_replaces_a_saved_mode_but_is_not_added() {
+    let settings = [("YARR_MCP_AUTH_MODE".to_owned(), "bearer".to_owned())];
+    let path = Path::new(".env");
+    assert_eq!(
+        merge(
+            path,
+            "YARR_MCP_AUTH_MODE=oauth\nRUST_LOG=debug\n",
+            &settings
+        )
+        .unwrap(),
+        "YARR_MCP_AUTH_MODE=bearer\nRUST_LOG=debug\n"
+    );
+    assert_eq!(
+        merge(path, "RUST_LOG=debug\n", &settings).unwrap(),
+        "RUST_LOG=debug\n"
+    );
+}
