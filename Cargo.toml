@@ -56,7 +56,7 @@ homepage.workspace = true
 repository.workspace = true
 categories = ["command-line-utilities", "api-bindings", "multimedia", "network-programming", "development-tools"]
 keywords = ["mcp", "media", "sonarr", "radarr", "plex"]
-description = "Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps over MCP and CLI."
+description = "Lets your AI app run your media apps: Sonarr, Radarr, Plex and many more."
 publish = false
 autobins = false
 

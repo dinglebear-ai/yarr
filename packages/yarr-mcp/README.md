@@ -2,145 +2,144 @@
 
 # yarr
 
-Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps over MCP and CLI.
+Lets your AI app run your media apps: Sonarr, Radarr, Plex and many more.
 
-[Claude, Codex and Gemini setup](https://github.com/dinglebear-ai/yarr/blob/main/docs/PLUGINS.md). Codex uses the pinned npm launcher. Configure your services first, including MeTube, Shelfmark, Silo or Audiobookshelf if you use them.
+Ask your assistant "what's downloading right now?", "add Severance to Sonarr" or "who is
+watching Plex?". Yarr passes the question on to the right app and brings back the answer. You
+can do the same things by hand with the `yarr` command.
 
-If you run Claude Code, Codex, or Gemini CLI against a self-hosted media stack,
-`yarr` gives an agent one consistent way to query and control all of it instead
-of maintaining separate ad hoc integrations. It is an upstream-client MCP server:
-it does not replace those applications or mirror every REST endpoint as a web
-UI. Its job is to provide one consistent tool surface for agents and one
-equivalent CLI surface for operators.
+Yarr is an MCP server: a program that gives an AI app new tools. MCP is the standard that apps
+such as Claude and Codex use to talk to them.
 
-**Not for:** a general-purpose REST gateway to arbitrary services, or a
-scheduler/automation engine in its own right. `yarr` only talks to the service
-kinds it knows about, and only does what you or your agent ask it to do.
+**It can change and delete things in your apps.** When your AI app wants to delete something,
+Yarr asks you first. Adding and changing things happens at once, and so does everything you
+type on the command line. Read [Keep it safe](#keep-it-safe) first.
+
+You need at least one of these apps already running. Yarr doesn't replace them:
+
+| What for | Apps |
+|---|---|
+| Series, films and where to find them | Sonarr, Radarr, Prowlarr, Bazarr (subtitles) |
+| Asking for something new | Seerr |
+| Watching and listening | Plex, Jellyfin, Silo, Audiobookshelf |
+| Downloading | SABnzbd, qBittorrent, MeTube, Shelfmark (books) |
+| Seeing who watches what | Tautulli, Tracearr |
 
 ## Contents
 
-- [Naming](#naming)
-- [Capabilities And Boundaries](#capabilities-and-boundaries)
-- [Install](#install)
-- [Quickstart](#quickstart)
-- [Client Configuration](#client-configuration)
-- [Runtime Surfaces](#runtime-surfaces)
-- [MCP Tool Reference](#mcp-tool-reference)
-- [CLI Reference](#cli-reference)
-- [Configuration](#configuration)
-- [Authentication](#authentication)
-- [Safety And Trust Model](#safety-and-trust-model)
-- [Architecture](#architecture)
-- [Distribution Contract](#distribution-contract)
-- [Development](#development)
-- [Verification](#verification)
-- [Deployment](#deployment)
-- [Troubleshooting](#troubleshooting)
-- [Related Servers](#related-servers)
-- [Documentation](#documentation)
+- [Install it](#install-it)
+- [Try it](#try-it)
+- [Connect it to your AI app](#connect-it-to-your-ai-app)
+- [Add your apps](#add-your-apps)
+- [What it can do](#what-it-can-do)
+- [Use the command line](#use-the-command-line)
+- [Settings](#settings)
+- [Who can use it](#who-can-use-it)
+- [Keep it safe](#keep-it-safe)
+- [Run it all the time](#run-it-all-the-time)
+- [When something goes wrong](#when-something-goes-wrong)
+- [How it works](#how-it-works)
+- [Work on the code](#work-on-the-code)
+- [Names](#names)
+- [Related servers](#related-servers)
+- [More docs](#more-docs)
 - [License](#license)
 
-## Naming
+## Install it
 
-This repository is published at `github.com/dinglebear-ai/yarr`.
+Pick one way. If you have Node.js, `npx` is the quickest: it downloads Yarr and runs it.
 
-The Rust package and installed binary are both `yarr`. The npm launcher package
-is `yarr-mcp` because the shorter `yarr` name is occupied on npm; installing the
-launcher still gives you a `yarr` command. The MCP registry name is
-`ai.dinglebear/yarr`, and Docker images use `ghcr.io/dinglebear-ai/yarr`.
-Production Compose deployments select that image by immutable manifest digest.
+| Way | Command | Good for |
+|---|---|---|
+| npx | `npx -y @dinglebear/yarr --help` | Trying it out, and AI apps on your own computer |
+| npm | `npm i -g @dinglebear/yarr` | Having the `yarr` command everywhere |
+| Install script | `curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/yarr/main/install.sh \| bash` | A computer without Node.js |
+| Docker | See [With Docker](#with-docker) | One server that several apps share |
+| From source | `cargo build --release` | Working on the code |
+| Claude Code plugin | See [Use the plugin](#use-the-plugin) | Typing your addresses and keys into Claude Code's settings |
 
-Plugin naming is intentionally split:
+The ready-made downloads work on Linux (x64), Windows (x64) and Macs with Apple Silicon. Both
+npx and the install script compare the download with its checksum.
 
-- `yarr` is the full MCP server plugin. It launches the repository-coupled
-  `@dinglebear/yarr` npm package over stdio and includes every per-service fallback
-  skill; it does not commit a platform-specific binary.
-- `sonarr`, `radarr`, `prowlarr`, `seerr`, `sabnzbd`, `qbittorrent`, `plex`,
-  `jellyfin`, `tautulli`, `tracearr`, and `bazarr` are skills-only plugins with
-  no MCP server and no bundled binary.
+The install script puts `yarr` in `~/.local/bin`. Set `INSTALL_DIR` to use another folder, and
+`YARR_VERSION` to pick a release, such as `v3.1.2`.
 
-## Capabilities And Boundaries
+To stay on one version with npx, add it to the name: `npx -y @dinglebear/yarr@3.1.2`. Each npm
+version downloads the release with the same number.
 
-`yarr` wraps a configured media automation fleet through one action-dispatched
-service layer. The same implementation backs MCP and CLI calls, so behavior
-does not drift between "agent used the tool" and "operator ran the command."
+### Build it from source
 
-Primary capabilities:
-
-- Fleet status checks across the configured services.
-- Credentialed upstream API passthrough for known service kinds.
-- Table-driven OpenAPI operation metadata for Sonarr, Radarr, Prowlarr,
-  Seerr, Jellyfin, Silo (compatibility subset), and Plex. The executor preserves the declared parameter,
-  request-media, and successful-response transport contract; unsupported rows
-  are excluded and listed in the generated
-  [capability matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services).
-- Curated commands for SABnzbd, qBittorrent, Tautulli, Bazarr, Tracearr, Shelfmark, MeTube, and Audiobookshelf.
-- Code Mode over MCP for multi-step media automation scripts.
-- Snippet storage and execution for repeatable Code Mode workflows.
-- Skills-only direct-HTTP plugin fallbacks for each individual service.
-
-Boundaries:
-
-- `yarr` does not store or schedule media jobs on its own.
-- It does not expose a local REST action API or embedded web UI.
-- It does not accept arbitrary unknown service kinds.
-- MCP callers never provide credentials, tokens, keys, or secrets as action
-  arguments. Credentials come from environment variables, config files, or
-  strict per-service plugin config JSON.
-
-## Install
-
-Native builds target Linux x64, Windows x64 and Apple Silicon Macs (macOS arm64). For Mac, choose a release that includes `yarr-macos-arm64.tar.gz`; the 3.0.0 npm launcher only supports Linux and Windows.
-
-The native release installer is the safest default because it verifies the
-release archive and SHA-256 before installing `yarr` into `~/.local/bin`:
+You need Rust 1.99.1 or newer.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/yarr/main/install.sh | bash
-yarr --version
+git clone https://github.com/dinglebear-ai/yarr
+cd yarr
+cargo build --release
+./target/release/yarr --help
 ```
 
-The npm launcher is a coupled distribution, not an alias for whatever version
-happens to be tagged `latest`. Verify the exact release version exists on npm
-before using it:
+## Try it
 
-```bash
-YARR_VERSION=2.2.2
-npm view "@dinglebear/yarr@${YARR_VERSION}" version
-npx -y "@dinglebear/yarr@${YARR_VERSION}" mcp
-# Or, after the same availability check:
-npm i -g "@dinglebear/yarr@${YARR_VERSION}"
-```
+This example uses Sonarr. Any other app works the same way, see [Add your apps](#add-your-apps).
 
-Never use an unpinned `npx @dinglebear/yarr` or `@latest` in an MCP manifest: npm may
-still point at an older launcher after a partial release. If the exact version
-does not resolve, use the native installer, a verified release archive, a source
-build, or the Docker distribution instead of loosening the pin.
+### 1. Say where Sonarr is
 
-## Quickstart
-
-The first-screen 30-second path is:
+You find the key in Sonarr under **Settings > General > Security**.
 
 ```bash
 export YARR_SERVICES=sonarr
-export YARR_SONARR_URL=http://127.0.0.1:8989
-export YARR_SONARR_API_KEY=...
-
-yarr sonarr status
-yarr mcp
+export YARR_SONARR_URL=http://192.168.1.5:8989
+export YARR_SONARR_API_KEY=your-key
 ```
 
-Then point an MCP client at the stdio command:
+### 2. Check that it answers
+
+```bash
+npx -y @dinglebear/yarr sonarr status
+```
+
+You see Sonarr's version and a few details about it.
+
+### 3. Look something up
+
+This lists your series:
+
+```bash
+npx -y @dinglebear/yarr sonarr op get_series
+```
+
+## Connect it to your AI app
+
+There are 2 ways to connect:
+
+- **On the same computer (stdio).** The app starts Yarr itself and talks to it directly. This
+  is the simplest way.
+- **Over the network (HTTP).** You start Yarr once, and one or more apps connect to its
+  address.
+
+### Claude Code, on the same computer
+
+```bash
+claude mcp add yarr \
+  -e YARR_SERVICES=sonarr,plex \
+  -e YARR_SONARR_URL=http://192.168.1.5:8989 \
+  -e YARR_SONARR_API_KEY=your-key \
+  -e YARR_PLEX_URL=http://192.168.1.5:32400 \
+  -e YARR_PLEX_TOKEN=your-token \
+  -- npx -y @dinglebear/yarr mcp
+```
+
+Or put it in a project's `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "yarr": {
-      "command": "yarr",
-      "args": ["mcp"],
+      "command": "npx",
+      "args": ["-y", "@dinglebear/yarr", "mcp"],
       "env": {
         "YARR_SERVICES": "sonarr",
-        "YARR_SONARR_URL": "http://127.0.0.1:8989",
+        "YARR_SONARR_URL": "http://192.168.1.5:8989",
         "YARR_SONARR_API_KEY": "${YARR_SONARR_API_KEY}"
       }
     }
@@ -148,579 +147,528 @@ Then point an MCP client at the stdio command:
 }
 ```
 
-For Claude Code plugin installs, use the marketplace commands inside a Claude
-Code chat session, not in a shell:
+`${YARR_SONARR_API_KEY}` takes the key from your environment, so it doesn't end up in the
+file. You can also leave `env` out and keep everything in `~/.yarr/.env`, see
+[Settings](#settings).
+
+### Claude Code, over the network
+
+Start Yarr first. This way only apps on the same computer can reach it, so it needs no
+password:
+
+```bash
+npx -y @dinglebear/yarr serve
+```
+
+Then add its address:
+
+```bash
+claude mcp add --transport http yarr http://127.0.0.1:40070/mcp
+```
+
+If Yarr has a password, send it along:
+
+```bash
+claude mcp add --transport http yarr http://127.0.0.1:40070/mcp \
+  --header "Authorization: Bearer your-password"
+```
+
+To reach Yarr from other computers, first read [Who can use it](#who-can-use-it).
+
+### Codex
+
+```toml
+[mcp_servers.yarr]
+command = "npx"
+args = ["-y", "@dinglebear/yarr", "mcp"]
+env = { YARR_SERVICES = "sonarr", YARR_SONARR_URL = "http://192.168.1.5:8989", YARR_SONARR_API_KEY = "your-key" }
+```
+
+### Labby
+
+[Labby](https://github.com/dinglebear-ai/labby) puts all your MCP servers behind one address.
+Start Yarr with `YARR_MCP_TOOL_MODE=flat`, so that Labby can find each of your apps. See
+[One tool, or one for each app](#one-tool-or-one-for-each-app).
+
+### Any other MCP app
+
+Let it start `yarr mcp`, or `npx -y @dinglebear/yarr mcp`, with the same settings.
+
+### Use the plugin
+
+In a Claude Code chat:
 
 ```text
 /plugin marketplace add dinglebear-ai/yarr
 /plugin install yarr@yarr
 ```
 
-The full plugin starts the exact launcher pinned in its manifest. Confirm that
-version exists before installing or debugging the plugin:
+Claude Code then asks for the addresses and keys of your apps. The plugin needs Node.js, and
+always starts the version of Yarr it was made for.
+
+There are also 11 small plugins for a single app, such as `sonarr@yarr` and `plex@yarr`. They
+don't use Yarr at all: they teach your agent to talk to that app directly.
+[The plugin guide](https://github.com/dinglebear-ai/yarr/blob/main/docs/PLUGINS.md) explains both, and covers Codex and Gemini.
+
+### Check the connection by hand
+
+This asks a running server for its tools, the same way an AI app would:
 
 ```bash
-npm view @dinglebear/yarr@2.2.2 version
-```
-
-If that check fails, the full plugin cannot start from npm. The
-service-specific skills-only plugins do not depend on that launcher and remain
-available for direct upstream workflows.
-
-Install one skills-only plugin when you want direct service scripts without the
-MCP server:
-
-```text
-/plugin install sonarr@yarr
-/plugin install plex@yarr
-```
-
-## Client Configuration
-
-### stdio
-
-stdio is the preferred local MCP transport. It starts `yarr mcp` on demand and
-does not require binding a local HTTP port.
-
-```json
-{
-  "mcpServers": {
-    "yarr": {
-      "command": "yarr",
-      "args": ["mcp"],
-      "env": {
-        "RUST_LOG": "info,yarr=debug"
-      }
-    }
-  }
-}
-```
-
-### Streamable HTTP
-
-Run a persistent server when several clients or machines should share one MCP
-endpoint:
-
-```bash
-YARR_MCP_TOKEN=change-me yarr serve
-```
-
-```json
-{
-  "mcpServers": {
-    "yarr": {
-      "url": "http://127.0.0.1:40070/mcp",
-      "headers": {
-        "Authorization": "Bearer ${YARR_MCP_TOKEN}"
-      }
-    }
-  }
-}
-```
-
-HTTP MCP initialization smoke call:
-
-```bash
-curl --fail http://127.0.0.1:40070/mcp \
-  -H "Authorization: Bearer $YARR_MCP_TOKEN" \
+curl -s -X POST http://127.0.0.1:40070/mcp \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"curl-smoke","version":"1"}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-Use an MCP client such as mcporter for session-aware `tools/list` and Code Mode
-calls; a raw one-shot `tools/call` is not a complete MCP session.
+## Add your apps
 
-## Runtime Surfaces
+List the apps in `YARR_SERVICES`, then give each one its address and key. `<NAME>` is the name
+from that list in capitals:
 
-| Surface | Status | Purpose |
-|---|---:|---|
-| MCP | Required | One default `yarr` Code Mode tool over the whole fleet |
-| CLI | Required | Scriptable parity surface for debugging and automation |
-| REST | Not shipped | Upstream-client servers do not expose a local REST action API |
-| Web | Not shipped | The server has no embedded UI; use an MCP client or the CLI |
+```bash
+YARR_SERVICES=sonarr,qbittorrent,plex
 
-Set `YARR_MCP_TOOL_MODE=flat` to advertise one action-dispatched MCP tool per
-configured service instead of the single Code Mode tool. That mode is useful
-behind a gateway such as Labby that already provides its own discovery and
-sandbox layer. `codemode` is the default and the right choice for standalone
-MCP clients.
+YARR_SONARR_URL=http://192.168.1.5:8989
+YARR_SONARR_API_KEY=your-key
 
-## MCP Tool Reference
+YARR_QBITTORRENT_URL=http://192.168.1.5:8080
+YARR_QBITTORRENT_USERNAME=admin
+YARR_QBITTORRENT_PASSWORD=your-password
 
-By default, MCP exposes one tool named `yarr`.
+YARR_PLEX_URL=http://192.168.1.5:32400
+YARR_PLEX_TOKEN=your-token
+```
 
-| Field | Type | Required | Notes |
-|---|---|---:|---|
-| `code` | string | yes | JavaScript async arrow function executed in the in-process Code Mode sandbox |
+| App | Name | What it needs | Where to find it |
+|---|---|---|---|
+| Sonarr | `sonarr` | `_API_KEY` | **Settings > General > Security** |
+| Radarr | `radarr` | `_API_KEY` | **Settings > General > Security** |
+| Prowlarr | `prowlarr` | `_API_KEY` | **Settings > General > Security** |
+| Bazarr | `bazarr` | `_API_KEY` | **Settings > General > Security** |
+| Seerr | `seerr` | `_API_KEY` | **Settings > General** |
+| Tautulli | `tautulli` | `_API_KEY` | **Settings > Web Interface > API** |
+| SABnzbd | `sabnzbd` | `_API_KEY` | **Config > General > Security** |
+| qBittorrent | `qbittorrent`, or `qbit` | `_USERNAME` and `_PASSWORD` | What you type to open its web page |
+| Plex | `plex` | `_TOKEN` | Open **Get Info > View XML** on any film. The token is in the address |
+| Jellyfin | `jellyfin` | `_API_KEY` or `_TOKEN` | **Dashboard > API Keys** |
+| Tracearr | `tracearr` | `_API_KEY` or `_TOKEN` | Its settings |
+| Audiobookshelf | `audiobookshelf`, or `abs` | `_TOKEN` | A token of your own user |
+| Shelfmark | `shelfmark` | `_API_KEY` | `SHELFMARK_API_KEY` of your Shelfmark |
+| MeTube | `metube` | nothing, or `_TOKEN` | Only if a proxy in front of it asks for one |
+| Silo | `silo` | `_TOKEN` | A Jellyfin-style token from Silo. Its newer API keys don't work here |
 
-Inside Code Mode, scripts can use:
+Use the plain address, without `/api` at the end. For Silo, use the address where it acts like
+Jellyfin.
 
-- Per-service callables such as `sonarr.get_series()`,
-  `radarr.post_movie({ body })`, `prowlarr.get_indexer()`, and
-  `plex.get_sessions()`.
-- Curated commands such as `qbittorrent.download_queue()` and
-  `tautulli.stats_activity()`.
-- Raw passthrough helpers at `api.<service>.get/post/put/delete(path, body)`.
-- `callTool(action, params)` for the underlying action-dispatch escape hatch.
-- `codemode.search(query)` and `codemode.describe(path)` for discovery.
-- `codemode.run(name, input)`, `codemode.snippets()`, and `writeArtifact(...)`
-  for reusable scripts and artifacts.
+**Two of the same app?** Give each its own name and say what it is:
 
-Generated callables come from metadata tables. They preserve method/path,
-required path arguments, known query names, JSON-body presence, and a bounded
-single-file multipart escape hatch. They do not enforce every required query,
-header/cookie parameter, style/explode rule, form schema, media type, or
-response schema. See `docs/API.md` before relying on a generated operation for
-a non-JSON or serialization-sensitive endpoint.
+```bash
+YARR_SERVICES=sonarr,anime
+YARR_ANIME_KIND=sonarr
+YARR_ANIME_URL=http://192.168.1.5:8990
+YARR_ANIME_API_KEY=your-other-key
+```
 
-Example:
+**Coming from Overseerr?** Yarr only works with Seerr, which replaced it. Move your server over
+first with [Seerr's guide](https://docs.seerr.dev/migration-guide/), then use the name `seerr`.
+To keep the old name, set `YARR_OVERSEERR_KIND=seerr`.
+
+Check everything at once:
+
+```bash
+yarr doctor
+```
+
+It asks each app for its status, and says what to fix.
+
+## What it can do
+
+Your AI app sees one tool, `yarr`. It writes a short script, Yarr runs it, and the script can
+use all of your apps. So one question can look in Radarr, check the downloads and start a
+search:
 
 ```js
 async () => {
   const queue = await radarr.get_queue();
-  await radarr.post_command({
-    body: { name: "MoviesSearch", movieIds: [456] }
-  });
-  return { queued: queue.records?.length };
+  await radarr.post_command({ body: { name: "MoviesSearch", movieIds: [456] } });
+  return { downloading: queue.records?.length };
 }
 ```
 
-### Generic Actions
+The script runs in a small closed box inside Yarr. It can only reach your apps through Yarr. It
+can't open files, other websites or a shell.
 
-These actions work for every configured service kind:
+| App | What you can do with it |
+|---|---|
+| Sonarr, Radarr, Prowlarr, Seerr, Plex, Jellyfin | Almost everything their own API can do, from 127 things for Prowlarr to 346 for Jellyfin |
+| SABnzbd, qBittorrent | See, add, pause, resume and remove downloads. SABnzbd also shows its history |
+| MeTube | See and add YouTube downloads, start or cancel one, clear a finished one |
+| Shelfmark | Search for books, ask for them, download them and manage the queue. 43 actions, see [the list](https://github.com/dinglebear-ai/yarr/blob/main/docs/SHELFMARK_API.md) |
+| Tautulli | See who is watching, the history, users and libraries. Refresh them, and clear the picture cache |
+| Bazarr | See which subtitles are there and which are missing |
+| Tracearr | See streams, history, users, top titles and broken rules. Stop a stream |
+| Audiobookshelf | Look through libraries, search, and see or set how far you are |
+| Silo | 12 things, all reading: look around, search, what you're watching |
 
-| Action | Scope | CLI | Description |
-|---|---|---|---|
-| `service_status` | `yarr:read` | `yarr <service> status` | Fetch an upstream service status endpoint |
-| `api_get` | `yarr:write` | `yarr <service> get --path <path>` | Proxy a credentialed GET request |
-| `api_post` | `yarr:write` | `yarr <service> post --path <path> --body <json>` | Proxy a POST request |
-| `api_put` | `yarr:write` | `yarr <service> put --path <path> --body <json>` | Proxy a PUT request |
-| `api_delete` | `yarr:write` | `yarr <service> delete --path <path>` | Proxy a DELETE request |
-| `help` | public | `yarr help` | Return action reference |
+Plex, Jellyfin, Audiobookshelf and Silo also share a few simple actions that work the same in
+each: list the libraries, search, show an item and show how far you are. Jellyfin and
+Audiobookshelf can set that too. See [the player guide](https://github.com/dinglebear-ai/yarr/blob/main/docs/PLAYER_ADAPTERS.md).
 
-### Code Mode Actions
+[The full list](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md) has every action, with what it needs. Inside a
+script, `codemode.search("add a series")` finds the right one and
+`codemode.describe("sonarr.post_series")` explains it.
 
-| Action | Scope | Surface | Description |
-|---|---|---|---|
-| `codemode` | `yarr:write` | `yarr` tool / `yarr codemode --code <JS>` | Run a JS arrow function over the fleet |
-| `op` | `yarr:write` | `<service>.<operation>()` / `yarr <service> op <name>` | Dispatch a generated OpenAPI operation |
-| `snippet_list` | `yarr:read` | `yarr snippet list` / `codemode.snippets()` | List saved snippets |
-| `snippet_save` | `yarr:write` | `yarr snippet save` | Save a reusable snippet |
-| `snippet_run` | `yarr:write` | `yarr snippet run` / `codemode.run(name, input)` | Run a saved snippet |
-| `snippet_delete` | `yarr:write` | `yarr snippet delete` | Delete a saved snippet |
+A script stops after 30 seconds, and its answer can be about 24,000 characters. It should pick
+what it needs, not send back whole libraries.
 
-There is no `confirm` argument. CLI destructive commands dispatch immediately.
-MCP destructive calls fail closed by default. Set
-`YARR_MCP_DISABLE_DELETE_PROMPTS=true` on the server and restart Yarr to
-skip confirmation for all destructive operations, including nested Code Mode
-and snippet calls. Every authorized writer can then delete media without a
-prompt. Use only on a trusted instance. Authentication, scopes and modern
-script target checks still apply. Unset it or set it to false and restart to
-restore prompts. This is not a tool argument.
+### Actions that work for every app
 
-With prompts enabled: For protocol `2026-07-28`, direct calls and
-nested Code Mode use SEP-2322 multi-round-trip responses: Yarr returns
-`input_required`, binds the opaque one-time `requestState` to the authenticated
-caller and exact destructive target occurrences, and consumes it before dispatch. Code Mode
-preflights without mutations before asking for approval, then executes the real script
-once with only the confirmed destructive targets allowed. Older protocol peers use
-legacy elicitation when the connected peer supports it; otherwise the destructive
-operation is declined.
+| Action | What it does | Permission |
+|---|---|---|
+| `service_status` | Asks the app for its status | read |
+| `api_get` | Reads any address of the app's own API | write |
+| `api_post`, `api_put` | Sends something to it | write |
+| `api_delete` | Deletes something through it. Asks first | write |
+| `op` | Runs one of the many actions of Sonarr, Radarr, Prowlarr, Seerr, Plex, Jellyfin or Silo | write |
+| `codemode` | Runs a script | write |
+| `snippet_list` | Lists the scripts you saved | read |
+| `snippet_save`, `snippet_run`, `snippet_delete` | Saves, runs or deletes one | write |
+| `help` | Shows a short guide | none |
 
-## CLI Reference
+Shelfmark, MeTube, Audiobookshelf and Silo only allow a few addresses with the `api_` actions,
+because others could restart them or show private settings.
 
-The CLI is service-grouped:
+### One tool, or one for each app
+
+With `YARR_MCP_TOOL_MODE=flat`, your AI app sees one tool for each of your apps, such as
+`sonarr` and `plex`, and no scripts. Choose this when:
+
+- you use Labby, or something else that already finds tools and runs scripts
+- you want to give out a password that can only look. Scripts always need the write permission
+
+## Use the command line
+
+You always name the app first, then what you want:
 
 ```bash
-yarr help
-yarr radarr status
-yarr sonarr get --path /api/v3/system/status
-yarr radarr post --path /api/v3/command --body '{"name":"RefreshMovie"}'
-yarr sonarr put --path /api/v3/series/editor --body '{"seriesIds":[1],"qualityProfileId":4}'
-yarr radarr delete --path /api/v3/movie/12
-
-# Generated operations for spec-backed services.
-yarr sonarr op get_series
+yarr sonarr status
+yarr sonarr op get_series                       # one of the many actions of Sonarr's own API
 yarr radarr op post_command --args '{"body":{"name":"MoviesSearch","movieIds":[456]}}'
 
-# Curated commands for doc-only services.
 yarr qbittorrent queue
+yarr sabnzbd history --limit 10
+yarr metube enqueue --url https://youtu.be/VIDEO_ID --pending
 yarr tautulli activity
+yarr bazarr wanted-movies
+yarr tracearr v2-history --page-size 25 --watched false
+yarr shelfmark search --query "A Christmas Carol"
+yarr abs in-progress
+yarr plex player-search --library-id 1 --query "Dune"
 
-# Code Mode and snippets.
+yarr sonarr get --path /api/v3/system/status    # any address of the app's own API
+yarr radarr post --path /api/v3/command --body '{"name":"RefreshMovie"}'
+yarr radarr delete --path /api/v3/movie/12      # deletes at once, without asking
+
 yarr codemode --code 'async () => sonarr.get_system_status()'
-yarr snippet list
+yarr snippet save --name status --code 'async () => sonarr.get_system_status()'
+yarr snippet run --name status
+
+yarr serve                   # start the server on port 40070
+yarr mcp                     # for an app that starts Yarr itself (stdio)
+yarr doctor [--json]         # check your settings and apps
+yarr watch --once            # is the server on port 40070 up?
+yarr help                    # the actions, as JSON
+yarr --help                  # every command
 ```
 
-There is no `--service` flag. Infra commands such as `help`, `codemode`, and
-`snippet` are service-less.
+## Settings
 
-## Configuration
+Yarr reads its settings from environment variables. To keep them in a file, put them in
+`~/.yarr/.env`, one `NAME=value` per line. In a container that file is `/data/.env`. A variable
+that is already set wins over the file.
 
-Copy `.env.example` or use `config.example.toml` as a starting point. Common
-environment variables:
+| Setting | Default | What it is |
+|---|---|---|
+| `YARR_SERVICES` | empty | The names of your apps, separated by commas |
+| `YARR_<NAME>_URL` | none | The address of that app. Every app in the list needs one |
+| `YARR_<NAME>_API_KEY`, `_TOKEN`, `_USERNAME`, `_PASSWORD` | none | How to sign in to it, see [Add your apps](#add-your-apps) |
+| `YARR_<NAME>_KIND` | the name | Which app it is, if the name doesn't say so |
+| `YARR_HTTP_TIMEOUT_SECS` | `30` | How long to wait for an app, in seconds |
+| `YARR_MCP_HOST` | `127.0.0.1` | Where it listens. `127.0.0.1` is only this computer, `0.0.0.0` is every network |
+| `YARR_MCP_PORT` | `40070` | The port it listens on |
+| `YARR_MCP_TOKEN` | empty | The password apps must send to use Yarr |
+| `YARR_MCP_STATIC_TOKEN_SCOPES` | `yarr:read` | What that password allows: `yarr:read` or `yarr:write` |
+| `YARR_MCP_TOOL_MODE` | `codemode` | `flat` gives one tool for each app |
+| `YARR_MCP_ALLOWED_HOSTS` | empty | The names or addresses other computers use to reach Yarr, separated by commas, such as `192.168.1.5,nas` |
+| `YARR_MCP_DISABLE_DELETE_PROMPTS` | `false` | `true` deletes without asking |
+| `RUST_LOG` | `info` for the server | How much it writes to its log |
+
+[All settings](https://github.com/dinglebear-ai/yarr/blob/main/docs/CONFIG.md) has the rest, including sign-in with Google and `config.toml`.
+
+## Who can use it
+
+Anyone who can use Yarr can use your media apps with your keys, so decide who that is:
+
+| How you run it | Who gets in |
+|---|---|
+| `yarr mcp` | The app that started it |
+| `yarr serve` | Any program on this computer, without a password |
+| `yarr serve` with `YARR_MCP_TOKEN` | Apps that send the header `Authorization: Bearer <password>` |
+| `yarr serve` with `YARR_MCP_AUTH_MODE=oauth` | People who sign in with an allowed Google account |
+
+There are 2 permissions. `yarr:read` can look at the status of your apps and use the actions
+that only read. `yarr:write` can do everything, and scripts always need it.
+
+**A password only gives `yarr:read` at first, and then Yarr won't start with its normal one
+tool.** Choose one of these:
 
 ```bash
-YARR_MCP_HOST=127.0.0.1
-YARR_MCP_PORT=40070
-YARR_MCP_TOKEN=change-me
+# The password can do everything, scripts too
+YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write
 
-YARR_SERVICES=sonarr,radarr,prowlarr,tautulli,seerr,bazarr,tracearr,sabnzbd,qbittorrent,plex,jellyfin
-YARR_SONARR_URL=http://sonarr:8989
-YARR_SONARR_API_KEY=...
-YARR_RADARR_URL=http://radarr:7878
-YARR_RADARR_API_KEY=...
-YARR_QBITTORRENT_URL=http://qbittorrent:8080
-YARR_QBITTORRENT_USERNAME=...
-YARR_QBITTORRENT_PASSWORD=...
-YARR_PLEX_URL=http://plex:32400
-YARR_PLEX_TOKEN=...
+# Or: the password can only look
+YARR_MCP_TOOL_MODE=flat
 ```
 
-Supported service kinds are `sonarr`, `radarr`, `prowlarr`, `tautulli`,
-`seerr`, `bazarr`, `tracearr`, `sabnzbd`, `qbittorrent`, `plex`,
-`jellyfin`, `silo`, `shelfmark`, `metube`, and `audiobookshelf` (alias `abs`).
+To let other computers in, set all of this:
 
-For **Seerr**, set `YARR_SEERR_URL` and `YARR_SEERR_API_KEY` and add `seerr`
-to `YARR_SERVICES`. To migrate a legacy configured `overseerr` instance without
-renaming its tools, keep its service name and connection settings and add
-`YARR_OVERSEERR_KIND=seerr` after migrating the upstream server. The legacy Overseerr kind is no longer supported. In
-particular, Plex library sync uses a separate POST in Seerr and LunaSea
-is no longer available. Use the [Seerr migration guide](https://docs.seerr.dev/migration-guide/)
-before switching an existing server.
-
-For **Silo**, add `silo` to `YARR_SERVICES`, set `YARR_SILO_URL` to the Jellyfin
-compatibility listener (not the native v2 API), and set `YARR_SILO_TOKEN`
-to a compatibility token. Scoped v2 API keys are not accepted there.
-`yarr silo status` checks authenticated item counts. Public server info shows
-the **emulated** Jellyfin version, not Silo's version. For example, in Code Mode
-use `await silo.get_items({searchTerm: "Planet", limit: 5})`.
-The generated operations cover catalog reads, search, shows, continue watching
-and playback sessions for this token only. The generic API passthrough is
-separate and can still write; these are not all of Jellyfin's operations.
-
-`*_API_KEY` covers most Arr-style services. qBittorrent uses username/password
-login. Plex and Jellyfin token headers are handled separately.
-
-### Portable commands
-
-Select the configured service explicitly. Yarr uses the service kind to
-choose the adapter; credentials never determine the protocol. Use the
-[operation matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md)
-to check which actions the selected client supports.
-
-- **Downloaders:** SABnzbd, qBittorrent and MeTube share queue, add, resume
-  and remove. Pause is available only on SABnzbd and qBittorrent. MeTube
-  resumes a specific pending item. Removing a download does not delete
-  completed files by default. Queue responses retain native client fields.
-- **Players:** Plex, Jellyfin, Audiobookshelf and Silo expose libraries,
-  search, item details and stored progress in seconds. Start with
-  `player_capabilities`. Only Jellyfin and Audiobookshelf support portable
-  progress writes. See [player examples](https://github.com/dinglebear-ai/yarr/blob/main/docs/PLAYER_ADAPTERS.md).
-
-### Optional Shelfmark, MeTube, and Audiobookshelf services
-
-Add these names to your existing `YARR_SERVICES` list; none are enabled by default.
-
-```dotenv
-YARR_SHELFMARK_URL=http://shelfmark:8084
-YARR_SHELFMARK_API_KEY=<Shelfmark API key>
-YARR_METUBE_URL=http://metube:8081
-YARR_AUDIOBOOKSHELF_URL=http://audiobookshelf:80
-YARR_AUDIOBOOKSHELF_TOKEN=<personal API token>
+```bash
+YARR_MCP_HOST=0.0.0.0
+YARR_MCP_TOKEN=            # a long random one: openssl rand -hex 32
+YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write
+YARR_MCP_ALLOWED_HOSTS=192.168.1.5
 ```
 
-Shelfmark 1.9.2 accepts `SHELFMARK_API_KEY` (admin) or `SHELFMARK_API_KEY_READONLY`
-via the X-Api-Key header. The latter permits only dashboard stats; the other
-curated commands require the regular key and upstream authentication. Example:
-`yarr shelfmark stats`, `yarr shelfmark search --query "A Christmas Carol"`,
-`yarr shelfmark queue`, or `shelfmark.shelfmark_requests({limit:20})` in Code Mode.
-See the [Shelfmark route matrix](https://github.com/dinglebear-ai/yarr/blob/main/docs/SHELFMARK_API.md)
-for the exact supported subset and required permissions. Cancellation requires
-write scope and, by default, MCP confirmation. Raw passthrough is intentionally limited to health
-and stats: Shelfmark's broader HTTP API includes a restart operation on GET.
+Yarr won't start on a network without a password or a sign-in, and it refuses a password that
+is easy to guess. [The sign-in guide](https://github.com/dinglebear-ai/yarr/blob/main/docs/AUTH.md) has the steps for Google and for a proxy
+that checks people itself.
 
-MeTube uses its HTTP API. Examples: `yarr metube history`, `yarr metube formats`,
-`yarr metube enqueue --url https://youtu.be/VIDEO_ID --pending` and
-`metube.metube_history({})` in Code Mode. Use a private network or an authenticated
-reverse proxy (optional `YARR_METUBE_TOKEN` bearer credential). Queue writes are
-limited to public HTTPS YouTube media URLs and the configured download location;
-raw HTTP passthrough and arbitrary yt-dlp options are unavailable. Portable
-`download_remove` never clears completed MeTube history or requests file deletion.
-The native `metube_clear` action is destructive: the upstream server can delete
-files regardless of Yarr's false flag when `DELETE_FILE_ON_TRASHCAN=true`.
+## Keep it safe
 
-### Shared downloader operations
+- **Deleting asks first.** When an AI app wants to delete something, Yarr shows you the
+  question in that app, also from inside a script. If the app can't show questions, Yarr
+  refuses and nothing changes. `YARR_MCP_DISABLE_DELETE_PROMPTS=true` turns this off for
+  everyone.
+- **Other changes don't ask.** Adding a film, changing a profile or pausing a download happens
+  at once. To be sure nothing changes, use `YARR_MCP_TOOL_MODE=flat` with a password that only
+  has `yarr:read`.
+- **The command line never asks.** `yarr radarr delete` deletes at once.
+- **Removing a download keeps the files,** unless you add `--delete-files`. MeTube is
+  different: with `DELETE_FILE_ON_TRASHCAN=true` in MeTube's own settings, clearing a finished
+  download deletes its file too.
+- **Keys stay with Yarr.** Put them in the settings. Yarr has no tool that asks for them, and
+  refuses an address with a key in it.
+- **Before you open it to the internet,** use a sign-in and put an `https://` address in front
+  of it. The pages `/health`, `/ready`, `/status` and `/metrics` never ask for a password. They
+  show no keys, but `/metrics` shows the names of your apps, so let your proxy block them.
 
-The configured service identity selects the protocol, never the URL or credential
-type. For each SABnzbd, qBittorrent, or MeTube installation, call
-`<service>.download_queue()`, `download_add({url})`, `download_resume({id})`,
-or `download_remove({id})` (CLI: `queue`, `add`, `resume`, `remove`).
-SABnzbd and qBittorrent also support `download_pause` and all-job resume/pause;
-MeTube has no reversible pause, so it is deliberately absent from discovery.
-MeTube resume starts exactly one pending item; use native `enqueue --pending`
-to prepare one. Common queue output preserves existing SAB slot / qBit torrent
-shapes and reports MeTube `queue` and `pending` arrays. Completed MeTube items
-remain in native history. Common remove defaults to retaining files and asks for
-the existing destructive confirmation; MeTube active cancellation may discard
-partial data, and completed history is refused rather than guessing deletion policy.
-See [all curated actions](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#metube-actions).
+## Run it all the time
 
-Audiobookshelf uses its authenticated API and the configured user's playback
-progress. `yarr abs libraries`, `yarr abs search --library-id ID --query "title"`,
-and `yarr abs in-progress` are read operations. `yarr abs set-progress --id ID
---position-seconds 42 --duration-seconds 100` updates that user's progress. Use a
-least-privileged user token; no raw HTTP passthrough or account administration.
-See [all actions](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#audiobookshelf-actions).
+### With Docker
 
-`YARR_MCP_TOOL_MODE=codemode` is the default. Use
-`YARR_MCP_TOOL_MODE=flat` only when a gateway should see separate per-service
-tools.
+The image is `ghcr.io/dinglebear-ai/yarr`, for Linux on x64. It runs as user 1000, which must be
+able to write to your settings folder.
 
-## Authentication
+```bash
+mkdir -p ~/.yarr
+chmod 700 ~/.yarr
+```
 
-`YARR_MCP_TOKEN` authenticates `/mcp` on any HTTP bind, including loopback.
-It receives the scopes in `YARR_MCP_STATIC_TOKEN_SCOPES`, which defaults to
-read-only `yarr:read`. A read-only bearer deployment must use
-`YARR_MCP_TOOL_MODE=flat`; using the default Code Mode surface requires an
-explicit `yarr:write` scope. On `127.0.0.1` or `localhost` with no explicit
-bearer/OAuth configuration, auth is bypassed for local development.
+Put your settings in `~/.yarr/.env`:
 
-Auth states:
+```bash
+YARR_SERVICES=sonarr
+YARR_SONARR_URL=http://192.168.1.5:8989
+YARR_SONARR_API_KEY=your-key
+YARR_MCP_HOST=0.0.0.0
+YARR_MCP_TOKEN=your-long-random-password
+YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write
+```
 
-| State | Condition | Behavior |
+Then start it:
+
+```bash
+docker run -d --name yarr --restart unless-stopped \
+  -p 127.0.0.1:40070:40070 \
+  -v ~/.yarr:/data \
+  ghcr.io/dinglebear-ai/yarr:3.1.2
+curl -sf http://127.0.0.1:40070/ready
+```
+
+Inside a container `127.0.0.1` is the container itself, so use the real address of your apps, or
+their container names if they share a Docker network. To let other computers in, leave
+`127.0.0.1:` out of the `-p` line and set `YARR_MCP_ALLOWED_HOSTS`.
+
+This repo also has Compose files. `docker-compose.yml` builds the image from your copy of the
+code, and `docker-compose.prod.yml` uses the ready-made one. Before you use them, change 2
+things in `docker-compose.common.yml`: the 2 addresses under `ports`, to ones your computer has,
+or Docker can't start the container. And the names in `YARR_MCP_ALLOWED_HOSTS`, to the ones you
+use, because they win over your `.env`. The files also need a Docker network called `mcp`
+(`docker network create mcp`), and `docker-compose.prod.yml` needs `YARR_MCP_IMAGE`, such as
+`ghcr.io/dinglebear-ai/yarr:3.1.2`.
+
+### On Linux, without Docker
+
+Install Yarr with the script, put your settings in `~/.yarr/.env`, and create
+`~/.config/systemd/user/yarr-mcp.service`:
+
+```ini
+[Unit]
+Description=Yarr
+After=network.target
+
+[Service]
+ExecStart=%h/.local/bin/yarr serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+```
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now yarr-mcp
+loginctl enable-linger      # keep it running when you sign out
+journalctl --user -u yarr-mcp -f
+```
+
+### Is it running?
+
+| Address | What it says |
+|---|---|
+| `/health` | Yarr runs |
+| `/ready` | Yarr runs and has at least one app. It doesn't check that the app answers |
+| `/status` | The version |
+| `/metrics` | Numbers for Prometheus, see [Watch over it](https://github.com/dinglebear-ai/yarr/blob/main/docs/OBSERVABILITY.md) |
+
+`yarr doctor` checks the apps themselves.
+
+### Update it, or go back
+
+With Docker, change the version in the command and start it again. To go back, use the old
+version. With the install script, run it again, or with `YARR_VERSION=v3.1.2` for a certain
+one. Your settings stay where they are.
+
+## When something goes wrong
+
+Start with `yarr doctor`.
+
+| What you see | Why | What to do |
 |---|---|---|
-| `LoopbackDev` | loopback bind with no explicit auth, or explicit loopback no-auth | no auth, no scopes |
-| `TrustedGatewayUnscoped` | `YARR_NOAUTH=true` behind a trusted gateway | no local auth or scopes |
-| `Mounted` bearer | any HTTP bind with `YARR_MCP_TOKEN` | bearer auth with configured static-token scopes |
-| `Mounted` OAuth | `YARR_MCP_AUTH_MODE=oauth` on any HTTP bind | OAuth/JWT auth plus optional bearer |
+| `Static bearer auth cannot use YARR_MCP_TOOL_MODE=codemode without yarr:write` | You set a password that may only look, and scripts need more | See [Who can use it](#who-can-use-it) |
+| `Refusing network exposure with a weak bearer token` | The password is too easy to guess | Make one with `openssl rand -hex 32` |
+| `YARR_PLEX_URL is required for service plex` | `plex` is in `YARR_SERVICES`, but has no address | Add the address, or take it out of the list |
+| ``service kind `radarr` is not configured`` | `radarr` isn't in `YARR_SERVICES` | Add it, with its address and key |
+| `401` from Yarr's own address | The password is missing or wrong | Compare `YARR_MCP_TOKEN` with the header your app sends |
+| `forbidden: requires scope: yarr:write` | The password may only look | Set `YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write` |
+| `Host header is not allowed` | You use a name or address that Yarr doesn't know | Add it to `YARR_MCP_ALLOWED_HOSTS` |
+| An app answers `401` | Its key is wrong or was changed | Copy the key again |
+| An app can't be reached | The address is wrong, or Yarr runs in a container and you used `localhost` | Use the real address of the computer |
+| `requires an elicitation-capable MCP client` | Your AI app can't show Yarr's question before deleting | Use the command line, or another app |
+| `path must not include query-string secrets` | There is a key in the address | Take it out. Yarr adds the key itself |
+| `yarr doctor` says `yarr` isn't in your `PATH` | You run it with npx, or from another folder | It still works. Install it to make this go away |
+| A plugin for one app says it isn't configured | Its settings are missing | Fill them in and start a new session |
 
-Unauthenticated health endpoints are `/health`, `/ready`, `/status`, and
-`/metrics`. `/status` redacts secrets; `/metrics` exposes HTTP and bounded
-domain metrics and should be network-restricted when needed.
-
-## Safety And Trust Model
-
-Secrets stay server-side. MCP clients provide action parameters, never upstream
-tokens. Query-string secrets such as `apikey=`, `token=`, and `X-Plex-Token`
-are rejected by path validation.
-
-`help` is public at the action layer, but mounted HTTP transports still require
-bearer or OAuth transport auth. `service_status` requires `yarr:read`.
-Credentialed passthrough, generated operations, curated write operations, and
-Code Mode require `yarr:write`; write satisfies read.
-
-Generated DELETE operations, `api_delete`, `download_remove`,
-`stats_delete_image_cache`, and `trace_terminate_stream` are destructive. CLI
-commands dispatch them immediately. By default, MCP callers get an interactive elicitation
-prompt at the actual dispatch point, including inside Code Mode, with no call
-argument or nested `callTool` path that can skip it.
-
-Responses are capped by the shared token-limit layer before they are returned to
-MCP clients.
-
-## Architecture
+## How it works
 
 ```text
-MCP shim (src/mcp/tools.rs)   CLI shim (src/cli.rs)
-  JSON args -> dispatch          argv -> dispatch
-        \                          /
-         execute_service_action (src/actions/dispatch.rs)
-             shared validation + curated-command dispatch
-                          |
-         YarrService (src/app.rs + src/app/*.rs)
-           validation, service lookup, response shaping
-                          |
-         YarrClient (src/yarr.rs)
-           network calls and auth headers
+Your AI app          The yarr command
+     |                      |
+     v                      v
+  src/mcp                src/cli
+     \                      /
+      v                    v
+   the list of actions, and who may use them
+                 |
+                 v
+       the actual work (src/app)
+                 |
+                 v
+   your apps, each with its own key (src/yarr)
 ```
 
-`src/mcp.rs` and `src/cli.rs` are thin facades re-exporting their own
-submodules. `execute_service_action` makes CLI-to-MCP parity structural rather
-than something kept in sync by hand.
+The tools and the commands only read what you ask and show the answer. The work happens in one
+place, so both always do the same.
 
-The service layer owns:
+Most actions of Sonarr, Radarr, Prowlarr, Seerr, Plex and Jellyfin aren't written by hand. They
+come from the descriptions those apps publish of their own API. What can't work safely is left
+out, and [the full list](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services)
+says why.
 
-- supported service catalog and config lookup
-- safe path validation
-- credential redaction
-- qBittorrent login flow
-- response normalization
+Yarr keeps no copy of your media or your lists, and has no schedule and no web page of its own.
+In `~/.yarr` it keeps your settings, saved scripts, a log, and files that scripts wrote, which
+it deletes after 7 days.
 
-## Distribution Contract
-
-The source of truth for release identity is the version shared by `Cargo.toml`,
-`Cargo.lock`, `xtask/Cargo.toml`, `.release-please-manifest.json`,
-`packages/yarr-mcp/package.json`, and `server.json`.
-
-Generated code and docs must be regenerated from the committed source inputs,
-not patched by hand:
-
-- Generated OpenAPI operations live under `src/openapi/generated/` and come
-  from vendored specs in `specs/`.
-- Curated actions live in the handwritten action registries and docs.
-- Plugin manifests stay versionless; marketplaces derive plugin version from
-  the git commit SHA.
-- The npm package version and the GitHub Release tag must match.
-- `server.json` must name the exact `yarr-mcp` npm version and stdio launch
-  contract under the `ai.dinglebear/yarr` registry identity.
-- The Docker image path is `ghcr.io/dinglebear-ai/yarr`; production deployment uses a
-  promoted immutable `@sha256:` digest.
-
-## Development
+## Work on the code
 
 ```bash
-cargo run -- help
-cargo fmt --check
-cargo test
-cargo clippy -- -D warnings
-cargo build --release
+just dev                              # start it from the code, for this computer only
+just verify                           # formatting, lint and tests
+cargo xtask gen-openapi               # after you change a file in specs/
+cargo xtask tool-docs                 # after you change an action: renews the full list
+python3 scripts/check-doc-links.py    # after you change the docs
+node packages/yarr-mcp/scripts/sync-readme.js   # after you change this README
 ```
 
-When changing generated operations:
+[CLAUDE.md](https://github.com/dinglebear-ai/yarr/blob/main/CLAUDE.md) explains how the code is
+laid out and how to add an action.
 
-```bash
-cargo xtask gen-openapi
-cargo xtask tool-docs
-cargo test --test parity
-```
+The version in `Cargo.toml`, the npm package, `server.json` and the plugins always changes
+together, and the release does that by itself. If a release stops halfway, follow
+[this guide](https://github.com/dinglebear-ai/yarr/blob/main/docs/runbooks/partial-release.md).
 
-When changing plugin packaging:
+## Names
 
-```bash
-cargo test --test plugin_contract
-cargo test --test template_invariants
-```
+| What | Name |
+|---|---|
+| Repository | `dinglebear-ai/yarr` |
+| Command and Rust package | `yarr` |
+| npm package | `@dinglebear/yarr` |
+| MCP tool | `yarr`, or one for each app with `YARR_MCP_TOOL_MODE=flat` |
+| Docker image | `ghcr.io/dinglebear-ai/yarr` |
+| MCP registry | `ai.dinglebear/yarr` |
+| Settings folder | `~/.yarr`, or `/data` in containers |
+| Settings | `YARR_*` and `YARR_MCP_*` |
 
-## Verification
+Yarr used to be called Rustarr. Old `RUSTARR_*` settings still work, and Yarr copies
+`~/.rustarr/.env` over the first time it starts.
 
-Use the README guide checker before landing documentation changes:
 
-```bash
-python3 /home/jmagar/workspace/soma/scripts/check-readme-guide.py README.md
-```
+## Related servers
 
-Use the package and Rust checks for distribution-sensitive work:
+More MCP servers from Dinglebear:
 
-```bash
-npm --prefix packages/yarr-mcp run check
-cargo fmt --check
-cargo check
-cargo test
-git diff --check
-```
+- [labby](https://github.com/dinglebear-ai/labby): puts all your MCP servers behind one address.
+- [rapprise](https://github.com/dinglebear-ai/rapprise): sends notifications through Apprise, to Slack, email, Telegram and many more.
+- [rgotify](https://github.com/dinglebear-ai/rgotify): sends push notifications through Gotify.
+- [runifi](https://github.com/dinglebear-ai/runifi): looks after a UniFi network.
+- [rtailscale](https://github.com/dinglebear-ai/rtailscale): manages the devices, users and keys of a Tailscale network.
+- [unraid](https://github.com/dinglebear-ai/unraid): looks after an Unraid server.
+- [rarcane](https://github.com/dinglebear-ai/rarcane): manages Docker containers through Arcane.
+- [synapse](https://github.com/dinglebear-ai/synapse): looks after Docker and files on several computers over SSH.
+- [ytdl-rmcp](https://github.com/dinglebear-ai/rytdl): downloads videos and their details.
+- [cortex](https://github.com/dinglebear-ai/cortex): collects and searches the logs of your computers.
+- [axon](https://github.com/dinglebear-ai/axon): reads websites and searches what it found.
+- [lumen](https://github.com/dinglebear-ai/lumen): searches code by meaning, on your own computer.
+- [soma](https://github.com/dinglebear-ai/soma): the base for building servers like these.
 
-For live install verification, validate the native installer and only exercise
-the npm path after the exact coupled version resolves:
+## More docs
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/yarr/main/install.sh | bash
-yarr --version
-
-YARR_VERSION=2.2.2
-npm view "@dinglebear/yarr@${YARR_VERSION}" version
-npx -y "@dinglebear/yarr@${YARR_VERSION}" mcp
-```
-
-Documentation changes also require the repository-local link and anchor guard:
-
-```bash
-python3 scripts/check-doc-links.py
-```
-
-## Deployment
-
-Run as a persistent HTTP MCP server:
-
-```bash
-YARR_MCP_HOST=0.0.0.0 \
-YARR_MCP_PORT=40070 \
-YARR_MCP_TOKEN=change-me \
-YARR_MCP_STATIC_TOKEN_SCOPES=yarr:read \
-YARR_MCP_TOOL_MODE=flat \
-yarr serve
-```
-
-Docker Compose deployments are covered by `docker-compose.yml`,
-`docker-compose.prod.yml`, `docs/DOCKER.md`, and `docs/DEPLOYMENT.md`.
-Production deployments should put `yarr` behind a trusted reverse proxy or MCP
-gateway when exposed outside loopback.
-
-## Troubleshooting
-
-- `401` or `403` from HTTP MCP: confirm `YARR_MCP_TOKEN`, OAuth mode, and
-  gateway headers.
-- `unknown service`: confirm the service is listed in `YARR_SERVICES` and has a
-  matching `YARR_<SERVICE>_URL`.
-- upstream `401`: confirm the service-specific API key or token in the server
-  environment, not in tool arguments.
-- `query-string secret rejected`: remove tokens from `--path` and put them in
-  config.
-- plugin skill cannot reach a service: its per-service config JSON under
-  `~/.config/lab-<service>/config.json` is missing or stale. It is written by the
-  plugin's `SessionStart` / `ConfigChange` hook, so start a new session (or change
-  a plugin setting) to refresh it. To rebuild it by hand, export the settings
-  yourself — the scripts read `CLAUDE_PLUGIN_OPTION_*`, which only the hook sets:
-
-  ```bash
-  CLAUDE_PLUGIN_OPTION_SONARR_URL=https://sonarr.example.com \
-  CLAUDE_PLUGIN_OPTION_SONARR_API_KEY=… \
-    bash plugins/sonarr/scripts/setup.sh
-  ```
-
-  Skill scripts run through the Bash tool, which receives **no**
-  `CLAUDE_PLUGIN_OPTION_*` variables — only hook processes do. That is why these
-  plugins need the hook: it is the one channel that can carry a `sensitive: true`
-  value to a skill, since sensitive values are never substituted into skill prose
-  and these plugins have no MCP server to receive an `${user_config.*}` env block.
-- Code Mode cannot find a callable: use `codemode.search(...)` and
-  `codemode.describe(...)`; generated names follow upstream OpenAPI operation
-  IDs after normalization.
-- `npm` or the full plugin reports `E404`/`ETARGET`: check the exact pinned
-  launcher with `npm view @dinglebear/yarr@2.2.2 version`. Do not fall back to unpinned
-  `latest`; use the native binary until the exact version resolves.
-
-## Related Servers
-
-- [soma](https://github.com/dinglebear-ai/soma) - RMCP runtime for provider-backed MCP servers.
-- [unifi-rmcp](https://github.com/dinglebear-ai/runifi) - UniFi controller REST API bridge.
-- [tailscale-rmcp](https://github.com/dinglebear-ai/rtailscale) - Tailscale API bridge for devices, users, and tailnet operations.
-- [unraid-rmcp](https://github.com/dinglebear-ai/runraid) - Unraid GraphQL bridge for NAS and server management.
-- [apprise-rmcp](https://github.com/dinglebear-ai/rapprise) - Apprise notification fan-out bridge for many delivery backends.
-- [gotify-rmcp](https://github.com/dinglebear-ai/rgotify) - Gotify push notification bridge for sends, messages, apps, and clients.
-- [arcane-rmcp](https://github.com/dinglebear-ai/rarcane) - Arcane Docker management bridge for containers and related resources.
-- [ytdl-rmcp](https://github.com/dinglebear-ai/rytdl) - Media download and metadata workflow server.
-- [synapse-rmcp](https://github.com/dinglebear-ai/synapse) - Local Synapse workflow server for scout and flux actions.
-- [cortex](https://github.com/dinglebear-ai/cortex) - Syslog and homelab log aggregation MCP server.
-- [axon](https://github.com/dinglebear-ai/axon) - RAG, crawl, scrape, extract, and semantic search project.
-- [labby](https://github.com/dinglebear-ai/labby) - Homelab control plane and MCP gateway project.
-- [lumen](https://github.com/jmagar/lumen) - Local semantic code search MCP server.
-
-## Documentation
-
-The source of truth docs split is:
-
-- `docs/README.md` is the audience-oriented documentation index.
-- `docs/DOCS.md` defines authority, generated-doc rules, freshness checks, and
-  where new documentation belongs.
-- `docs/API.md` covers action contracts and Code Mode call shape.
-- `docs/CONFIG.md`, `docs/ENV.md`, and `docs/AUTH.md` cover configuration,
-  environment variables, auth states, and tool modes.
-- `docs/QUICKSTART.md` covers native, source, and exact-version npm
-  first-run paths.
-- `docs/MCP_SCHEMA.md` and `docs/TOOLS_ACTIONS_ENDPOINTS.md` are checked
-  schema/action references.
-- `docs/DEPLOYMENT.md`, `docs/DOCKER.md`, and `docs/SYSTEMD.md` cover production
-  runtime choices.
-- `docs/CI.md`, `docs/SCRIPTS.md`, and `docs/runbooks/` cover validation,
-  releases, incidents, and rollback.
-- `docs/PATTERNS.md` holds conventions shared across the RMCP server family.
-- `docs/PLUGINS.md`, `plugins/README.md`, and `plugins/yarr/README.md` cover
-  marketplace packaging and launcher availability.
-- `CLAUDE.md` holds repo-local agent memory and the "How to add an action"
-  checklist.
+- [Quickstart](https://github.com/dinglebear-ai/yarr/blob/main/docs/QUICKSTART.md): from nothing to a first answer in your AI app.
+- [All settings](https://github.com/dinglebear-ai/yarr/blob/main/docs/CONFIG.md)
+- [Who can use it](https://github.com/dinglebear-ai/yarr/blob/main/docs/AUTH.md): passwords, sign-in with Google, and proxies.
+- [Everything it can do](https://github.com/dinglebear-ai/yarr/blob/main/docs/TOOLS_ACTIONS_ENDPOINTS.md)
+- [Scripts](https://github.com/dinglebear-ai/yarr/blob/main/docs/API.md): what they can use, with examples.
+- [Players](https://github.com/dinglebear-ai/yarr/blob/main/docs/PLAYER_ADAPTERS.md): Plex, Jellyfin, Audiobookshelf and Silo in the same way.
+- [Plugins](https://github.com/dinglebear-ai/yarr/blob/main/docs/PLUGINS.md)
+- [Watch over it](https://github.com/dinglebear-ai/yarr/blob/main/docs/OBSERVABILITY.md): numbers, logs and alerts.
+- [All docs](https://github.com/dinglebear-ai/yarr/blob/main/docs/README.md)
 
 ## License
 
-Original Dinglebear-authored portions of this project are licensed under [AGPL-3.0-only](LICENSE). Separate commercial licensing is available for organizations that need terms outside the AGPL. Third-party material remains under its original license. See [LICENSING.md](https://github.com/dinglebear-ai/yarr/blob/main/LICENSING.md).
+The parts written by Dinglebear are licensed under AGPL-3.0-only, see
+[LICENSE](https://github.com/dinglebear-ai/yarr/blob/main/LICENSE). If your organization needs
+other terms, you can get a separate commercial license. Code from others keeps its own license.
+See [LICENSING.md](https://github.com/dinglebear-ai/yarr/blob/main/LICENSING.md).

@@ -1,106 +1,78 @@
 ---
-title: "Observability"
+title: "Watch over it"
 created: 2026-05-22
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
----
-title: "Observability"
-doc_type: "guide"
-status: "active"
-owner: "yarr"
-audience: ["operators", "contributors", "agents"]
-scope: "project"
-source_of_truth: false
-last_reviewed: "2026-07-16"
----
+# Watch over it
 
-# Observability
+## Is it running?
 
-## Probe contract
+| Address | What it says |
+|---|---|
+| `GET /health` | `200` when Yarr runs |
+| `GET /ready` | `200` when Yarr runs, has at least one app, and sign-in is ready if you use it. Otherwise `503` |
+| `GET /status` | The version, and how apps connect |
+| `GET /metrics` | Numbers for [Prometheus](https://prometheus.io) |
 
-| Endpoint | Auth | Contract |
-|---|---|---|
-| `GET /health` | Public | Process liveness only; no config/upstream work |
-| `GET /ready` | Public | 200 when at least one usable service is configured and OAuth state initialized when enabled; otherwise structured 503 |
-| `GET /status` | Public | Redacted server/version/transport identity |
-| `GET /metrics` | Public | Prometheus text exposition |
-| `POST /mcp` | Auth policy | MCP transport |
-
-Public means the application does not authenticate the route. Limit probe and
-metrics reachability at the network/reverse-proxy layer when necessary.
-Readiness is intentionally local and cheap; use `yarr doctor --json` and
-read-only service actions for upstream health.
-
-## Metrics
-
-`axum-prometheus` emits prefixed HTTP request count, status, and latency metrics.
-Inspect the current scrape output rather than relying on a copied library-name
-list:
+These never ask for a password, and none of them checks whether your media apps answer. This does:
 
 ```bash
-curl --fail http://127.0.0.1:40070/metrics
+yarr doctor --json
 ```
 
-Yarr-owned domain metrics use bounded labels only:
+`yarr watch` keeps an eye on `/health` and writes a line each time something changes. With `--once`
+it looks once, and fails if Yarr isn't well.
 
-| Metric | Labels | Meaning |
+## Numbers
+
+```bash
+curl -f http://127.0.0.1:40070/metrics
+```
+
+Besides the usual numbers about web requests, Yarr counts:
+
+| Name | Labels | What it counts |
 |---|---|---|
-| `yarr_upstream_requests_total` | `service`, `kind`, `outcome` | Upstream results: `success`, `transport_error`, `http_error`, or `oversized` |
-| `yarr_codemode_runs_total` | `outcome` | Run lifecycle events: `started`, `completed`, or `failed` |
-| `yarr_codemode_active` | none | Currently active Code Mode runs |
-| `yarr_auth_failures_total` | `reason` | MCP context/scope rejection: `missing_http_context`, `missing_auth_context`, or `insufficient_scope` |
-| `yarr_auth_token_issuance_total` | `outcome` | OAuth `/token` attempt labeled `admitted` or `rate_limited` |
-| `yarr_qbittorrent_relogins_total` | `service`, `outcome` | SID re-login result: `success` or `failed` |
-| `yarr_artifact_bytes_total` | `outcome` | Attempted artifact bytes with `written` or `error` outcome |
-| `yarr_snippet_operations_total` | `operation`, `outcome` | `list`, `save`, `run`, or `delete` result labeled `success` or `error` |
-| `yarr_log_events_dropped_total` | `reason` | Async JSON log loss labeled `queue_full` or `writer_disconnected` |
+| `yarr_upstream_requests_total` | `service`, `kind`, `outcome` | Requests to your apps: `success`, `transport_error` (no answer), `http_error`, or `oversized` (the answer was too long) |
+| `yarr_codemode_runs_total` | `outcome` | Scripts that `started`, `completed` or `failed` |
+| `yarr_codemode_active` | none | Scripts that run right now |
+| `yarr_auth_failures_total` | `reason` | Refused requests: `missing_http_context`, `missing_auth_context` or `insufficient_scope` (not enough permission) |
+| `yarr_auth_token_issuance_total` | `outcome` | Sign-in requests that were `admitted` or `rate_limited` (too many) |
+| `yarr_qbittorrent_relogins_total` | `service`, `outcome` | How often Yarr signed in to qBittorrent again: `success` or `failed` |
+| `yarr_artifact_bytes_total` | `outcome` | Bytes that scripts saved: `written` or `error` |
+| `yarr_snippet_operations_total` | `operation`, `outcome` | `list`, `save`, `run` or `delete` of saved scripts: `success` or `error` |
+| `yarr_log_events_dropped_total` | `reason` | Log lines that got lost: `queue_full` or `writer_disconnected` |
 
-Never put URL paths containing IDs, user-provided operation names, credentials,
-email addresses, artifact paths, snippet names, or exception text in labels.
+[config/prometheus/yarr-alerts.yml](../config/prometheus/yarr-alerts.yml) has ready-made alerts.
+Each one names the page that helps. Two things to know:
 
-Prometheus alert examples live at `config/prometheus/yarr-alerts.yml`. Its Code
-Mode threshold matches the default concurrency limit of 4; change the alert
-when `YARR_MCP_CODEMODE_MAX_CONCURRENT` changes. Tune traffic thresholds for
-the deployment, but preserve metric/label contracts.
-The readiness alert assumes a blackbox scrape named `yarr-ready`.
-OAuth token issuance is capped process-wide at 30 attempts per rolling minute;
-the alert file warns on any `rate_limited` outcome. Also enforce a per-client
-`/token` rate limit at the reverse proxy because the process-local cap is only
-aggregate defense-in-depth.
+- The alert for "not ready" needs a job called `yarr-ready`, which checks `/ready` from outside.
+- The alert for busy scripts assumes 4 at once. Change it if you changed
+  `YARR_MCP_CODEMODE_MAX_CONCURRENT`.
 
-## Logging
+## Logs
 
-HTTP server mode writes human-readable Aurora-formatted logs to stderr and JSON
-lines to `{data_dir}/logs/yarr.log`. `data_dir` is `YARR_HOME`, `/data` in a
-container, or `~/.yarr`. CLI and stdio avoid file/stdout logging that could
-corrupt command or JSON-RPC output.
+`yarr serve` writes its log to the screen, and as JSON to `logs/yarr.log` in your settings folder.
+When that file reaches 10 MiB, Yarr starts a new one and keeps the last 3. `yarr mcp` and the other
+commands only write warnings, to the screen.
 
-`RUST_LOG` controls both server log destinations. Secrets, authorization
-headers, cookies, signing keys, and query credentials must never be logged.
+`RUST_LOG=debug` shows more. Keys and passwords are left out.
 
-The local JSON log is checked at startup and truncated if already at least 10
-MiB. It is not rotated or rechecked while the process runs, so ship stderr or
-the file to an external log system for bounded production retention.
+With Docker, use `docker logs yarr`. With systemd, use `journalctl --user -u yarr-mcp`.
 
-## Workflow notifications
+## When something is wrong
 
-Scheduled dependency, Docker publication, and staged release workflows write
-job summaries and create/deduplicate repository issues on failed safety-critical
-stages. GitHub rulesets keep a red required check from merging. Issue creation
-is a notification; the workflow run and artifact/digest remain the evidence.
+- [Nobody gets in](runbooks/authentication-failures.md)
+- [A media app doesn't answer](runbooks/upstream-failures.md)
+- [Out of memory or disk space](runbooks/resource-pressure.md)
+- [Go back to the old version](runbooks/deployment-rollback.md)
 
-## Ownership and runbooks
+## For people who work on the code
 
-High-risk files and runbooks are assigned in `.github/CODEOWNERS`.
+Labels must come from a short, fixed list. Never put an address with an id in it, a name that
+someone typed, an email address, a file name, the name of a saved script or the text of an error in
+a label.
 
-- `docs/runbooks/authentication-failures.md`
-- `docs/runbooks/upstream-failures.md`
-- `docs/runbooks/resource-pressure.md`
-- `docs/runbooks/deployment-rollback.md`
-- `docs/runbooks/partial-release.md`
-- `docs/runbooks/dependency-response.md`
-
-Every incident record should include release/image digest, relevant workflow or
-deployment URL, timestamps, bounded metric labels, redacted logs, and the exact
-recovery verification performed.
+When a weekly check, a Docker build or a release fails, GitHub opens an issue in this repo, or adds
+to the one that is open.

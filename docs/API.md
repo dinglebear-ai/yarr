@@ -1,127 +1,120 @@
 ---
-title: "yarr API"
+title: "Scripts"
 created: 2026-05-22
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# yarr API
+# Scripts
 
-`yarr` exposes **one MCP tool named `yarr`** and a service-grouped CLI. Both
-surfaces call `YarrService`. The MCP tool runs Code Mode; the CLI maps verbs to
-the same underlying actions.
+Your AI app sees one tool, `yarr`. It takes a small JavaScript program, runs it and gives back what
+the program returns. Your app writes these programs itself, so you only need this page to write or
+check one. The code calls this Code Mode.
 
-## MCP Tool
+```js
+async () => {
+  const queue = await radarr.get_queue();
+  await radarr.post_command({ body: { name: "MoviesSearch", movieIds: [456] } });
+  return { downloading: queue.records?.length };
+}
+```
 
-Tool name: `yarr`
+Try one on the command line:
 
-| Field | Type | Required | Notes |
-|---|---|---:|---|
-| `code` | string | yes | A JavaScript async arrow function executed in the Code Mode sandbox (the `codemode` action). It reaches the whole fleet via per-service callables and returns `{ result, calls, logs, artifacts }`. |
+```bash
+yarr codemode --code 'async () => sonarr.get_system_status()'
+yarr codemode --file script.js
+```
 
-Inside `code` you have:
-
-- **Per-service callables** with the service baked in — table-driven operations
-  for the 6 spec-backed services and curated commands for download, stats,
-  subtitles, and trace capabilities. Use `codemode.describe()` for the exact
-  parameters available in this build.
-- **Raw passthrough**: `api.<service>.get/post/put/delete(path, body)`.
-- **Escape hatch**: `callTool(action, params)` dispatches any action directly.
-- **Discovery**: `codemode.search(query)` lists matching callables;
-  `codemode.describe(path)` returns a callable's signature or a response type's
-  TypeScript interface.
-- **Snippets / artifacts**: `codemode.run(name, input)`, `codemode.snippets()`,
-  `writeArtifact(path, content, options?)`.
-
-Example `yarr` call:
+Or over the network, as the field `code` of the tool:
 
 ```json
 {"name":"yarr","arguments":{"code":"async () => { const s = await sonarr.get_system_status(); return s.version; }"}}
 ```
 
-```js
-// A richer script: discover, then act across services.
-async () => {
-  const queue = await radarr.get_queue();
-  await radarr.post_command({ body: { name: "MoviesSearch", movieIds: [456] } });
-  return { queued: queue.records?.length };
-}
-```
+## What a script can use
 
-### Action dispatch shape
+| Use | What it does |
+|---|---|
+| `sonarr.get_series()`, `qbittorrent.download_queue()` | An action of one of your apps. The name in front is the name in `YARR_SERVICES` |
+| `codemode.search("add a movie")` | Finds actions. Each one comes with its name and what it needs |
+| `codemode.describe("radarr.post_movie")` | Explains one action, or the shape of an answer |
+| `api.sonarr.get(path)`, and `post`, `put`, `delete` | Uses any address of the app's own API |
+| `callTool(action, params)` | Runs an action by its name |
+| `codemode.snippets()`, `codemode.run(name, input)` | Lists your saved scripts, or runs one |
+| `writeArtifact(path, text, options?)` | Saves a file. It ends up in `~/.yarr/codemode/artifacts/` and goes away after 7 days |
+| `console.log(...)` | Adds a line to `logs` in the answer |
 
-Underneath, every callable / `callTool` / CLI verb resolves to one action. The
-dispatch arguments are:
+The answer has `result`, which is what the script returned, `calls` with every action it ran,
+`logs`, and `artifacts` if it saved files.
 
-| Field | Type | Required | Notes |
-|---|---|---:|---|
-| `action` | string | yes | A generic action (`service_status`, `api_get`, `api_post`, `api_put`, `api_delete`, `help`, `codemode`, `op`, `snippet_list`, `snippet_save`, `snippet_run`, `snippet_delete`) or a curated command (`download_*`, `stats_*`) |
-| `service` | string | action-dependent | Configured service name such as `sonarr` or `radarr` (baked into per-service callables, so scripts never pass it) |
-| `path` | string | action-dependent | Relative upstream API path for the generic passthrough actions |
-| `body` | object | no | JSON body forwarded upstream for `api_post`/`api_put`; defaults to `{}` |
+[The full list](TOOLS_ACTIONS_ENDPOINTS.md) has every action.
 
-There is no `confirm` parameter. CLI destructive actions run immediately. On
-the MCP surface, direct and nested Code Mode destructive calls require an
-elicitation-capable peer and explicit approval; unsupported, declined, or
-missing elicitation fails closed. A script cannot bypass that decision by
-calling `callTool` or an operation callable.
+## Limits
 
-Generated operations are dispatched via the `op` action (`{action:"op", service, op, args}`); inside Code Mode they are the per-service callables above. The action set is **registry-derived** — run the `help` action (or `yarr help`) for the current full list and per-action params.
+| What | Limit |
+|---|---|
+| Time | 30 seconds |
+| Scripts at once | 4. Another one waits half a second and then fails |
+| Size of a script | 64 KiB |
+| Memory | 64 MiB |
+| Answer | About 24,000 characters. A longer one is cut, and says so |
+| Files | 64 for each run, 8 MiB each and 16 MiB together. 1 GiB in total |
 
-### Generated-operation support boundary
+You can change the first two in [Settings](CONFIG.md#scripts).
 
-The vendored specs generate runtime metadata tables, not a dedicated Rust
-function for each operation. The executor preserves and enforces path, query,
-header, and cookie parameters, including requiredness, schema, and OpenAPI
-`style`/`explode` serialization (`simple`, `label`, `matrix`, `form`,
-`spaceDelimited`, `pipeDelimited`, and `deepObject`). Supported request
-representations include JSON (including `+json`), URL-encoded forms, multipart
-text/files, text/XML, and raw binary bodies. Successful responses are negotiated
-and decoded as JSON, text, or base64-encoded binary values.
+A script can't open files, websites or a shell. It only reaches your apps, through Yarr.
 
-Operations are omitted when their declared transport cannot be represented
-losslessly. The generated, runtime-derived [supported/omitted capability
-matrix](TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services)
-is the public source of truth for current counts and exact omission reasons.
-The matrix records omission reasons for unsupported transport, server scope, browser identity flows, and unsafe operations. Silo is an explicitly bounded compatibility subset rather than the full native API. Seerr and Jellyfin have no omitted rows in their vendored contracts. Seerr's discover-reset GET is treated as a destructive operation, and cannot be invoked as raw GET passthrough.
+## Delete something
 
-## CLI Parity
+When a script wants to delete something, Yarr asks you first. If you say no, or your app can't show
+the question, nothing is deleted. With the newest AI apps, Yarr first runs the script once without
+changing anything, to see what it would delete. Then it asks, and runs it for real.
 
-The CLI is **service-grouped** (`yarr <service> <command> [flags]`); there is
-no `--service` flag. Infra commands (`help`, `codemode`, `snippet …`) are
-service-less.
+On the command line nothing asks.
+
+## Save a script
 
 ```bash
-yarr help
-yarr radarr status
-yarr sonarr get --path /api/v3/system/status
-yarr radarr post --path /api/v3/command --body '{"name":"RefreshMovie"}'
-yarr sonarr put --path /api/v3/series/editor --body '{"seriesIds":[1],"qualityProfileId":4}'
-yarr radarr delete --path /api/v3/movie/12
+yarr snippet save --name status --code 'async () => sonarr.get_system_status()' --description "Is Sonarr up?"
+yarr snippet list
+yarr snippet run --name status
+yarr snippet delete --name status
+```
 
-# table-driven operations (the 6 spec-backed services)
+A saved script can use `input`, which you give with `--input '{"id":1}'` or
+`--input-file values.json`.
+
+## The actions behind it
+
+Scripts, the command line and the tools of `YARR_MCP_TOOL_MODE=flat` all run the same actions. An
+action takes:
+
+| Field | What it is |
+|---|---|
+| `action` | The name, such as `service_status` or `download_queue` |
+| `service` | The name of your app. Scripts and commands fill this in themselves |
+| `path` | For the `api_` actions: an address of the app's own API, such as `/api/v3/system/status` |
+| `body` | For `api_post` and `api_put`: what to send. `{}` if you leave it out |
+
+There is no field to skip the question before deleting.
+
+The [tool contract](MCP_SCHEMA.md) lists the basic actions with their permission. Yarr refuses an
+address with `..` or a key in it.
+
+### The actions of an app's own API
+
+Sonarr, Radarr, Prowlarr, Seerr, Plex and Jellyfin each publish a description of their API. Yarr
+makes its actions from that. On the command line you reach them with `op`:
+
+```bash
 yarr sonarr op get_series
 yarr seerr op get_request --args '{"mediaType":"tv","sortDirection":"asc","take":5}'
 yarr radarr op post_command --args '{"body":{"name":"MoviesSearch","movieIds":[456]}}'
-
-# curated commands (download / stats only)
-yarr qbittorrent queue
-yarr tautulli activity
-
-# Code Mode
-yarr codemode --code 'async () => sonarr.get_system_status()'
 ```
 
-`api_post`/`api_put`/`api_delete` all run immediately on the CLI (no `--confirm`
-flag exists). MCP direct and Code Mode-nested destructive calls elicit before
-dispatch and fail closed without approval. CLI ↔ MCP registration parity is
-mechanically enforced by `tests/parity.rs`; transport-specific confirmation is
-intentionally different.
+Some actions are missing on purpose: Yarr can't do them faithfully, they sign people in through a
+browser, or they could do damage.
+[This table](TOOLS_ACTIONS_ENDPOINTS.md#generated-operations-spec-backed-services) has the numbers
+and the reasons. Silo has 12 actions, which only read.
 
-## Security Rules
-
-- `help` has no action scope, but mounted HTTP transports still require bearer/OAuth transport auth.
-- `service_status` requires `yarr:read`.
-- `api_get`, `api_post`, `api_put`, `api_delete`, `op`, and `codemode` require `yarr:write` because generic/credentialed upstream calls and arbitrary scripts can mutate services.
-- `yarr:write` satisfies read.
-- Paths with traversal or embedded query-string secrets are rejected.
-- Responses are capped by the shared token-limit layer (and Code Mode shapes its envelope below that cap) before being returned to MCP clients.
+An answer that isn't text or JSON, such as a picture, comes back as base64.

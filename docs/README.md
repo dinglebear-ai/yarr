@@ -1,93 +1,54 @@
-# Documentation index
+---
+title: "Yarr docs"
+created: 2026-05-22
+updated: 2027-01-02
+---
 
-Use this page as the routing table for Yarr documentation. Executable code,
-tests, workflows, manifests, and generated contracts remain authoritative when
-a narrative guide drifts.
+# Yarr docs
 
-## Start by role
+Yarr lets your AI app run your media apps. New here? Read the [main README](../README.md)
+first, then [Get started](QUICKSTART.md).
 
-| Reader | Start here | Then use |
-|---|---|---|
-| New operator | [QUICKSTART.md](QUICKSTART.md) | [CONFIG.md](CONFIG.md), [AUTH.md](AUTH.md), [DEPLOYMENT.md](DEPLOYMENT.md) |
-| MCP client integrator | [API.md](API.md) | [MCP_SCHEMA.md](MCP_SCHEMA.md), [TOOLS_ACTIONS_ENDPOINTS.md](TOOLS_ACTIONS_ENDPOINTS.md) |
-| Plugin user or maintainer | [PLUGINS.md](PLUGINS.md) | [plugins/README.md](../plugins/README.md), [full plugin guide](../plugins/yarr/README.md) |
-| Production operator | [DEPLOYMENT.md](DEPLOYMENT.md) | [DOCKER.md](DOCKER.md), [SYSTEMD.md](SYSTEMD.md), [OBSERVABILITY.md](OBSERVABILITY.md) |
-| Contributor | [CLAUDE.md](../CLAUDE.md) | [TESTING.md](TESTING.md), [CI.md](CI.md), [DOCS.md](DOCS.md) |
-| Release operator | [CI.md](CI.md) | [partial release runbook](runbooks/partial-release.md), [deployment rollback](runbooks/deployment-rollback.md) |
-
-## Product and runtime
-
-| Document | Coverage |
+| Page | What it helps you with |
 |---|---|
-| [QUICKSTART.md](QUICKSTART.md) | Native, source, exact-version npm, and marketplace first run |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Rust modules, layers, and ownership boundaries |
-| [PHILOSOPHY.md](PHILOSOPHY.md) | Design principles and project boundaries |
-| [AGENTS-FIRST.md](AGENTS-FIRST.md) | Agent-oriented outputs, errors, and workflows |
-| [API.md](API.md) | MCP and CLI action model plus public HTTP endpoints |
-| [CONFIG.md](CONFIG.md) | Configuration loading and auth-policy summary |
-| [ENV.md](ENV.md) | Environment variable reference |
-| [AUTH.md](AUTH.md) | Bearer, OAuth, trusted-gateway, and stdio trust models |
-| [OBSERVABILITY.md](OBSERVABILITY.md) | Health, readiness, status, metrics, and logging |
-| [WEB.md](WEB.md) | Current HTTP surface; standalone UI removal |
+| [Get started](QUICKSTART.md) | Get Yarr running, step by step |
+| [Settings](CONFIG.md) | Every setting and its default |
+| [Who can use it](AUTH.md) | Passwords, sign-in with Google, and proxies |
+| [Scripts](API.md) | What a script can use, with examples |
+| [Everything it can do](TOOLS_ACTIONS_ENDPOINTS.md) | Every action of every app. Made from the code |
+| [Players](PLAYER_ADAPTERS.md) | Use Plex, Jellyfin, Audiobookshelf and Silo in the same way |
+| [Shelfmark](SHELFMARK_API.md) | What you can do with Shelfmark, and what not |
+| [Plugins](PLUGINS.md) | Use Yarr as a plugin in Claude Code, Codex or Gemini |
+| [Watch over it](OBSERVABILITY.md) | Is it running? Numbers, logs and alerts |
 
-## Distribution and operations
+When something is wrong:
 
-| Document | Coverage |
+| Page | Use it when |
 |---|---|
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Install choices, preflight, Compose, systemd, and public endpoints |
-| [DOCKER.md](DOCKER.md) | Image build, immutable production digest, probes, and rollback |
-| [SYSTEMD.md](SYSTEMD.md) | User-unit pattern, environment, restart, and freshness checks |
-| [PLUGINS.md](PLUGINS.md) | Claude, Codex, and Gemini packages plus exact launcher availability |
-| [deployment rollback](runbooks/deployment-rollback.md) | Restore a previously recorded immutable image |
-| [partial release recovery](runbooks/partial-release.md) | GitHub and npm split-brain triage and safe recovery |
+| [Nobody gets in](runbooks/authentication-failures.md) | Apps get `401`, `403` or `429`, or can't delete |
+| [A media app doesn't answer](runbooks/upstream-failures.md) | Yarr runs, but Sonarr or another app fails |
+| [Out of memory or disk space](runbooks/resource-pressure.md) | Yarr stops, or can't save files |
+| [Go back to the old version](runbooks/deployment-rollback.md) | An update broke something |
 
-## Contracts and generated references
+For people who work on the code:
 
-| Document | Authority |
+| Page | What it helps you with |
 |---|---|
-| [PATTERNS.md](PATTERNS.md) | Normative reusable RMCP-family patterns |
-| [MCP_SCHEMA.md](MCP_SCHEMA.md) | Checked action, scope, and schema contract |
-| [TOOLS_ACTIONS_ENDPOINTS.md](TOOLS_ACTIONS_ENDPOINTS.md) | Generated operation, action, and endpoint matrix |
-| [LIVE_ENDPOINT_COVERAGE.md](LIVE_ENDPOINT_COVERAGE.md) | Generated live endpoint coverage evidence |
-| [MCP-REGISTRY-PUBLISH-GUIDE.md](MCP-REGISTRY-PUBLISH-GUIDE.md) | MCP registry publication procedure |
+| [Where things are](ARCHITECTURE.md) | Which file holds what |
+| [Rules for the code](PATTERNS.md) | What `cargo xtask patterns` checks, and why |
+| [Rust](RUST.md) | Set up your computer to build the code |
+| [Tests](TESTING.md) | Run the tests, and try the tools against real apps |
+| [Checks and releases](CI.md) | What GitHub runs, and how a release is made |
+| [A release that stopped halfway](runbooks/partial-release.md) | Find out what is missing, and finish it |
+| [A library with a security problem](runbooks/dependency-response.md) | What to do when that check fails |
+| [MCP registry](MCP-REGISTRY-PUBLISH-GUIDE.md) | How Yarr gets into the public list of MCP servers |
+| [Tool contract](MCP_SCHEMA.md) | Made from the code: the basic actions and their permission |
+| [Tested addresses](LIVE_ENDPOINT_COVERAGE.md) | Made by the live tests: what was tried against real apps |
+| [Scripts for the repo](../scripts/README.md), [xtask](../xtask/README.md) | Small programs that help with the repo |
+| [API descriptions](../specs/README.md) | Where the actions of Sonarr, Plex and others come from |
 
-Do not hand-edit generated references. Their headers name the generator and
-check command.
+If a page and the code disagree, the code is right.
 
-## Development and maintenance
-
-| Document | Coverage |
-|---|---|
-| [TESTING.md](TESTING.md) | Unit, integration, sidecar, and live-test strategy |
-| [MCPORTER.md](MCPORTER.md) | Live MCP testing and generated client CLI |
-| [CI.md](CI.md) | Required GitHub jobs, release gates, and audits |
-| [PRE-COMMIT.md](PRE-COMMIT.md) | Lefthook and fast local guards |
-| [XTASKS.md](XTASKS.md) | `cargo xtask` automation |
-| [JUSTFILE.md](JUSTFILE.md) | `just` recipes |
-| [SCRIPTS.md](SCRIPTS.md) | Script categories and maintenance rules |
-| [DOCS.md](DOCS.md) | Documentation authority, placement, freshness, and validation |
-
-## Historical and working records
-
-- `sessions/` contains handoff and session records. They may describe
-  superseded behavior.
-- `superpowers/plans/` and `superpowers/specs/` contain durable historical
-  design records, not current runtime authority.
-- `references/` is locally refreshed, gitignored upstream reference material.
-
-## Keep documentation current
-
-Run these after changing commands, manifests, actions, workflows, scripts, or
-operator behavior:
-
-```bash
-cargo xtask tool-docs --check
-python3 scripts/check-schema-docs.py --check
-python3 scripts/check-doc-links.py
-bash scripts/run-ascii-check.sh
-bash scripts/check-coupled-files.sh origin/main HEAD
-```
-
-Use `scripts/pre-release-check.sh` for the full release-readiness gate. Update
-`last_reviewed` only after materially verifying a maintained guide against
-its executable sources.
+`sessions/` and `superpowers/` hold old notes and plans. `references/`, if you have it, holds
+copies of other projects' docs, which `scripts/refresh-docs.sh` downloads. Don't use any of them
+as instructions.
