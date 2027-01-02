@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `yarr setup repair` keeps your own lines in `.env`. It used to drop everything it doesn't manage, such as `YARR_MCP_ALLOWED_HOSTS`, `RUST_LOG` and notes.
+- The Compose files start again. They listened on two example addresses, which Docker refuses. Set `YARR_MCP_BIND_ADDRESS` to let other computers in, and `YARR_MCP_ALLOWED_HOSTS` for the names they use.
+- Sign-ins with Google are kept in `~/.yarr` outside Docker, not in `/data`. Files that are already in `/data` stay in use.
+- `yarr setup check` no longer asks for a password when only this computer can connect, and `yarr doctor` no longer fails because `yarr` isn't in `PATH`.
+- The Sonarr skill works with curl versions that refuse `--fail` together with `--fail-with-body`, and the skills use the newer `bash` on a Mac when there is one.
+
 ### Removed
 
 - Retire the native Unraid plugin distribution and its packaging and release workflows. Yarr on Unraid is supported through Docker; native CLI/MCP and AI client plugins remain available.
@@ -71,6 +79,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `yarr setup repair` keeps your own lines in `.env`. It used to drop everything it doesn't manage, such as `YARR_MCP_ALLOWED_HOSTS`, `RUST_LOG` and notes.
+- The Compose files start again. They listened on two example addresses, which Docker refuses. Set `YARR_MCP_BIND_ADDRESS` to let other computers in, and `YARR_MCP_ALLOWED_HOSTS` for the names they use.
+- Sign-ins with Google are kept in `~/.yarr` outside Docker, not in `/data`. Files that are already in `/data` stay in use.
+- `yarr setup check` no longer asks for a password when only this computer can connect, and `yarr doctor` no longer fails because `yarr` isn't in `PATH`.
+- The Sonarr skill works with curl versions that refuse `--fail` together with `--fail-with-body`, and the skills use the newer `bash` on a Mac when there is one.
+
 ### Added
 
 - Add a logo, a README banner and an icon for every kind of tool. MCP apps now show them for the server and its tools.
@@ -126,6 +142,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **unraid:** prevent test service process leaks ([#82](https://github.com/dinglebear-ai/yarr/issues/82)) ([5bdf192](https://github.com/dinglebear-ai/yarr/commit/5bdf192a9c393e26f06cc003b7f6ebf361ebb8da))
 
 ## [Unreleased]
+
+### Fixed
+
+- `yarr setup repair` keeps your own lines in `.env`. It used to drop everything it doesn't manage, such as `YARR_MCP_ALLOWED_HOSTS`, `RUST_LOG` and notes.
+- The Compose files start again. They listened on two example addresses, which Docker refuses. Set `YARR_MCP_BIND_ADDRESS` to let other computers in, and `YARR_MCP_ALLOWED_HOSTS` for the names they use.
+- Sign-ins with Google are kept in `~/.yarr` outside Docker, not in `/data`. Files that are already in `/data` stay in use.
+- `yarr setup check` no longer asks for a password when only this computer can connect, and `yarr doctor` no longer fails because `yarr` isn't in `PATH`.
+- The Sonarr skill works with curl versions that refuse `--fail` together with `--fail-with-body`, and the skills use the newer `bash` on a Mac when there is one.
 
 ### Changed
 

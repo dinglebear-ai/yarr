@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # qBittorrent WebUI API helper script
 # Usage: qbit-api.sh <command> [args...]
 

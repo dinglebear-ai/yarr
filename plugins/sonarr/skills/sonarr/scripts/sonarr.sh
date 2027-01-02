@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 # Fail on HTTP errors while preserving the response body, with bounded waits.
@@ -67,7 +67,7 @@ case "$cmd" in
   search)
     query="${1:-}"
     require_arg "$query" "query"
-    curl -fsS -H "$AUTH" "$API/series/lookup?term=$(urlencode "$query")" | jq -r '
+    curl -H "$AUTH" "$API/series/lookup?term=$(urlencode "$query")" | jq -r '
       to_entries | .[:10] | .[] | 
       "\(.key + 1). \(.value.title) (\(.value.year)) - TVDB \(.value.tvdbId) - https://thetvdb.com/dereferrer/series/\(.value.tvdbId)"
     '
@@ -76,13 +76,13 @@ case "$cmd" in
   search-json)
     query="${1:-}"
     require_arg "$query" "query"
-    curl -fsS -H "$AUTH" "$API/series/lookup?term=$(urlencode "$query")"
+    curl -H "$AUTH" "$API/series/lookup?term=$(urlencode "$query")"
     ;;
     
   exists)
     tvdbId="${1:-}"
     require_arg "$tvdbId" "tvdbId"
-    result=$(curl -fsS -H "$AUTH" "$API/series?tvdbId=$(urlencode "$tvdbId")")
+    result=$(curl -H "$AUTH" "$API/series?tvdbId=$(urlencode "$tvdbId")")
     if [ "$result" = "[]" ]; then
       echo "not_found"
     else
@@ -93,10 +93,10 @@ case "$cmd" in
     
   config)
     echo "=== Root Folders ==="
-    curl -fsS -H "$AUTH" "$API/rootfolder" | jq -r '.[] | "\(.id): \(.path)"'
+    curl -H "$AUTH" "$API/rootfolder" | jq -r '.[] | "\(.id): \(.path)"'
     echo ""
     echo "=== Quality Profiles ==="
-    curl -fsS -H "$AUTH" "$API/qualityprofile" | jq -r '.[] | "\(.id): \(.name)"'
+    curl -H "$AUTH" "$API/qualityprofile" | jq -r '.[] | "\(.id): \(.name)"'
     ;;
     
   add)
@@ -113,7 +113,7 @@ case "$cmd" in
     done
     
     # Get series details from lookup
-    series=$(curl -fsS -H "$AUTH" "$API/series/lookup?term=tvdb:$(urlencode "$tvdbId")" | jq '.[0]')
+    series=$(curl -H "$AUTH" "$API/series/lookup?term=tvdb:$(urlencode "$tvdbId")" | jq '.[0]')
     
     if [ "$series" = "null" ] || [ -z "$series" ]; then
       echo "[ERROR] Show not found with TVDB ID: $tvdbId"
@@ -121,14 +121,14 @@ case "$cmd" in
     fi
     
     # Get default root folder
-    rootFolder=$(curl -fsS -H "$AUTH" "$API/rootfolder" | jq -r '.[0].path')
+    rootFolder=$(curl -H "$AUTH" "$API/rootfolder" | jq -r '.[0].path')
     
     # Use provided quality profile ID, config default, or first available
     if [ -z "$qualityProfileId" ] || [ "$qualityProfileId" = "--no-search" ]; then
       if [ -n "$DEFAULT_QUALITY_PROFILE" ]; then
         qualityProfile="$DEFAULT_QUALITY_PROFILE"
       else
-        qualityProfile=$(curl -fsS -H "$AUTH" "$API/qualityprofile" | jq -r '.[0].id')
+        qualityProfile=$(curl -H "$AUTH" "$API/qualityprofile" | jq -r '.[0].id')
       fi
     else
       qualityProfile="$qualityProfileId"
@@ -149,7 +149,7 @@ case "$cmd" in
       }
     ')
     
-    result=$(curl -fsS -X POST -H "$AUTH" -H "Content-Type: application/json" -d "$addRequest" "$API/series")
+    result=$(curl -X POST -H "$AUTH" -H "Content-Type: application/json" -d "$addRequest" "$API/series")
     
     if echo "$result" | jq -e '.id' > /dev/null 2>&1; then
       title=$(echo "$result" | jq -r '.title')
@@ -174,7 +174,7 @@ case "$cmd" in
     fi
     
     # Get series ID from library
-    series=$(curl -fsS -H "$AUTH" "$API/series?tvdbId=$(urlencode "$tvdbId")")
+    series=$(curl -H "$AUTH" "$API/series?tvdbId=$(urlencode "$tvdbId")")
     
     if [ "$series" = "[]" ]; then
       echo "[ERROR] Show not found in library"
@@ -185,7 +185,7 @@ case "$cmd" in
     title=$(echo "$series" | jq -r '.[0].title')
     year=$(echo "$series" | jq -r '.[0].year')
     
-    curl -fsS -X DELETE -H "$AUTH" "$API/series/$seriesId?deleteFiles=$deleteFiles" > /dev/null
+    curl -X DELETE -H "$AUTH" "$API/series/$seriesId?deleteFiles=$deleteFiles" > /dev/null
     
     if [ "$deleteFiles" = "true" ]; then
       echo "Removed: $title ($year) + deleted files"
@@ -199,7 +199,7 @@ case "$cmd" in
     [[ "$days" =~ ^[0-9]+$ ]] || { echo "ERROR: days must be a number, got '$days'" >&2; exit 2; }
     start=$(date +%Y-%m-%d)
     end=$(date -d "+${days} days" +%Y-%m-%d 2>/dev/null || date -v+"${days}"d +%Y-%m-%d)
-    curl -fsS -H "$AUTH" "$API/calendar?start=$start&end=$end&includeSeries=true" | jq -r '
+    curl -H "$AUTH" "$API/calendar?start=$start&end=$end&includeSeries=true" | jq -r '
       sort_by(.airDateUtc) | .[] |
       "\(.airDate): \(.series.title) - S\(.seasonNumber | tostring | if length < 2 then "0" + . else . end)E\(.episodeNumber | tostring | if length < 2 then "0" + . else . end) \"\(.title)\""
     '

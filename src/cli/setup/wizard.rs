@@ -2,13 +2,15 @@
 //! `.env` writing, and auth/port validation that runs before the server starts.
 
 use std::net::TcpListener;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use crate::{
     config::{AuthMode, Config, default_data_dir},
     server::resolve_auth_policy_kind,
 };
 use anyhow::{Result, bail};
+
+use super::env_file;
 
 // ── public surface ────────────────────────────────────────────────────────────
 
@@ -208,7 +210,7 @@ pub(crate) fn setup_repair(config: &Config) -> Result<SetupReport> {
     // session this is benign, but a proper fix would use flock(2) on the data dir.
     let data_dir = setup_data_dir()?;
     std::fs::create_dir_all(&data_dir)?;
-    write_env(&data_dir, config)?;
+    env_file::save(&data_dir, &env_settings(config))?;
 
     // Re-run check after repair; `appdata_missing` is now resolved since
     // `create_dir_all` succeeded above.
@@ -270,7 +272,8 @@ fn check_auth(config: &Config, report: &mut SetupReport) {
             "missing_oauth_admin_email",
             "YARR_MCP_AUTH_ADMIN_EMAIL is required for OAuth mode",
         );
-    } else if config.mcp.api_token.as_deref().unwrap_or("").is_empty() {
+    } else if !config.mcp.is_loopback() && config.mcp.api_token.as_deref().unwrap_or("").is_empty()
+    {
         report.blocking_failures.push(SetupFailure {
             code: "missing_mcp_token",
             message: "YARR_MCP_TOKEN is required unless no_auth or OAuth mode is enabled".into(),
@@ -304,7 +307,8 @@ fn setup_data_dir() -> anyhow::Result<PathBuf> {
     default_data_dir()
 }
 
-fn write_env(data_dir: &Path, config: &Config) -> Result<()> {
+/// The settings that `setup repair` writes.
+fn env_settings(config: &Config) -> Vec<(String, String)> {
     let service_names = config
         .yarr
         .services
@@ -312,124 +316,68 @@ fn write_env(data_dir: &Path, config: &Config) -> Result<()> {
         .map(|service| service.name.as_str())
         .collect::<Vec<_>>()
         .join(",");
-    let mut lines = vec![
-        dotenv_assignment("YARR_SERVICES", &service_names)?,
-        dotenv_assignment("YARR_MCP_HOST", &config.mcp.host)?,
-        dotenv_assignment("YARR_MCP_PORT", &config.mcp.port.to_string())?,
-        dotenv_assignment("YARR_MCP_NO_AUTH", &config.mcp.no_auth.to_string())?,
-        dotenv_assignment(
-            "YARR_MCP_STATIC_TOKEN_SCOPES",
-            &config.mcp.static_token_scopes.join(","),
-        )?,
-        dotenv_assignment(
-            "YARR_MCP_TOOL_MODE",
+    let mut settings: Vec<(String, String)> = vec![
+        ("YARR_SERVICES".into(), service_names),
+        ("YARR_MCP_HOST".into(), config.mcp.host.clone()),
+        ("YARR_MCP_PORT".into(), config.mcp.port.to_string()),
+        ("YARR_MCP_NO_AUTH".into(), config.mcp.no_auth.to_string()),
+        (
+            "YARR_MCP_STATIC_TOKEN_SCOPES".into(),
+            config.mcp.static_token_scopes.join(","),
+        ),
+        (
+            "YARR_MCP_TOOL_MODE".into(),
             match config.mcp.tool_mode {
-                crate::config::ToolMode::Codemode => "codemode",
-                crate::config::ToolMode::Flat => "flat",
+                crate::config::ToolMode::Codemode => "codemode".into(),
+                crate::config::ToolMode::Flat => "flat".into(),
             },
-        )?,
+        ),
     ];
     for service in &config.yarr.services {
         let prefix = service.name.to_ascii_uppercase().replace('-', "_");
-        lines.push(dotenv_assignment(
-            &format!("YARR_{prefix}_KIND"),
-            service.kind.as_str(),
-        )?);
-        lines.push(dotenv_assignment(
-            &format!("YARR_{prefix}_URL"),
-            &service.base_url,
-        )?);
-        if let Some(api_key) = &service.api_key {
-            lines.push(dotenv_assignment(
-                &format!("YARR_{prefix}_API_KEY"),
-                api_key,
-            )?);
-        }
-        if let Some(username) = &service.username {
-            lines.push(dotenv_assignment(
-                &format!("YARR_{prefix}_USERNAME"),
-                username,
-            )?);
-        }
-        if let Some(password) = &service.password {
-            lines.push(dotenv_assignment(
-                &format!("YARR_{prefix}_PASSWORD"),
-                password,
-            )?);
-        }
-        if let Some(token) = &service.token {
-            lines.push(dotenv_assignment(&format!("YARR_{prefix}_TOKEN"), token)?);
+        let mut add = |suffix: &str, value: &str| {
+            settings.push((format!("YARR_{prefix}_{suffix}"), value.to_owned()));
+        };
+        add("KIND", service.kind.as_str());
+        add("URL", &service.base_url);
+        for (suffix, value) in [
+            ("API_KEY", &service.api_key),
+            ("USERNAME", &service.username),
+            ("PASSWORD", &service.password),
+            ("TOKEN", &service.token),
+        ] {
+            if let Some(value) = value {
+                add(suffix, value);
+            }
         }
     }
 
-    if let Some(token) = config.mcp.api_token.as_deref().filter(|v| !v.is_empty()) {
-        lines.push(dotenv_assignment("YARR_MCP_TOKEN", token)?);
+    let mcp = &config.mcp;
+    if let Some(token) = mcp.api_token.as_ref().filter(|value| !value.is_empty()) {
+        settings.push(("YARR_MCP_TOKEN".into(), token.clone()));
     }
-    if config.mcp.auth.mode == AuthMode::OAuth {
-        lines.push("YARR_MCP_AUTH_MODE=oauth".into());
-        if let Some(v) = &config.mcp.auth.public_url {
-            lines.push(dotenv_assignment("YARR_MCP_PUBLIC_URL", v)?);
+    if mcp.auth.mode == AuthMode::OAuth {
+        settings.push(("YARR_MCP_AUTH_MODE".into(), "oauth".into()));
+        for (key, value) in [
+            ("YARR_MCP_PUBLIC_URL", &mcp.auth.public_url),
+            ("YARR_MCP_GOOGLE_CLIENT_ID", &mcp.auth.google_client_id),
+            (
+                "YARR_MCP_GOOGLE_CLIENT_SECRET",
+                &mcp.auth.google_client_secret,
+            ),
+        ] {
+            if let Some(value) = value {
+                settings.push((key.into(), value.clone()));
+            }
         }
-        if let Some(v) = &config.mcp.auth.google_client_id {
-            lines.push(dotenv_assignment("YARR_MCP_GOOGLE_CLIENT_ID", v)?);
-        }
-        if let Some(v) = &config.mcp.auth.google_client_secret {
-            lines.push(dotenv_assignment("YARR_MCP_GOOGLE_CLIENT_SECRET", v)?);
-        }
-        if !config.mcp.auth.admin_email.is_empty() {
-            lines.push(dotenv_assignment(
-                "YARR_MCP_AUTH_ADMIN_EMAIL",
-                &config.mcp.auth.admin_email,
-            )?);
+        if !mcp.auth.admin_email.is_empty() {
+            settings.push((
+                "YARR_MCP_AUTH_ADMIN_EMAIL".into(),
+                mcp.auth.admin_email.clone(),
+            ));
         }
     }
-
-    let env_path = data_dir.join(".env");
-    // Unique per-process temp name so concurrent writes don't race on a fixed path.
-    let temp_path = data_dir.join(format!(".env.tmp.{}", std::process::id()));
-    #[cfg(unix)]
-    {
-        use std::io::Write;
-        use std::os::unix::fs::OpenOptionsExt;
-
-        // mode(0o600) sets permissions atomically at creation — no second chmod needed.
-        let mut file = std::fs::OpenOptions::new()
-            .create(true)
-            .truncate(true)
-            .write(true)
-            .mode(0o600)
-            .open(&temp_path)?;
-        writeln!(file, "{}", lines.join("\n"))?;
-        file.sync_all()?;
-    }
-    #[cfg(not(unix))]
-    std::fs::write(&temp_path, format!("{}\n", lines.join("\n")))?;
-    std::fs::rename(&temp_path, &env_path).inspect_err(|_| {
-        // Best-effort cleanup: remove the temp file if rename fails to avoid leaking
-        // a partially-written file containing secrets.
-        let _ = std::fs::remove_file(&temp_path);
-    })?;
-    Ok(())
-}
-
-pub(crate) fn dotenv_assignment(key: &str, value: &str) -> Result<String> {
-    Ok(format!("{key}={}", dotenv_value(value)?))
-}
-
-fn dotenv_value(value: &str) -> Result<String> {
-    if value.chars().any(|c| matches!(c, '\n' | '\r' | '\0')) {
-        bail!("dotenv values cannot contain newlines or NUL bytes");
-    }
-
-    if value.chars().all(|c| {
-        c.is_ascii_alphanumeric()
-            || matches!(c, '_' | '-' | '.' | '/' | ':' | '@' | '%' | '+' | '=' | ',')
-    }) {
-        return Ok(value.to_string());
-    }
-
-    let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
-    Ok(format!("\"{escaped}\""))
+    settings
 }
 
 #[cfg(test)]

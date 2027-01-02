@@ -116,17 +116,15 @@ admin_email = ""
 allowed_emails = []
 
 # Path to the SQLite database for OAuth sessions and client registrations.
-# In Docker, /data is bind-mounted from ~/.yarr on the host. For bare-metal,
-# change to ~/.yarr/auth.db.
+# Without this, Yarr uses its data folder: ~/.yarr, or /data in Docker.
 # Local OAuth is single-replica: Yarr exclusively holds
 # `${sqlite_path}.instance.lock`. NFS/shared SQLite is unsupported.
-sqlite_path = "/data/auth.db"
+# sqlite_path = "/data/auth.db"
 
 # Path to the RS256 private key for JWT signing.
 # Auto-generated on first run if it doesn't exist.
-# In Docker, /data is bind-mounted from ~/.yarr on the host. For bare-metal,
-# change to ~/.yarr/auth-jwt.pem.
-key_path = "/data/auth-jwt.pem"
+# Without this, Yarr uses its data folder: ~/.yarr, or /data in Docker.
+# key_path = "/data/auth-jwt.pem"
 
 # How long issued access tokens are valid (seconds).
 # 3600 (1 hour) is the standard. Reduce for higher security environments.

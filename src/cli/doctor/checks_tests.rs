@@ -111,11 +111,10 @@ fn binary_in_path_passes_for_sh() {
 }
 
 #[test]
-fn binary_in_path_fails_for_nonexistent() {
+fn binary_in_path_only_mentions_a_missing_binary() {
     let check = check_binary_in_path("this-binary-definitely-does-not-exist-rmcp");
-    assert!(!check.ok, "unknown binary should fail");
-    let hint = check.hint.unwrap();
-    assert!(hint.contains("PATH"), "hint should mention PATH");
+    assert!(check.ok, "a missing binary is not a failure");
+    assert!(check.value.unwrap().contains("not found"));
 }
 
 // ── check_port_available ─────────────────────────────────────────────────────
