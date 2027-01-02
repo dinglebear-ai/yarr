@@ -19,7 +19,7 @@ use crate::{
 use super::schemas;
 
 const PAGE_SIZE: usize = 100;
-const PAGE_BYTES: usize = 256 * 1024;
+const PAGE_BYTES: usize = 512 * 1024;
 
 #[derive(Clone, Copy)]
 enum Operation {
