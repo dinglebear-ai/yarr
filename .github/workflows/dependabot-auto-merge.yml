@@ -1,10 +1,9 @@
 name: Dependabot Auto-merge
 
 on:
-  # Dependabot pull_request runs cannot read repository Actions secrets. This
-  # target workflow never checks out or executes PR code; it only reads pinned
-  # metadata and invokes the GitHub API to enable native auto-merge.
-  pull_request_target:
+  # Not pull_request_target: GitHub has blocked it by default in public
+  # repositories since December 2026, so this workflow could no longer start.
+  pull_request:
     branches: [main]
 
 permissions:
@@ -17,29 +16,16 @@ concurrency:
 
 jobs:
   auto-merge:
-    name: Merge verified patch/minor updates
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    if: github.actor == 'dependabot[bot]'
-    steps:
-      - name: Fetch Dependabot metadata
-        id: meta
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98  # v3.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Enable auto-merge for patch and minor updates
-        if: |
-          steps.meta.outputs.update-type == 'version-update:semver-patch' ||
-          steps.meta.outputs.update-type == 'version-update:semver-minor'
-        # Native auto-merge waits for required checks server-side (free) instead
-        # of holding a billed runner open watching `gh pr checks`.
-        run: |
-          test -n "$RELEASE_PLEASE_TOKEN"
-          gh pr merge --squash --auto "$PR_URL"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          # A GitHub App installation token or fine-grained PAT is required.
-          # Unlike GITHUB_TOKEN, its merge commit triggers trusted push workflows.
-          RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+    name: Auto-merge patch and minor updates
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: dinglebear-ai/workflows/.github/workflows/dependabot-automerge.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
+    with:
+      runner-labels-json: '"ubuntu-24.04"'
+      approve: false
+    secrets:
+      # Dependabot runs only see Dependabot secrets. Add this one there (an app
+      # token or PAT) so that the merge commit starts the workflows on main.
+      # Without it the run's own token merges, and they don't start.
+      MERGE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}

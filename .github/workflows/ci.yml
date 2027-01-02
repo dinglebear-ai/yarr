@@ -53,126 +53,49 @@ jobs:
           tar -xzf actionlint.tar.gz actionlint
           ./actionlint -color
 
-  # ── fmt: cargo fmt --check ──────────────────────────────────────────────────
-  # Hosted runner on purpose: cargo fmt never invokes rustc, so kache and the
-  # self-hosted rust pool buy nothing here.
-  fmt:
-    name: Format
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+  # Format, lint and tests in one job: the Rust runners are few, and
+  # each extra job waits in their queue.
+  rust:
+    name: Rust
+    permissions:
+      contents: read
+    uses: dinglebear-ai/workflows/.github/workflows/fast-rust.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
+    with:
+      tools: nextest
+      setup-command: |
+        bash scripts/check-version-sync.sh
+        # A kept CARGO_HOME can hold a stale checkout of the labby dependency.
+        rm -rf "${CARGO_HOME:-$HOME/.cargo}"/git/checkouts/*labby* "${CARGO_HOME:-$HOME/.cargo}"/git/db/*labby*
+      check-command: CARGO_NET_GIT_FETCH_WITH_CLI=true RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --document-private-items
+      clippy-command: cargo clippy --all-targets -- -D warnings
+      test-command: cargo nextest run --profile ci
+      timeout-minutes: 60
 
-      # Fails when Cargo.toml, package.json, server.json and friends disagree
-      # on the version. Previously reachable only by hand, which is how a
-      # sibling repo sat seven releases out of sync unnoticed.
-      - name: Check version sync
-        run: bash scripts/check-version-sync.sh
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
-        with:
-          components: rustfmt
-
-      - name: cargo fmt --check
-        run: cargo fmt --all -- --check
-
-  # ── clippy + docs: zero warnings (shared dep graph, one workspace compile) ───
-  clippy:
-    name: Clippy
-    runs-on: ci-pool-rust
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-
-      - name: Install Rust and kache
-        uses: ./.github/actions/setup-rust-kache
-        with:
-          components: clippy
-          s3-endpoint: ${{ vars.KACHE_S3_ENDPOINT }}
-
-      - name: cargo clippy -- -D warnings
-        run: cargo clippy --all-targets -- -D warnings
-
-      # Folded from the former standalone Docs job: rustdoc shares clippy's
-      # dependency graph, so running it here halves a workspace compile.
-      - name: cargo doc (deny warnings)
-        env:
-          RUSTDOCFLAGS: -D warnings
-        run: cargo doc --no-deps --document-private-items
-
-  # ── test: cargo nextest run --profile ci ─────────────────────────────────────
-  test:
-    name: Test
-    runs-on: ci-pool-rust
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-
-      - name: Install Rust and kache
-        uses: ./.github/actions/setup-rust-kache
-        with:
-          s3-endpoint: ${{ vars.KACHE_S3_ENDPOINT }}
-
-      - name: Install cargo-nextest
-        uses: taiki-e/install-action@95cc2373c3f00275e315c306e56fef1c7a8854c0 # cargo-nextest
-
-      # Self-hosted runners persist ~/.cargo. A run-scoped CARGO_HOME used to
-      # guard against an interrupted clone of the pinned labby git dependency
-      # poisoning later runs, but it forced a full registry re-download every
-      # run. Surgically drop only the labby git checkout/db instead; cargo
-      # re-fetches just that dependency.
-      - name: Prune labby git dependency from persistent CARGO_HOME
-        run: |
-          rm -rf "${CARGO_HOME:-$HOME/.cargo}/git/checkouts/"*labby* || true
-          rm -rf "${CARGO_HOME:-$HOME/.cargo}/git/db/"*labby* || true
-
-      - name: cargo nextest run --profile ci
-        env:
-          # Use the system Git client for the pinned LABBY dep.
-          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
-        run: cargo nextest run --profile ci
-
-  # ── npm: package launcher checks ────────────────────────────────────────────
   npm:
     name: NPM Package
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+    permissions:
+      contents: read
+    uses: dinglebear-ai/workflows/.github/workflows/fast-node.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
+    with:
+      enable-cache: false
+      install-command: "true"
+      audit-command: ""
+      lint-command: ""
+      typecheck-command: ""
+      test-command: npm test --prefix packages/yarr-mcp
+      contract-command: |
+        npm run check --prefix packages/yarr-mcp
+        node scripts/sync-plugin-manifests.js --check
+        npm pack --dry-run --json ./packages/yarr-mcp
+      runner-labels-json: '"ubuntu-24.04"'
 
-      - name: Install Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 22
-
-      - name: npm test
-        run: npm test --prefix packages/yarr-mcp
-
-      - name: npm run check
-        run: npm run check --prefix packages/yarr-mcp
-
-      - name: Plugin manifest launcher pins are in sync
-        run: node scripts/sync-plugin-manifests.js --check
-
-      - name: npm pack dry run
-        run: npm pack --dry-run --json ./packages/yarr-mcp
-
-  # ── toml: taplo check ─────────────────────────────────────────────────────────
   toml:
     name: TOML Format
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-
-      - name: Install taplo
-        uses: taiki-e/install-action@6c1f7cf125e42770ff087ea443901b487cc5471a # v2
-        with:
-          tool: taplo-cli
-
-      - name: taplo check
-        run: taplo check
+    permissions:
+      contents: read
+    uses: dinglebear-ai/workflows/.github/workflows/toml-format.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
+    with:
+      runner-labels-json: '"ubuntu-24.04"'
 
   # ── contracts: generated docs, plugin layout, coupled files ─────────────────
   template:
@@ -219,19 +142,14 @@ jobs:
       - name: ASCII hygiene
         run: bash scripts/run-ascii-check.sh
 
-  # ── deny: dependency advisories, licenses, bans, sources ─────────────────────
   audit:
     name: Cargo Deny
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-
-      - name: Check security exception deadlines
-        run: bash scripts/check-security-exceptions.sh
-
-      - name: cargo deny check
-        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2
-        with:
-          command: check
-          arguments: --all-features
+    permissions:
+      contents: read
+    uses: dinglebear-ai/workflows/.github/workflows/rust-security.yml@6671208769f8bfeccb76f17b8adf23ce21a92e54
+    with:
+      runner-labels-json: '"ubuntu-24.04"'
+      command: |
+        bash scripts/check-security-exceptions.sh
+        cargo deny --all-features check
+      timeout-minutes: 20
