@@ -22,7 +22,6 @@ to the nearest `CLAUDE.md`; edit the Claude file and run
 - `docs/TOOLS_ACTIONS_ENDPOINTS.md` and `docs/LIVE_ENDPOINT_COVERAGE.md` are
   generated artifacts. Change their generators or live coverage source, then
   regenerate them; do not repair generator bugs by hand.
-- `docs/reports/` contains durable audits and investigations.
 - `docs/sessions/` and `docs/superpowers/plans/` are historical working
   records. They may describe superseded behavior and are not runtime authority.
 - Root `specs/` contains the vendored OpenAPI inputs. Generated runtime tables
@@ -66,5 +65,3 @@ validators. Commands shown in documentation must be runnable as written.
 - Keep credentials and private infrastructure values out of examples.
 - Mark future or unsupported behavior as such; do not present it as shipped.
 - Update `last_reviewed` when a maintained guide is verified materially.
-- `TEMPLATE:` markers are used only where a specific reusable pattern requires
-  adaptation. They are not mandatory in every document.

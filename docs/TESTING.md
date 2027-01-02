@@ -1,113 +1,76 @@
 ---
-title: "Testing"
+title: "Tests"
 created: 2026-05-22
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
----
-title: "Testing"
-doc_type: "guide"
-status: "active"
-owner: "yarr"
-audience: ["contributors", "agents"]
-scope: "project"
-source_of_truth: false
-last_reviewed: "2026-07-16"
----
+# Tests
 
-# Testing
-
-## Local quality gates
+None of these need a media app:
 
 ```bash
-cargo fmt --all -- --check
-cargo clippy --all-targets -- -D warnings
-cargo nextest run --profile ci
-RUSTDOCFLAGS='-D warnings' cargo doc --workspace --all-features --no-deps
-cargo xtask patterns
-cargo xtask check-test-siblings
-cargo xtask tool-docs --check
-python3 scripts/check-schema-docs.py --check
+just verify           # format, Clippy, compile, tests
+just template-check   # the rules for the code, the plugins, the docs, the scripts
 ```
 
-`cargo test` is a supported fallback when nextest is unavailable. CI also runs
-Taplo, cargo-deny, gitleaks, npm package checks, actionlint, plugin/layout
-contracts, blob/coupled-file checks, and the MSRV workflow.
-
-## Test layout
-
-Private unit tests use sibling modules: `src/foo.rs` declares
-`#[path = "foo_tests.rs"] mod tests;`, and `src/foo_tests.rs` contains the
-tests. The sibling checker enforces this for hand-written source.
-
-Repository integration tests currently are:
-
-| File | Contract |
-|---|---|
-| `tests/cli_parse.rs` | CLI parsing and command shapes |
-| `tests/tool_dispatch.rs` | Action dispatch and service behavior |
-| `tests/parity.rs` | Registered CLI/MCP action parity |
-| `tests/plugin_contract.rs` | Plugin/package contract |
-| `tests/template_invariants.rs` | Repository invariants |
-| `tests/live/service_matrix.json` | Live service inventory data |
-| `tests/mcporter/test-mcp.sh` | Thin wrapper around the live mcporter suite |
-
-There is no `tests/e2e_tests.rs`, `tests/live_tests.rs`, or generated
-`docs/contracts/` fixture tree. Live harness source lives under `xtask/src/live/`
-with sibling tests in `xtask/src/live_tests.rs` and selected live submodules.
-
-## Live backuphost harness
-
-Live testing is opt-in and guarded to the disposable backuphost stack. The canonical
-entry point is:
+Or one at a time:
 
 ```bash
-cargo xtask live --suite guard
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo nextest run                        # or `cargo test`
+npm test --prefix packages/yarr-mcp      # after `npm ci` in that folder
+cargo xtask tool-docs --check            # is the full list of actions up to date?
+python3 scripts/check-doc-links.py       # do all links in the docs work?
+```
+
+[The tests README](../tests/README.md) says what each file checks.
+
+## Write a test
+
+- Check the values in the answer. "There was no error" doesn't prove that anything happened in the
+  media app.
+- Test as low as you can: a command in `tests/cli_parse.rs`, the work itself beside its code or in
+  `tests/tool_dispatch.rs`, and HTTP only for what is about HTTP.
+- `yarr::testing::loopback_state()` and `bearer_state(token)` give you a server without real keys.
+- Tests that need private parts of `src/foo.rs` go in `src/foo_tests.rs`.
+- After you add an action, run `cargo test --test parity`.
+
+## Try it against real apps
+
+`cargo xtask live` runs Yarr against a full set of real media apps. It adds, changes and deletes
+things in them, so it only runs against one set of test apps, which the maintainers have. It refuses
+any other address, and any settings folder other than that of the test set. Without those test apps
+you can't run it.
+
+```bash
+cargo xtask live --suite guard     # only check that this is the test set
 cargo xtask live --suite all
 ```
 
-Supported slices are:
+| Suite | What it tries |
+|---|---|
+| `cli` | Reading with the commands |
+| `mcp` | Connecting, the tool, the prompt, and one script |
+| `mcporter` | Every action made from an API description, through scripts. Uses [mcporter](https://github.com/openclaw/mcporter), a command that talks to MCP servers |
+| `contract` | The same actions through `yarr <app> op` |
+| `services`, `rest` | Each app on its own, and the open web addresses |
+| `lifecycles` | Adding and removing downloads, renewing Tautulli, and cleaning up in Bazarr and Tracearr |
+| `coverage-check`, `coverage-write` | Checks or renews [the list of tested addresses](LIVE_ENDPOINT_COVERAGE.md). Only needs the results of an earlier run |
 
-```text
-guard, cli, rest, mcp, mcporter, services, contract, lifecycles,
-all, coverage-check, coverage-write
-```
+`--no-destructive` skips deleting, `--service sonarr` tries one app, and `YARR_BIN` tests a program
+you built before.
 
-Examples:
+To only check the password of a running server:
 
 ```bash
-cargo xtask live --suite cli
-cargo xtask live --suite mcp
-cargo xtask live --suite mcporter
-cargo xtask live --suite contract
-cargo xtask live --suite lifecycles
-cargo xtask live --suite coverage-check
+scripts/test-mcp-auth.sh --url http://192.168.1.5:40070/mcp --token <password>
 ```
 
-There is no `cargo xtask live-contracts` command. The generated-operation slice
-is `cargo xtask live --suite contract`; the MCP callable slice is
-`cargo xtask live --suite mcporter`.
+## Before you commit
 
-The guard requires `YARR_HOME=/home/jmagar/.yarr-backuphost`, all 11 service kinds,
-and upstream hosts on the disposable backuphost target. Unless `YARR_BIN` is set,
-the harness builds and runs `target/debug/yarr` from the current checkout.
+`just install-hooks` adds checks that run at each commit: leftover merge marks, TOML format, `.env`
+files and files that are too long. The slow checks run on GitHub. `just uninstall-hooks` removes
+them.
 
-The `contract` suite verifies the generated executor's supported transport
-behavior. Generator tests separately prove that unsupported operations are
-excluded with explicit reasons in the runtime-derived capability matrix. See
-`docs/API.md` for the support boundary.
-
-## Destructive-test policy
-
-Destructive MCP production calls require elicitation. Live lifecycle tests are
-different: they operate only on the disposable guarded stack and must establish
-their own reset/cleanup contract. Use `--no-destructive` when a suite supports
-skipping mutation. Never point the live harness at production service URLs or
-the normal `~/.yarr` data directory.
-
-## Assertions
-
-Assert semantic payloads, exact failure classes, or observable before/after
-state. A 2xx response alone is not sufficient evidence that an upstream action
-worked. Keep regression tests in the smallest layer that proves the behavior,
-and add a live case only when the bug depends on a real upstream contract.
+`just --list` shows every recipe.
