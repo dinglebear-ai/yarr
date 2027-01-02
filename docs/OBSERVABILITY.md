@@ -11,7 +11,7 @@ updated: 2027-01-02
 | Address | What it says |
 |---|---|
 | `GET /health` | `200` when Yarr runs |
-| `GET /ready` | `200` when Yarr runs, has at least one app. Otherwise `503` |
+| `GET /ready` | `200` when Yarr runs and has at least one app. Otherwise `503` |
 | `GET /status` | The version, and how apps connect |
 | `GET /metrics` | Numbers for [Prometheus](https://prometheus.io) |
 
