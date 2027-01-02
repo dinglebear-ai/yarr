@@ -4,6 +4,8 @@ on:
   # Dependabot pull_request runs cannot read repository Actions secrets. This
   # target workflow never checks out or executes PR code; it only reads pinned
   # metadata and invokes the GitHub API to enable native auto-merge.
+  pull_request:
+    branches: [main]
   pull_request_target:
     branches: [main]
 
