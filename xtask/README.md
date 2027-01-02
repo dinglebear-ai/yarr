@@ -1,151 +1,48 @@
 # xtask
 
-Repo automation commands, invoked via `cargo xtask <command>`. Replaces ad-hoc shell scripts with cross-platform Rust.
+Small programs that help with this repo. Run them from any folder with `cargo xtask <command>`, or
+with the `just` recipe of the same name.
 
-## Commands
+| Command | What it does |
+|---|---|
+| `ci` | Runs the checks: format, Clippy, tests, TOML, the rules for the code, known security problems. Stops at the first failure |
+| `patterns` | Checks the [rules for the code](../docs/PATTERNS.md). `--strict` fails on warnings, `--json` is for other programs |
+| `check-test-siblings` | Checks that each file with tests has them in a file of its own, such as `app_tests.rs` |
+| `skill-keys` | Checks that the skills only use names of fields that exist |
+| `gen-openapi` | Makes the actions in `src/openapi/generated/` from [`specs/`](../specs/README.md) |
+| `tool-docs` | Makes the [full list of actions](../docs/TOOLS_ACTIONS_ENDPOINTS.md). `--check` only says whether it is up to date |
+| `live` | Tries Yarr [against real test apps](../docs/TESTING.md#try-it-against-real-apps) |
+| `backuphost` | Starts, stops and fills those test apps. See below |
+| `check-env` | Says which settings for the server are set. `yarr doctor` tells you more |
+| `symlink-docs` | Makes `AGENTS.md` and `GEMINI.md` links next to each `CLAUDE.md` |
+| `dist` | Builds Yarr for use, and copies it to `bin/` |
 
-### `cargo xtask ci`
+`ci` skips `taplo` and `cargo-audit` if you don't have them, and uses `cargo test` if
+`cargo-nextest` is missing.
 
-Run all CI checks locally in the same order as `.github/workflows/ci.yml`. Stops on first failure.
+## The test apps
 
-| Step | Tool | Skipped if absent |
-|---|---|---|
-| 1/6 | `cargo fmt --check` | — |
-| 2/6 | `cargo clippy -- -D warnings` | — |
-| 3/6 | `cargo nextest run --profile ci` | falls back to `cargo test` |
-| 4/6 | `taplo check` | yes |
-| 5/6 | `cargo xtask patterns` | — |
-| 6/6 | `cargo audit` | yes |
-
-```bash
-cargo xtask ci
-# or via Justfile:
-just ci
-```
-
----
-
-### `cargo xtask dist`
-
-Build the release binary and copy it to `bin/` for Git LFS-tracked distribution.
-
-1. Runs `cargo build --release --locked`
-2. Copies the binary to `bin/<binary-name>` (creating `bin/` if needed)
-3. Sets executable permissions on Unix
-4. Prints the `git add` / `git commit` / `git push` instructions
+`backuphost` is the computer of the maintainers that runs the test apps. The command touches nothing
+else on it.
 
 ```bash
-cargo xtask dist
-# or:
-just dist
-```
-
-Respects `CARGO_TARGET_DIR` if set. After running, commit the updated `bin/` pointer and push to update LFS.
-
-`BINARY_NAME` in `xtask/src/main.rs` must match the `[[bin]] name` in the root `Cargo.toml`.
-
----
-
-### `cargo xtask symlink-docs`
-
-Create `AGENTS.md` and `GEMINI.md` symlinks next to every `CLAUDE.md` in the repo (Pattern §32: single source of truth for AI documentation).
-
-- Walks the entire repo, skipping `.git/` and `target/`
-- For each `CLAUDE.md` found, creates two relative symlinks in the same directory:
-  - `AGENTS.md → CLAUDE.md` (Codex / OpenAI agents)
-  - `GEMINI.md → CLAUDE.md` (Google Gemini)
-- Skips entries that already exist or are dangling symlinks
-- Prints a created/skipped summary
-
-```bash
-cargo xtask symlink-docs
-# or:
-just symlink-docs
-```
-
-Symlinks use relative targets so they remain valid after `git clone`. Run this after adding any new `CLAUDE.md` file to the repo.
-
----
-
-### `cargo xtask patterns`
-
-Check high-signal static contracts from `docs/PATTERNS.md`.
-
-```bash
-cargo xtask patterns
-cargo xtask patterns --strict
-cargo xtask patterns --json
-# or:
-just patterns-check
-just patterns-strict
-just patterns-json
-```
-
-The checker enforces required files, modern Rust module layout (`no mod.rs`), thin MCP/CLI shims, CLI/API/MCP/web surface-thinness heuristics, action schema/help/test/CLI surface drift, plugin manifest version rules, binary-owned plugin hook constraints, auth/config basics, route presence, and tooling hooks.
-
-File-size target overages are warnings until they exceed a hard limit, so existing borderline modules do not block unrelated work. Use `--strict` to fail on warnings for newly adapted servers or cleanup branches. Use `--json` for machine-readable output in dashboards or CI annotations.
-
----
-
-### `cargo xtask check-env`
-
-Validate environment variables before starting the server. Prints the status of every required and optional variable, then exits non-zero if any required variable is missing.
-
-```bash
-cargo xtask check-env
-# or:
-just check-env
-```
-
-Yarr output:
-
-```
-[OK]      YARR_MCP_TOKEN   — Static bearer token for MCP auth
-[WARN]    YARR_SERVICES    — No media services configured
-
-Copy .env.example to .env and fill in YARR_SERVICES plus per-service URL/key variables.
-```
-
----
-
-### `cargo xtask backuphost`
-
-Manage only the dedicated backuphost test-stack containers:
-
-```bash
+cargo xtask backuphost status --json
 cargo xtask backuphost start
 cargo xtask backuphost stop
-cargo xtask backuphost status --json
 cargo xtask backuphost seed --dry-run
 cargo xtask backuphost seed
 ```
 
-`start` and `seed` validate `/home/jmagar/.yarr-backuphost/.env`; recovery-oriented
-`status` and `stop` use the fixed deployment manifest without requiring healthy
-app configuration. `seed --dry-run` shows the resolved destructive plan. A real
-seed preflights and restores the established `configured-v1` ZFS snapshots with
-a fleet-quiesced, fail-closed recovery policy. The restore is sequential and can
-leave some datasets restored if a later step fails; the fleet stays stopped so
-the operator can correct the failure and rerun it. It explicitly reports
-retained non-golden services, starts the fleet after a successful restore, and
-waits under one deadline. These commands never start or stop the broader Unraid
-array.
+`seed` throws away what is in the test apps and puts their saved starting point back. Run it with
+`--dry-run` first: that only shows what it would do. `seed` stops all test apps, puts them back one
+by one, and starts them. If one fails, the ones before it are already back, and all apps stay off.
+Repair the cause, and run it again. It tells you which apps have no saved starting point.
 
----
+## Add a command
 
-## Design notes
-
-- **Minimal dependencies**: keep automation dependencies focused and reuse workspace/transitive libraries only through explicit declarations.
-- **Workspace root awareness**: all commands `cd` to the workspace root via `CARGO_MANIFEST_DIR` before running, so they work from any subdirectory.
-- **Delegation pattern**: shells out to external tools when useful (`cargo`, `taplo`, etc.) and implements repo-specific contract checks directly in Rust.
-- **Optional tools**: `ci` gracefully skips `nextest`, `taplo`, and `cargo-audit` if they are not installed, so the command is always runnable on a fresh checkout.
-
-## Adding a new command
-
-1. Add a focused `xtask/src/your_command.rs` module with `run(&[String]) -> anyhow::Result<()>` and a sibling `your_command_tests.rs`.
-2. Declare the module and add a match arm in `main()`:
-   ```rust
-   Some("your-command") => your_command(),
-   ```
-3. Add it to the `print_help()` output.
-4. Optionally add a `just` recipe in the root `Justfile`.
+1. Write a file `src/your_command.rs` with a function `run`, and its tests in
+   `src/your_command_tests.rs`.
+2. Add it to the `match` in `main()` and to `print_help()` in `src/main.rs`.
+3. Add a recipe to the `Justfile` if people will use it often. Then `lefthook.yml` has to change
+   too, or a check on GitHub fails.
+4. Add it to the table above.

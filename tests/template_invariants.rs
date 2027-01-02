@@ -174,7 +174,7 @@ fn registry_and_deploy_metadata_are_yarr_specific() {
     assert_eq!(server["name"], "ai.dinglebear/yarr");
     assert_eq!(
         server["description"],
-        "Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps over MCP and CLI."
+        "Lets your AI app run your media apps: Sonarr, Radarr, Plex and many more."
     );
     let registry = read(".github/workflows/mcp-registry.yml");
     assert!(registry.contains("mcp-registry-publish.yml@befa67c7b7f976235bf3fbced6ede93293a7f405"));

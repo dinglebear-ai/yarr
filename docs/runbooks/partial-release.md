@@ -1,178 +1,101 @@
 ---
-title: "Partial release recovery"
+title: "A release stopped halfway"
 created: 2026-07-16
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
----
-title: "Partial Release Recovery"
-doc_type: "runbook"
-status: "active"
-owner: "yarr"
-audience: ["release operators", "maintainers", "agents"]
-scope: "project"
-source_of_truth: false
-upstream_refs:
-  - ".github/workflows/release.yml"
-  - "scripts/check-dist-contract.js"
-last_reviewed: "2026-07-27"
----
+# A release stopped halfway
 
-# Partial release recovery
+Use this page when a version is on GitHub but not on npm, the other way around, or when files are
+missing.
 
-Use this runbook when the coupled native/npm/GitHub release transaction did not
-finish in one consistent state. Preserve evidence before changing any public
-tag, release, package, or asset.
+## How it should be
 
-## Intended invariant
+For a version such as `3.1.2`, all of this is true:
 
-For version `VERSION`, all of these must agree:
+- the tag `v3.1.2` points to the right commit
+- `Cargo.toml`, the npm package and `server.json` say `3.1.2`
+- the release on GitHub has every file, and they match `SHA256SUMS`
+- `@dinglebear/yarr@3.1.2` is on npm
+- the release on GitHub was published last, after all the rest
 
-- Git tag `vVERSION` resolves to the intended immutable commit;
-- Cargo, lockfile, npm package, and `server.json` versions equal `VERSION`;
-- the GitHub Release contains every checksummed platform archive;
-- `SHA256SUMS` and sidecars match redownloaded assets;
-- `@dinglebear/yarr@VERSION` exists on npm with expected provenance;
-- the GitHub Release is public only after every prior condition passes.
+## Ask first
 
-## Safety boundary
+Looking is always fine. These steps reach everyone who uses Yarr, and most can't be undone. Do them
+only after the owner of this repo says yes:
 
-The following actions require explicit release-operator authorization:
+- publish a missing version on npm, or a new version that repairs the old one
+- turn a published release back into a draft
+- delete or replace a published file
+- move, delete or make a version tag again
+- deprecate or remove a version on npm
 
-- publishing a missing npm version;
-- changing a public GitHub Release back to draft;
-- deleting or replacing a public asset;
-- moving, deleting, or recreating a version tag;
-- deprecating or unpublishing an npm version;
-- publishing a new corrective version.
-
-Do not improvise these actions during diagnosis. Read-only inspection and
-workflow-log collection are safe defaults.
-
-## 1. Capture incident identity
+## 1. See what is there
 
 ```bash
-VERSION=2.1.0
+VERSION=3.1.2
 REPO=dinglebear-ai/yarr
 TAG="v${VERSION}"
-gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,publishedAt,targetCommitish,assets,url
+gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,publishedAt,assets,url
 gh api "repos/${REPO}/git/ref/tags/${TAG}"
-npm view "@dinglebear/yarr@${VERSION}" version dist.integrity dist.tarball --json
-npm view @dinglebear/yarr version --json
+npm view "@dinglebear/yarr@${VERSION}" version dist.integrity --json
 ```
 
-Record the UTC time, operator, source commit, failed workflow URL, tag object
-type/SHA, release visibility, asset names/digests, npm result, and any issue
-created by automation. Redact credentials and registry tokens.
+Save what you find before you change anything.
 
-## 2. Classify the state
-
-| GitHub Release | npm exact version | Meaning | Next action |
+| Release on GitHub | On npm | What happened | What to do |
 |---|---|---|---|
-| Draft | Missing | Expected failed transaction | Repair cause, rerun same tag |
-| Draft | Present | npm completed, GitHub not finalized | Verify package/assets, rerun same tag |
-| Public | Present | Likely complete | Verify assets and coupled versions |
-| Public | Missing | Split-brain incident | Freeze changes, preserve evidence, obtain authorization for recovery |
-| Missing | Present | Registry escaped release transaction | Freeze changes and reconstruct intended GitHub release from immutable tag |
-| Missing | Missing | Tag/workflow may not have run | Inspect tag and workflow dispatch history |
+| Draft | No | It stopped before npm | Repair the cause, and run `Release` again for the same tag |
+| Draft | Yes | It stopped after npm | Check the files, and run `Release` again for the same tag |
+| Published | Yes | Probably nothing is wrong | Check the files and versions |
+| Published | No | They don't match | Change nothing. [Ask first](#ask-first) |
+| None | Yes | They don't match | Change nothing. [Ask first](#ask-first) |
+| None | No | `Release` never ran | See whether the tag exists, and whether `Release` started |
 
-## 3. Verify immutable source and versions
+## 2. Check the versions
 
 ```bash
 git fetch origin --tags
-git rev-parse "$TAG^{commit}"
 git show "$TAG:Cargo.toml" | grep -m1 '^version'
 git show "$TAG:packages/yarr-mcp/package.json" | jq -r .version
 git show "$TAG:server.json" | jq -r .version
 ```
 
-All values must equal `VERSION`. Do not move a tag to fix mismatched source;
-prepare an explicitly approved corrective release instead.
+If they differ, don't move the tag. It takes a new version to repair that.
 
-## 4. Verify GitHub assets
+## 3. Check the files
 
 ```bash
 tmp=$(mktemp -d)
 gh release download "$TAG" --repo "$REPO" --dir "$tmp"
-cd "$tmp"
-sha256sum --check SHA256SUMS
+(cd "$tmp" && sha256sum --check SHA256SUMS)
 ```
 
-Compare the downloaded asset list with `dist.targets.json` and workflow logs.
-Confirm each archive contains the expected executable name and no unexpected
-paths. Keep the downloaded checksums as incident evidence.
+Compare the list with [the files of a release](../CI.md#make-a-release).
 
-## 5. Verify npm without changing it
-
-```bash
-npm view "@dinglebear/yarr@${VERSION}" --json
-npm view "@dinglebear/yarr@${VERSION}" dist.integrity --json
-npm pack "@dinglebear/yarr@${VERSION}" --dry-run --json
-```
-
-If the exact version is absent, do not use `latest` as a substitute. Plugin
-manifests intentionally pin the coupled version and should remain pinned.
-
-## 6. Inspect workflow failure
+## 4. See why it stopped
 
 ```bash
 gh run list --repo "$REPO" --workflow Release --limit 20
-gh run view <run-id> --repo "$REPO" --log-failed
+gh run view <run> --repo "$REPO" --log-failed
 ```
 
-Determine whether failure occurred before build, asset staging, npm publication,
-or final GitHub publication. The workflow is designed to reuse already-correct
-assets and npm state when rerun for the same immutable tag.
+## 5. Repair it
 
-## 7. Recovery paths
+While the release is a draft, repair the cause and run `Release` again for the same tag. It keeps
+what is already right, and publishes the release at the end.
 
-### Draft release, npm missing
+If the release is already published but npm misses the version, don't move the tag, don't publish
+another version, and don't change the version in the plugins. Write down what you found, and ask the
+owner.
 
-1. Fix the workflow or registry/auth root cause without changing the tag.
-2. Rerun `Release` for the same tag.
-3. Verify exact npm version, all asset checksums, and release visibility.
-
-### Draft release, npm present
-
-1. Verify npm package identity/provenance and every GitHub asset.
-2. Rerun the same release workflow so it reuses existing npm state.
-3. Confirm GitHub becomes public only after final checks.
-
-### Public release, npm missing
-
-The `v2.1.0` incident tracked in
-[issue #80](https://github.com/dinglebear-ai/yarr/issues/80) was this case.
-
-1. Do not publish another version, move the tag, or loosen plugin pins.
-2. Attach the evidence above to the incident.
-3. Identify why GitHub was published before npm existed.
-4. Obtain explicit authorization for either exact-version npm publication or another documented recovery strategy.
-5. Re-run all distribution contracts and verify both public surfaces after the authorized action.
-6. Close the incident only when `npm view @dinglebear/yarr@VERSION version` and GitHub assets both verify.
-
-## 8. Post-recovery verification
+## 6. Check it again
 
 ```bash
 node scripts/check-dist-contract.js
-npm test --prefix packages/yarr-mcp
-npm run check --prefix packages/yarr-mcp
-npm pack --dry-run --json ./packages/yarr-mcp
-python3 scripts/check-doc-links.py
-gh release view "$TAG" --repo "$REPO" --json isDraft,publishedAt,assets,url
-npm view "@dinglebear/yarr@${VERSION}" version --json
-```
-
-Install the native archive in a disposable environment and, only when the npm
-version exists, test the exact launcher:
-
-```bash
+gh release view "$TAG" --repo "$REPO" --json isDraft,assets,url
 npx -y "@dinglebear/yarr@${VERSION}" --version
-npx -y "@dinglebear/yarr@${VERSION}" mcp
 ```
 
-## 9. Closeout
-
-Update the incident with root cause, exact authorized action, workflow/run IDs,
-final tag and source SHA, asset digests, npm integrity, verification commands,
-and prevention changes. Update README, deployment, plugin, CI, and changelog
-documentation when the operator-facing state or release invariant changes.
+Then look at the [MCP registry](../MCP-REGISTRY-PUBLISH-GUIDE.md), and close the issue that GitHub
+opened about the failed release. Say in it what went wrong and what you did.

@@ -1,55 +1,48 @@
 ---
-title: "Authentication failures"
+title: "Nobody gets in"
 created: 2026-07-16
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# Authentication failures
+# Nobody gets in
 
-Owner: `@jmagar`
+Use this page when apps get `401`, `403` or `429` from Yarr, when signing in fails, or when nobody
+can delete anything.
 
-## Trigger
+If `401` comes from Sonarr or another media app, see
+[A media app doesn't answer](upstream-failures.md).
 
-- Sustained HTTP 401/403 responses at `/mcp`.
-- OAuth discovery/authorization failures.
-- Any `yarr_auth_token_issuance_total{outcome="rate_limited"}` increase or
-  repeated HTTP 429 response from `POST /token`.
-- A destructive call is denied because the peer cannot elicit or approval was
-  declined.
+## Find out what is wrong
 
-## Triage
+1. Run `yarr doctor --json` with the same settings as the server. It doesn't show your keys.
+2. Open `/ready`. If that works, Yarr runs, and the problem is only who gets in.
+3. Look at what the app gets back:
 
-1. Confirm the bind/auth policy without printing secrets:
-   `yarr doctor --json`.
-2. Verify `/health`, `/ready`, and `/status`; these routes are public and do not
-   prove MCP authentication.
-3. Check whether the client is using a static token or OAuth. Static tokens are
-   read-only; write/destructive calls require an OAuth token with `yarr:write`.
-4. If OAuth is active, verify `YARR_MCP_PUBLIC_URL` is the exact external HTTPS
-   origin and has no path credentials, query, or fragment.
-5. If `disable_static_token_with_oauth = true`, do not expect
-   `YARR_MCP_TOKEN` to authenticate.
-6. Inspect redacted logs for auth reason/scope. Never paste bearer tokens,
-   authorization codes, cookies, client secrets, or JWT signing keys.
-7. For token throttling, compare admitted/rate-limited counters and reverse
-   proxy logs. The Yarr limiter is process-wide (30 attempts per rolling
-   minute), resets on restart, and is not a substitute for per-client limits.
-8. If startup reports that local OAuth state is already owned, identify the
-   process holding `${sqlite_path}.instance.lock`. Run one replica; do not move
-   the database to NFS or delete a live owner's lock to force startup.
+| What you see | Why | What to do |
+|---|---|---|
+| `401`, `missing bearer token` | The app sends no password | Add the header `Authorization: Bearer <password>` in the app |
+| `401` with a password | The password is wrong, or turned off | Compare it with `YARR_MCP_TOKEN`. With `disable_static_token_with_oauth = true` no password works |
+| `requires scope: yarr:write` | It may only look | Set `YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write`. With Google, sign in again and allow changes |
+| `Host header is not allowed` | The app uses a name that Yarr doesn't know | Add that name to `YARR_MCP_ALLOWED_HOSTS` |
+| Google says the return address is wrong | The address isn't registered | Register your `YARR_MCP_PUBLIC_URL` followed by `/auth/google/callback` at Google |
+| `429` when signing in | Too many sign-in requests from one address in a minute. Behind a proxy, everyone shares its address | Wait a minute. Look in your proxy's log for who sends them |
+| `OAuth local state is already owned by another yarr replica` | Another Yarr uses the same `auth.db` | Stop that one. Don't delete the `.instance.lock` file while it runs |
+| `requires an elicitation-capable MCP client` | The app can't show the question before deleting | Use the command line or another app |
+| You said no to the question | Yarr did what you asked | Nothing |
 
-## Recovery
+`YARR_MCP_PUBLIC_URL` must be exactly the `https://` address people use, with nothing after the
+name.
 
-- Correct the client credential/scope or OAuth callback configuration.
-- Rotate a suspected static token and update clients atomically.
-- Keep destructive dispatch fail-closed; do not bypass elicitation to restore
-  service.
-- Preserve the in-process token cap. Add or tighten reverse-proxy per-client
-  throttling, then investigate the caller before relaxing any external limit.
-- Re-run the authenticated MCP smoke test and one approved destructive test on
-  a disposable target if destructive behavior changed.
+## Repair it
 
-## Escalation evidence
+- Change the setting, and start Yarr again.
+- If someone else may have your password, make a new one with `openssl rand -hex 32`, and update
+  every app.
+- Don't turn off the question before deleting just to get going again.
 
-Record the release digest/version, auth mode, public URL with secrets removed,
-HTTP status, scope requested, client elicitation capability, and timestamps.
+Then list the tools from an app, and ask for the status of one media app.
+
+## Ask for help
+
+Share the version, how people sign in, the code they got and the time. Leave out passwords, codes
+from the sign-in page, cookies and keys.
