@@ -81,7 +81,16 @@ pub(super) fn tool_result_from_json(value: Value) -> Result<CallToolResult, Erro
     typed_tool_result(value, &super::super::outputs::flat_schema())
 }
 
+#[cfg(test)]
 pub(super) fn typed_tool_result(value: Value, schema: &Value) -> Result<CallToolResult, ErrorData> {
+    typed_result_with_meta(value, schema, std::convert::identity)
+}
+
+pub(super) fn typed_result_with_meta(
+    value: Value,
+    schema: &Value,
+    attach: impl FnOnce(CallToolResult) -> CallToolResult,
+) -> Result<CallToolResult, ErrorData> {
     let (text, truncated) = token_limit::serialize_with_limit(&value);
     let structured = if truncated {
         tracing::warn!(
@@ -100,8 +109,40 @@ pub(super) fn typed_tool_result(value: Value, schema: &Value) -> Result<CallTool
             serde_json::json!({"schemaMismatch":true,"payloadJson":text,"reason":"Response differs from advertised schema; inspect historical JSON text or payloadJson."})
         }
     };
-    let mut result = CallToolResult::success(vec![ContentBlock::text(text)]);
+    let mut result = attach(CallToolResult::success(vec![ContentBlock::text(
+        text.clone(),
+    )]));
     result.structured_content = Some(structured);
+    // Measure the serialized MCP result after attaching metadata. JSON text
+    // escapes again on the wire; a fixed half-budget is not sufficient.
+    let source = if truncated {
+        result
+            .structured_content
+            .as_ref()
+            .and_then(|m| m["partial"].as_str())
+            .unwrap_or_default()
+    } else {
+        &text
+    };
+    let mut boundary = source.len();
+    let mut partial = source.to_owned();
+    while serde_json::to_vec(&result)
+        .map_err(|_| ErrorData::internal_error("invalid tool response", None))?
+        .len()
+        > token_limit::MAX_RESPONSE_BYTES
+    {
+        if boundary == 0 {
+            return Err(ErrorData::internal_error(
+                "tool metadata exceeds response budget",
+                None,
+            ));
+        }
+        boundary = partial.floor_char_boundary(boundary / 2);
+        partial.truncate(boundary);
+        let marker = serde_json::json!({"truncated":true,"reason":"Response exceeds the MCP byte budget; narrow the query with fields or pagination.","partial":partial});
+        result.content = vec![ContentBlock::text(marker.to_string())];
+        result.structured_content = Some(marker);
+    }
     Ok(result)
 }
 

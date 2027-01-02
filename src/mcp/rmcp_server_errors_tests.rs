@@ -239,3 +239,21 @@ fn flat_help_returns_typed_help_object() {
     let result = super::super::definitions::typed_tool_result(native.clone(), &schema).unwrap();
     assert_eq!(result.structured_content, Some(json!({"result":native})));
 }
+
+#[test]
+fn typed_response_budgets_both_copies() {
+    for payload in [
+        "a".repeat(30_000),
+        "\\\"".repeat(8_000),
+        "界".repeat(20_000),
+    ] {
+        let result = tool_result_from_json(json!({"message": payload})).unwrap();
+        assert!(
+            serde_json::to_vec(&result).unwrap().len() <= crate::token_limit::MAX_RESPONSE_BYTES
+        );
+        let text: serde_json::Value =
+            serde_json::from_str(&result.content[0].as_text().unwrap().text).unwrap();
+        assert_eq!(text["truncated"], true);
+        assert_eq!(result.structured_content, Some(text));
+    }
+}

@@ -66,7 +66,7 @@ pub(super) fn codemode_schema() -> Value {
         "type":"object",
         "properties":{
             "result":native_json("Result of arbitrary bounded script."),
-            "calls":array(call),
+            "calls":array(json!({"oneOf":[call,object(json!({"truncated_calls":{"type":"integer","minimum":1}}), &["truncated_calls"])]})),
             "logs":array(string()),
             "artifacts":array(object(json!({"path":string(),"ok":boolean(),"error":{"type":["string","null"]},"delivered":boolean()}), &["path","ok","error","delivered"])),
             "artifactsRunId":string()

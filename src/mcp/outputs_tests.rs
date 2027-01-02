@@ -63,3 +63,23 @@ fn action_and_codemode_outputs_are_object_contracts() {
         }
     }
 }
+
+#[test]
+fn codemode_accepts_audit_sentinel() {
+    let v = jsonschema::validator_for(&codemode_schema()).unwrap();
+    let mut body =
+        json!({"result":{"result":1,"calls":[{"truncated_calls":3}],"logs":[],"artifacts":[]}});
+    assert!(v.is_valid(&body));
+    body["result"]["calls"][0]["truncated_calls"] = json!(-1);
+    assert!(!v.is_valid(&body));
+}
+
+#[test]
+fn torrent_queue_accepts_raw_v5_states() {
+    let v = jsonschema::validator_for(&action_schema(ServiceKind::Qbittorrent, "download_queue"))
+        .unwrap();
+    assert!(v.is_valid(
+        &json!({"result":[{"state":"stoppedDL"},{"state":"stoppedUP"},{"state":"future"}]})
+    ));
+    assert!(!v.is_valid(&json!({"result":[{"state":42}]})));
+}

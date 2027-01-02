@@ -468,8 +468,10 @@ impl ServerHandler for YarrRmcpServer {
                     elapsed_ms = started.elapsed().as_millis(),
                     "MCP tool execution completed"
                 );
-                typed_tool_result(result, &output_schema)
-                    .map(|result| with_server_info(result, &self.state, &context).into())
+                typed_result_with_meta(result, &output_schema, |response| {
+                    with_server_info(response, &self.state, &context)
+                })
+                .map(Into::into)
             }
             Err(error) if crate::actions::is_validation_error(&error) => {
                 tracing::warn!(
