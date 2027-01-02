@@ -32,6 +32,8 @@
       "Show recent Plex watch history.",
       "Top users this week in Tautulli."
     ],
-    "brandColor": "#dba81e"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

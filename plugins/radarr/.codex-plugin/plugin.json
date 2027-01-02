@@ -33,6 +33,8 @@
       "Is Dune in my Radarr library?",
       "Add all the Lord of the Rings movies."
     ],
-    "brandColor": "#ffc230"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

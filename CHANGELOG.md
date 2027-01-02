@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add a logo, a README banner and an icon for every kind of tool. MCP apps now show them for the server and its tools.
 - Shared downloader verbs route explicitly to SABnzbd, qBittorrent or MeTube without conflating native behavior. MeTube pause, resume-all, and portable completed/file deletion fail closed.
 
 - Add optional Shelfmark v1.9.2 and MeTube HTTP and Audiobookshelf integrations with curated CLI, MCP and Code Mode actions. Preserve upstream authorization and destructive cancellation checks.

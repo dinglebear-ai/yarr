@@ -32,6 +32,8 @@
       "Pause SABnzbd downloads.",
       "Show SABnzbd download history."
     ],
-    "brandColor": "#f1b33a"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

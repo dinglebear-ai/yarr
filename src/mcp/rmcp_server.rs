@@ -161,6 +161,7 @@ impl_result_metadata!(
 
 fn identity(state: &AppState) -> Implementation {
     Implementation::new(state.config.server_name.clone(), env!("CARGO_PKG_VERSION"))
+        .with_icons(super::icons::server_icons())
         .with_title("Yarr MCP")
         .with_description(env!("CARGO_PKG_DESCRIPTION"))
         .with_website_url(env!("CARGO_PKG_REPOSITORY"))

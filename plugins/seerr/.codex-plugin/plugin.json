@@ -32,6 +32,8 @@
       "Request a movie in Seerr.",
       "Approve the latest Seerr request."
     ],
-    "brandColor": "#6366f1"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

@@ -73,7 +73,7 @@ pub(super) fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
         .and_then(Value::as_object)
         .cloned()
         .map(Arc::new);
-    Ok(tool)
+    Ok(tool.with_icons(super::super::icons::tool_icons(name)))
 }
 
 #[cfg(test)]

@@ -5,6 +5,7 @@
 
 mod atomic;
 mod elicit;
+mod icons;
 mod mrtr;
 mod outputs;
 mod prompts;
