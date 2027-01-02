@@ -35,9 +35,6 @@ For version `VERSION`, all of these must agree:
 - `@dinglebear/yarr@VERSION` exists on npm with expected provenance;
 - the GitHub Release is public only after every prior condition passes.
 
-The classic Unraid release is independent. It uses
-`unraid-vVERSION-BUILD` and does not repair or depend on npm state.
-
 ## Safety boundary
 
 The following actions require explicit release-operator authorization:

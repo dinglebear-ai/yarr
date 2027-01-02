@@ -38,14 +38,6 @@ scripts/pre-release-check.sh
 clippy, tests, TOML, pattern, generated-doc, and audit stages. Use
 `scripts/pre-release-check.sh --mcporter` only when a live server is available.
 
-For Unraid changes:
-
-```bash
-just unraid-test
-bash unraid-plugin/scripts/verify-package.sh
-actionlint .github/workflows/unraid-plugin-ci.yml .github/workflows/unraid-plugin-release.yml
-```
-
 ## Workflow inventory
 
 | Workflow | Purpose |
@@ -58,8 +50,6 @@ actionlint .github/workflows/unraid-plugin-ci.yml .github/workflows/unraid-plugi
 | `release-please.yml` | Release PR and version/tag orchestration |
 | `release.yml` | Coupled native/npm/GitHub release transaction |
 | `docker-publish.yml` | Quarantine, scan, and digest promotion for GHCR |
-| `unraid-plugin-ci.yml` | Audited Unraid API/web tests, contracts, and deterministic package reproduction |
-| `unraid-plugin-release.yml` | Independent `unraid-vVERSION-BUILD` package publication |
 
 Third-party actions are pinned to immutable commit SHAs. Readable version
 comments may accompany pins, but mutable action tags are not accepted.
@@ -102,24 +92,6 @@ The Repo Contracts job runs:
 This job is the main defense against documentation and packaging drift that can
 compile cleanly while still misleading users.
 
-## Unraid CI
-
-Both push and pull-request events run the same `Test and reproduce committed
-package` job on Ubuntu 24.04 with Node 22.18.0/npm 10.9.3. The job:
-
-1. installs pinned verification tooling and actionlint;
-2. runs `npm ci` and `npm audit --audit-level=high` for API and web;
-3. runs API tests/typechecks/build and web tests/typecheck/bundle builds;
-4. verifies browser bundles contain no forbidden process/runtime behavior;
-5. validates workflow semantics and the full shell/static contract suite;
-6. downloads and checks the committed upstream runtime identity;
-7. builds the `.txz` twice under different umasks and byte-compares it;
-8. verifies the committed package digest, file inventory, paths, modes, and secret inventory;
-9. stages and uploads the checksummed CI artifact.
-
-Any change to source, package metadata, API dependencies, web bundles, release
-manifest, or `.plg` checksums must keep this two-build contract green.
-
 ## Coupled native/npm/GitHub release
 
 `release.yml` runs for `v*` tags after release-please creates a draft release.
@@ -138,18 +110,6 @@ incident, not a reason to use npm `latest`. Follow
 [partial-release.md](runbooks/partial-release.md). Issue #80 tracks the current
 `v2.1.0`/npm mismatch.
 
-## Independent Unraid release
-
-`unraid-plugin-release.yml` uses `unraid-vVERSION-BUILD` tags and a three-job
-prepare/build/publish transaction:
-
-- resolve the tag to an immutable commit and validate frozen release identity;
-- build and byte-match the committed package using audited API/web dependencies;
-- assemble a checksummed inventory;
-- grant `contents: write` only to the final publication job;
-- reverify local assets and upstream provenance immediately before publication;
-- publish transactionally without changing the normal `v*` release or npm state.
-
 ## Container publication
 
 `docker-publish.yml` builds an amd64 image into a source-SHA quarantine tag,
@@ -162,7 +122,6 @@ not the mutable tag. Publication failures create or deduplicate an incident issu
 - `scripts/check-security-exceptions.sh` fails closed when a temporary exception
   expires, even if cargo-deny would otherwise accept it.
 - Cargo Deny covers Rust dependency policy.
-- `npm audit --audit-level=high` protects the Unraid build toolchains.
 - Gitleaks scans repository history/ranges for credentials.
 - CodeQL and Trivy cover source and container analysis.
 - Package verification rejects unexpected paths, modes, and credential material.
