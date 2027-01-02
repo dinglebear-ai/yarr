@@ -1,6 +1,6 @@
 {
   "name": "@dinglebear/yarr",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "license": "AGPL-3.0-only",
   "description": "Lets your AI app run your media apps: Sonarr, Radarr, Plex and many more.",
   "homepage": "https://github.com/dinglebear-ai/yarr#readme",

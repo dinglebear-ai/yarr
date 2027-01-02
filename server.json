@@ -3,7 +3,7 @@
   "name": "ai.dinglebear/yarr",
   "title": "Yarr MCP",
   "description": "Lets your AI app run your media apps: Sonarr, Radarr, Plex and many more.",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "websiteUrl": "https://github.com/dinglebear-ai/yarr",
   "repository": {
     "url": "https://github.com/dinglebear-ai/yarr",
@@ -31,7 +31,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@dinglebear/yarr",
-      "version": "3.1.2",
+      "version": "3.2.0",
       "runtimeHint": "npx",
       "packageArguments": [
         {
