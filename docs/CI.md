@@ -1,144 +1,79 @@
 ---
-title: "CI and release gates"
+title: "Checks and releases"
 created: 2026-05-22
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
----
-title: "CI and Release Gates"
-doc_type: "guide"
-status: "active"
-owner: "yarr"
-audience: ["contributors", "release operators", "agents"]
-scope: "project"
-source_of_truth: false
-upstream_refs:
-  - ".github/workflows/"
-  - "xtask/src/ci.rs"
-  - "scripts/pre-release-check.sh"
-last_reviewed: "2026-07-27"
----
+# Checks and releases
 
-# CI and release gates
-
-CI mirrors local quality gates so failures can be reproduced before pushing.
-Workflow YAML, scripts, `xtask`, package contracts, and branch protection are
-authoritative; this guide explains how they fit together.
-
-## Fast local entry points
+## Before you push
 
 ```bash
-just verify
-just template-check
-python3 scripts/check-doc-links.py
-scripts/pre-release-check.sh
+just verify           # format, Clippy, compile, tests
+just template-check   # the rules for the code, the plugins, the docs, the scripts
+just ci               # most of what GitHub runs, in one go
 ```
 
-`just ci` delegates to `cargo xtask ci`, which runs the supported formatting,
-clippy, tests, TOML, pattern, generated-doc, and audit stages. Use
-`scripts/pre-release-check.sh --mcporter` only when a live server is available.
+`just ci` skips a check if its program, such as `taplo`, isn't installed.
 
-## Workflow inventory
+## What GitHub runs
 
-| Workflow | Purpose |
+The files are in `.github/workflows/`.
+
+| File | When | What it does |
+|---|---|---|
+| `ci.yml` | Pull requests, and `main` | Format, Clippy, tests, TOML, the rules for the code, the plugins, the docs, known security problems, the npm package |
+| `repository-contract.yml` | Pull requests, and `main` | Checks that names, versions and descriptions agree in every file |
+| `msrv.yml` | `main`, and every Monday | Builds with Rust 1.99.1, the oldest version that must work |
+| `codeql.yml` | `main`, and every Wednesday | Looks for security problems |
+| `scheduled.yml` | Every Monday | Checks the libraries for new security problems, and opens an issue if it finds any |
+| `dependabot-auto-merge.yml` | Pull requests of Dependabot | Merges small updates once the checks are green |
+| `release-please.yml` | After `ci.yml` on `main` | Keeps a release pull request ready, and starts a release once it is merged |
+| `release.yml` | A version tag, such as `v1.2.3` | Builds Yarr for Linux, Windows and Mac, and publishes the npm package and the release |
+| `docker-publish.yml` | A version tag, and every night | Builds the Docker image, scans it, and publishes it if the scan is clean |
+| `mcp-registry.yml` | A release is published | Updates the [MCP registry](MCP-REGISTRY-PUBLISH-GUIDE.md) |
+
+On GitHub, the tests stop at the first failure and try a failed test up to 2 more times. On your
+computer they run to the end, without a second try. The settings are in `.config/nextest.toml`.
+
+`ci.yml` also fails when files that belong together don't change together:
+
+| If you change | Also change |
 |---|---|
-| `ci.yml` | Required Rust, npm, docs, repository-contract, dependency, and secret gates |
-| `msrv.yml` | Minimum Supported Rust Version 1.90 |
-| `codeql.yml` | CodeQL security analysis |
-| `scheduled.yml` | Recurring dependency/security/maintenance checks |
-| `dependabot-auto-merge.yml` | No-checkout patch/minor Dependabot auto-merge after required checks |
-| `release-please.yml` | Release PR and version/tag orchestration |
-| `release.yml` | Coupled native/npm/GitHub release transaction |
-| `docker-publish.yml` | Quarantine, scan, and digest promotion for GHCR |
+| `scripts/` | `scripts/README.md` |
+| `plugins/yarr/` | `docs/PLUGINS.md` |
+| `src/mcp/schemas.rs` | `docs/MCP_SCHEMA.md`, if `just schema-docs` changes it |
+| `Justfile` | `lefthook.yml`, and the other way around |
 
-Third-party actions are pinned to immutable commit SHAs. Readable version
-comments may accompany pins, but mutable action tags are not accepted.
+A very large file fails too, unless it is in `scripts/blob-size-allowlist.txt`.
 
-## Required CI jobs
+Actions from others must be fixed to a commit, not to a version name that can move.
 
-`.github/workflows/ci.yml` exposes these check names:
+## Make a release
 
-| Check | Core responsibility |
+release-please writes `CHANGELOG.md` from the titles of merged pull requests, and collects the
+changes in a pull request with the new version. Merging that does the rest:
+
+1. release-please makes the version tag and a draft release.
+2. `release.yml` checks that Rust, npm, the registry entry and the tag have the same version.
+3. It builds the programs, adds them to the draft with their checksums, and downloads them again to
+   check them.
+4. It publishes the npm package.
+5. Only then it publishes the release. That starts the registry entry.
+
+`docker-publish.yml` builds the image from the same tag.
+
+Each release has these files, each with a `.sha256` beside it, and `SHA256SUMS` for all of them:
+
+| System | File |
 |---|---|
-| Rust | Version agreement, `cargo fmt`, rustdoc, clippy with warnings denied, and `cargo nextest` with the CI profile |
-| Actionlint | Workflow syntax and embedded shell |
-| NPM Package | Launcher tests, distribution contract, and dry-run pack |
-| TOML Format | `taplo check` and `taplo fmt --check` |
-| Repo Contracts | Patterns, test siblings, plugin layout, schema docs, doc links, smoke tests, blob/coupling/ASCII |
-| Cargo Deny | Advisories, licenses, bans, and sources |
-| Secret Scan | Gitleaks over the relevant commit range |
+| Linux, x86_64 | `yarr-x86_64.tar.gz` |
+| Windows, x86_64 | `yarr-windows-x86_64.tar.gz` |
+| Mac with Apple chip | `yarr-macos-arm64.tar.gz` |
 
-`.github/workflows/msrv.yml` supplies `Minimum Supported Rust Version (1.90)`.
-Main branch protection should require the complete current check set and reject
-direct or force pushes.
+Never move a tag. If a release stopped halfway, follow
+[this page](runbooks/partial-release.md).
 
-## Repository contracts
-
-The Repo Contracts job runs:
-
-1. `cargo xtask patterns`
-2. `cargo xtask check-test-siblings`
-3. `bash scripts/validate-plugin-layout.sh`
-4. `python3 scripts/check-schema-docs.py --check`
-5. `python3 scripts/check-doc-links.py`
-6. `bash scripts/test-template-features.sh`
-7. `python3 scripts/check-blob-size.py --base origin/main --head HEAD`
-8. `bash scripts/check-coupled-files.sh origin/main HEAD`
-9. `bash scripts/run-ascii-check.sh`
-
-This job is the main defense against documentation and packaging drift that can
-compile cleanly while still misleading users.
-
-## Coupled native/npm/GitHub release
-
-`release.yml` runs for `v*` tags after release-please creates a draft release.
-The intended transaction order is:
-
-1. verify Cargo, lockfile, npm, registry, and tag versions agree;
-2. build Linux and Windows archives;
-3. generate sidecars and aggregate `SHA256SUMS`;
-4. upload to the draft release and redownload for verification;
-5. verify or publish the exact npm launcher with provenance;
-6. confirm every required asset and package version exists;
-7. publish the GitHub Release last.
-
-A public GitHub release with a missing npm version is a partial-release
-incident, not a reason to use npm `latest`. Follow
-[partial-release.md](runbooks/partial-release.md). Issue #80 tracks the current
-`v2.1.0`/npm mismatch.
-
-## Container publication
-
-`docker-publish.yml` builds an amd64 image into a source-SHA quarantine tag,
-attaches SBOM/provenance, scans the immutable digest with Trivy, and promotes
-main/latest or semver tags only after a clean scan. Record and deploy the digest,
-not the mutable tag. Publication failures create or deduplicate an incident issue.
-
-## Security gates
-
-- `scripts/check-security-exceptions.sh` fails closed when a temporary exception
-  expires, even if cargo-deny would otherwise accept it.
-- Cargo Deny covers Rust dependency policy.
-- Gitleaks scans repository history/ranges for credentials.
-- CodeQL and Trivy cover source and container analysis.
-- Package verification rejects unexpected paths, modes, and credential material.
-
-## Release-readiness gate
-
-`scripts/pre-release-check.sh` runs patterns, plugin layout, npm package
-contract, schema docs, documentation links, template smoke, version sync, blob
-size, ASCII hygiene, and the main quality gate. It reports every failed stage
-instead of stopping after the first one.
-
-## Evidence to retain
-
-For releases and high-risk deployments, retain workflow URLs, source commit,
-tag, package/version identities, archive and image digests, npm availability
-output, generated inventory, readiness evidence, and rollback artifact. Do not
-attach secrets, raw `.env` files, auth databases, or unredacted service logs.
-
-## Changelog discipline
-
-Update `CHANGELOG.md` under `[Unreleased]` for meaningful operator-visible
-changes. Release automation promotes entries into versioned sections. The
-changelog describes user impact; it does not replace executable release evidence.
+To check everything on your own computer first, run `just pre-release`. It runs the checks above,
+compares versions and file sizes, and looks for odd characters. It shows everything that failed, not
+only the first.

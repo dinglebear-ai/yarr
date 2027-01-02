@@ -1,51 +1,63 @@
-# Vendored OpenAPI specs
+# API descriptions
 
-Authoritative upstream API specs, vendored as the **source of truth** for the
-Code Mode typed operation client codegen (see `xtask` generator + `src/codemode`).
-Re-fetch with the URLs below when bumping.
+These files describe the APIs of 7 apps. `cargo xtask gen-openapi` makes Yarr's actions for those
+apps from them. To update one, download it again from the link, run that command, and read the
+difference in `src/openapi/generated/`.
 
-| File | Service | Source |
+| File | App | Where it comes from |
 |------|---------|--------|
 | `sonarr.openapi.json`   | Sonarr (v3)   | [develop @ 47a64489](https://github.com/Sonarr/Sonarr/blob/47a64489a6ae17e73057a2b7b5fb7970b8b16323/src/Sonarr.Api.V3/openapi.json) |
 | `radarr.openapi.json`   | Radarr (v3)   | [develop @ 7060903c](https://github.com/Radarr/Radarr/blob/7060903cb7e71ca3c0c8fd45b273f366e57d8d74/src/Radarr.Api.V3/openapi.json) |
 | `prowlarr.openapi.json` | Prowlarr (v1) | [develop @ 13148816](https://github.com/Prowlarr/Prowlarr/blob/1314881651a95fa726c6c0edd7207c5162113a02/src/Prowlarr.Api.V1/openapi.json) |
 | `seerr.openapi.yml` | Seerr | [seerr-team/seerr v3.5.2](https://github.com/seerr-team/seerr/blob/v3.5.2/seerr-api.yml) |
 | `jellyfin.openapi.json` | Jellyfin      | [stable 12.4.0](https://api.jellyfin.org/openapi/jellyfin-openapi-stable.json) |
-| `plex.openapi.yml`      | Plex          | [LukeHagar/plex-api-spec at 6726bfb](https://github.com/LukeHagar/plex-api-spec/blob/6726bfb2cfa81e863d6ad3bd8c40f88d86b98a13/plex-api-spec.yaml) (community) |
+| `plex.openapi.yml`      | Plex          | [LukeHagar/plex-api-spec at 6726bfb](https://github.com/LukeHagar/plex-api-spec/blob/6726bfb2cfa81e863d6ad3bd8c40f88d86b98a13/plex-api-spec.yaml), made by users |
 
-Sonarr's `get_rename_bulk` previews renames on v5. Older servers should use
-`get_rename` per series and omit the optional `language` on `get_series_lookup`.
-New browser SSO, back-channel logout and password-reset flows are deliberately
-omitted from generated Servarr callables. This is not a raw passthrough filter.
+## Actions that are different or missing
 
-Plex targets the configured local media server. Operation and path server overrides
-(including plex.tv account, sign-in, user and resource calls) are omitted, not
-redirected. See the generated omissions for the other exclusions, including unsafe
-GET aliases, diagnostics archives, filesystem browsing and WebSocket transport.
-`get_nearest_metadata({id})` complements `list_sonically_similar({ids})`;
-`discover_devices` now uses GET. The existing subtitle search/download split and
-the original refresh, trash and collection-removal methods are preserved.
+- **Sonarr.** `get_rename_bulk`, which shows new file names before you rename, needs version 5. On an
+  older Sonarr, use `get_rename` for each series, and leave out `language` in `get_series_lookup`.
+- **Sonarr, Radarr and Prowlarr.** Signing in through a browser, signing out and resetting a password
+  are left out. You can still reach those addresses with the `api_` actions.
+- **Plex.** Yarr talks to your own Plex server. Actions for the plex.tv website, such as accounts and
+  signing in, are left out. So are reading folders on the server, downloading problem reports, and
+  addresses that change something although they look like reading.
+  `get_nearest_metadata({id})` finds similar music for one item, and
+  `list_sonically_similar({ids})` for several.
 
-Curated services use endpoint annotations in `src/models/<svc>.rs` and published docs.
-Tracearr v2 follows the [3.5.0 public contract](https://github.com/connorgallopo/Tracearr/blob/v3.5.0/apps/server/src/routes/publicV2.openapi.ts).
-Use `yarr tracearr v2-history --page-size 25 --watched false` or
-`tracearr.trace_v2_history({page_size: 25, watched: false})`. Pass the returned
-`meta.nextCursor` as `cursor` on the next request with the same filters. Most
-pages allow 1–100 rows; top and watched media allow up to 1000. Use
-`v2-media --ref movie:tmdb:584` or a canonical UUID. These 18 REST reads are
-separate from v1: existing page numbers and stream termination remain on v1.
-The streaming SSE events feed is not a bounded JSON read and has no curated action.
+[The full list](../docs/TOOLS_ACTIONS_ENDPOINTS.md) names every address that is left out, and why.
+
+## Apps without a description
+
+For the other apps, the actions are written by hand, from the docs of each app. The comments in
+`src/models/` name the address for each.
+
+Tracearr has two sets of them. The 18 that start with `v2` follow
+[the API of Tracearr 3.5.0](https://github.com/connorgallopo/Tracearr/blob/v3.5.0/apps/server/src/routes/publicV2.openapi.ts)
+and only read:
+
+```bash
+yarr tracearr v2-history --page-size 25 --watched false
+yarr tracearr v2-media --ref movie:tmdb:584
+```
+
+In a script, the first is `tracearr.trace_v2_history({page_size: 25, watched: false})`. To get the
+next page, pass the `meta.nextCursor` of the answer as `cursor`, with the same filters. A page has
+up to 100 rows, and up to 1,000 for the top and the watched media. The older actions use page
+numbers, and only they can stop a stream. Tracearr's live feed of events isn't there, because it
+never ends.
 
 ## Silo
 
-`silo.openapi.yml` is **Yarr-maintained**, not Silo's native v2 OpenAPI
-document. It describes 12 read operations on the Jellyfin compatibility
-listener. Response models list selected fields, not a full wire schema.
-Before extending it, check the [route table](https://github.com/Silo-Server/silo-server/blob/d875cae7d631f32685bc21f40a49b5aa3313de6e/internal/jellycompat/router.go)
-and the corresponding handlers in that folder. Stub handlers are not
-capabilities. In particular:
+We wrote `silo.openapi.yml` ourselves. It isn't Silo's own description. It has 12 actions that only
+read, and uses the part of Silo that acts like Jellyfin. The answers list some of the fields, not
+all.
 
-- `handlers_system.go` reports an emulated server version.
-- `handlers_items.go` and `query.go` define profile-scoped browsing and search.
-- `handlers_sessions.go` limits playback results to the current token.
-- `auth_api_key.go` rejects scoped native API keys on the compatibility routes.
+Before you add to it, read
+[the list of addresses](https://github.com/Silo-Server/silo-server/blob/d875cae7d631f32685bc21f40a49b5aa3313de6e/internal/jellycompat/router.go)
+and the files beside it. Some addresses exist but do nothing. Also:
+
+- `handlers_system.go` tells a Jellyfin version, not Silo's own.
+- `handlers_items.go` and `query.go` only show what the profile may see.
+- `handlers_sessions.go` only shows what plays with the same key.
+- `auth_api_key.go` refuses Silo's own limited API keys here.

@@ -1,198 +1,114 @@
 ---
-title: "yarr quickstart"
+title: "Get started"
 created: 2026-05-22
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
----
-title: "Quickstart"
-doc_type: "guide"
-status: "active"
-owner: "yarr"
-audience: ["operators", "contributors", "agents"]
-scope: "project"
-source_of_truth: false
-upstream_refs:
-  - "README.md"
-  - "src/cli.rs"
-  - "src/config.rs"
-last_reviewed: "2026-07-27"
----
+# Get started
 
-# yarr quickstart
+At the end of this page your AI app can look things up in Sonarr. Other apps work the same way.
+It takes about 5 minutes.
 
-Choose the path that matches how you intend to run Yarr. The native installer
-is the default for Linux operators, source builds are the contributor path, the
-npm launcher is valid only when the exact coupled version exists. Unraid
-operators can use the Docker distribution described in [DOCKER.md](DOCKER.md).
+You need:
 
-## 1. Install Yarr
+- a running Sonarr, and its address, such as `http://192.168.1.5:8989`
+- its key, from **Settings > General > Security**
+- [Node.js](https://nodejs.org). Without it, use the install script from
+  [the README](../README.md#install-it), and type `yarr` where you see
+  `npx -y @dinglebear/yarr` below
 
-### Native Linux binary
-
-The installer downloads the release archive and verifies its SHA-256 before
-installing to `~/.local/bin`:
+## 1. Save your settings
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dinglebear-ai/yarr/main/install.sh | bash
-yarr --version
+mkdir -p ~/.yarr
+chmod 700 ~/.yarr
+cat > ~/.yarr/.env <<'EOF'
+YARR_SERVICES=sonarr
+YARR_SONARR_URL=http://192.168.1.5:8989
+YARR_SONARR_API_KEY=your-key
+EOF
+chmod 600 ~/.yarr/.env
 ```
 
-Ensure `~/.local/bin` is on `PATH` before configuring an MCP client.
+Yarr reads this file each time it starts. Put your own address and key in it.
 
-### Source checkout
+## 2. Check that it works
 
 ```bash
-cargo build --release --locked
-install -m 755 target/release/yarr "$HOME/.local/bin/yarr"
-yarr --version
+npx -y @dinglebear/yarr sonarr status
 ```
 
-### Exact-version npm launcher
+You see Sonarr's version and a few details. If not:
 
-The launcher and native release use one version. Never use an unpinned
-`npx yarr-mcp` or `@latest` in automation or an MCP manifest.
+| What you see | What to do |
+|---|---|
+| `401` | Copy the key again |
+| It can't connect | Check the address. Use the computer's address, without `/api` at the end |
+| ``service kind `sonarr` is not configured`` | Check that `YARR_SERVICES` has `sonarr` in it |
+
+`npx -y @dinglebear/yarr doctor` checks all your settings and apps.
+
+## 3. Connect your AI app
+
+For Claude Code:
 
 ```bash
-YARR_VERSION=2.2.2
-npm view "@dinglebear/yarr@${YARR_VERSION}" version
-npx -y "@dinglebear/yarr@${YARR_VERSION}" --version
+claude mcp add yarr -- npx -y @dinglebear/yarr@3.1.2 mcp
 ```
 
-If `npm view` returns `E404` or `ETARGET`, stop. Use the native binary or
-source build instead of falling back to another npm version.
+For Codex, in `~/.codex/config.toml`:
 
-## 2. Configure one service
+```toml
+[mcp_servers.yarr]
+command = "npx"
+args = ["-y", "@dinglebear/yarr@3.1.2", "mcp"]
+```
 
-This example uses Sonarr. Credentials belong in the server environment, never
-in MCP tool arguments.
+The number keeps your app on one version until you change it. Another app needs the same
+two things: the command `npx`, and after it `-y @dinglebear/yarr@3.1.2 mcp`.
+
+Restart the app, and ask "which version of Sonarr do I have?".
+
+## 4. Add your other apps
+
+Add their names to `YARR_SERVICES`, and an address and a key for each:
 
 ```bash
-export YARR_SERVICES=sonarr
-export YARR_SONARR_URL=http://127.0.0.1:8989
-export YARR_SONARR_API_KEY=replace-me
+YARR_SERVICES=sonarr,radarr,plex
+YARR_RADARR_URL=http://192.168.1.5:7878
+YARR_RADARR_API_KEY=your-key
+YARR_PLEX_URL=http://192.168.1.5:32400
+YARR_PLEX_TOKEN=your-token
 ```
 
-Validate the configuration before starting a persistent server:
+[This table](../README.md#add-your-apps) says what each app needs and where to find it.
+
+## Share one Yarr between several apps
+
+So far, each AI app starts its own Yarr. To run one that they all use, start it yourself:
 
 ```bash
-yarr doctor --json
+npx -y @dinglebear/yarr serve
 ```
 
-See [CONFIG.md](CONFIG.md) and [ENV.md](ENV.md) for every supported service and
-runtime variable.
-
-## 3. Try the CLI
+In another window, check it:
 
 ```bash
-yarr help
-yarr sonarr status
-yarr sonarr get --path /api/v3/system/status
+curl -f http://127.0.0.1:40070/ready
 ```
 
-The CLI and MCP surfaces share the same service dispatcher and validation.
-
-## 4. Run local stdio MCP
-
-stdio is the preferred single-machine transport because it does not open a
-network listener:
+Then connect to its address:
 
 ```bash
-yarr mcp
+claude mcp add --transport http yarr http://127.0.0.1:40070/mcp
 ```
 
-Example client configuration:
+Only programs on this computer can reach it now. Before you open it to other computers, read
+[Who can use it](AUTH.md). To keep it running, see
+[Run it all the time](../README.md#run-it-all-the-time).
 
-```json
-{
-  "mcpServers": {
-    "yarr": {
-      "command": "yarr",
-      "args": ["mcp"],
-      "env": {
-        "YARR_SERVICES": "sonarr",
-        "YARR_SONARR_URL": "http://127.0.0.1:8989",
-        "YARR_SONARR_API_KEY": "${YARR_SONARR_API_KEY}"
-      }
-    }
-  }
-}
-```
+## Next
 
-## 5. Run Streamable HTTP MCP
-
-Use HTTP when several clients need one long-running endpoint. Bearer auth is
-required for this example:
-
-```bash
-export YARR_MCP_HOST=127.0.0.1
-export YARR_MCP_PORT=40070
-export YARR_MCP_TOKEN="$(openssl rand -hex 32)"
-yarr serve
-```
-
-Verify liveness and readiness:
-
-```bash
-curl --fail http://127.0.0.1:40070/health
-curl --fail http://127.0.0.1:40070/ready
-```
-
-Verify MCP initialization:
-
-```bash
-curl --fail http://127.0.0.1:40070/mcp \
-  -H "Authorization: Bearer $YARR_MCP_TOKEN" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"curl-smoke","version":"1"}}}'
-```
-
-Use an MCP client such as mcporter for session-aware `tools/list`, resources,
-prompts, and Code Mode execution. See [MCPORTER.md](MCPORTER.md).
-
-Do not expose an unauthenticated non-loopback listener. See [AUTH.md](AUTH.md)
-and [DEPLOYMENT.md](DEPLOYMENT.md) before LAN, reverse-proxy, OAuth, Docker, or
-systemd deployment.
-
-## 6. Install marketplace plugins
-
-Inside Claude Code:
-
-```text
-/plugin marketplace add dinglebear-ai/yarr
-/plugin install yarr@yarr
-```
-
-The full plugin invokes the exact npm launcher pinned in its manifest, so it is
-blocked while that exact version is absent from npm. Skills-only plugins such
-as `sonarr@yarr` and `plex@yarr` call their configured upstream directly and
-do not require the full launcher. See [PLUGINS.md](PLUGINS.md).
-
-## 7. Verify a contributor checkout
-
-```bash
-cargo fmt --check
-cargo test
-cargo clippy -- -D warnings
-python3 scripts/check-schema-docs.py --check
-python3 scripts/check-doc-links.py
-bash scripts/run-ascii-check.sh
-```
-
-Run `just verify` for the complete project gate.
-
-## Common first-run failures
-
-- **`yarr: command not found`:** add `~/.local/bin` to `PATH` or use the
-  absolute installed binary path in the MCP manifest.
-- **npm `E404` or `ETARGET`:** the exact coupled launcher is unpublished.
-  Do not use `latest`; use the native binary.
-- **Unknown service:** include the service in `YARR_SERVICES` and configure its
-  URL.
-- **Upstream 401:** repair the service-specific API key/token in the server
-  environment.
-- **HTTP 401/403:** verify Yarr server auth separately from upstream service
-  credentials.
-- **`/ready` is not 200:** at least one supported service must be configured;
-  readiness does not contact the upstream service.
+- [What it can do](../README.md#what-it-can-do)
+- [Keep it safe](../README.md#keep-it-safe)
+- [All settings](CONFIG.md)

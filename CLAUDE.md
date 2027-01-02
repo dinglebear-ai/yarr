@@ -152,7 +152,7 @@ via `rename_all` + per-field renames (SABnzbd string-encoded numerics, etc.). Ea
 | File | Role |
 |------|------|
 | `src/server.rs` | `AppState`, `AuthPolicy`, `build_auth_layer` — HTTP server state and auth policy |
-| `src/server/routes.rs` + `server/token_rate_limit.rs` | Axum routes, readiness, metrics, OAuth discovery/token admission, and MCP transport |
+| `src/server/routes.rs` | Axum routes, readiness, metrics, OAuth discovery, and MCP transport. `labby-auth` limits sign-in requests per address |
 | `src/config.rs` + `config/{environment,services,mcp,auth}.rs` | Typed config plus overlay-based env loading that leaves process-global environment unchanged |
 | `src/logging.rs` + `logging/{aurora,formatter}.rs` | Bounded nonblocking rotating log subscriber + human/Aurora output |
 | `src/token_limit.rs` | Token budget enforcement for MCP response payloads |
@@ -236,7 +236,7 @@ every inner call, and destructive inner calls use the same fail-closed elicitati
 | `AuthPolicy::LoopbackDev` | `no_auth=true` or host is loopback (`localhost`, `127.*`, `::1`) via `McpConfig::is_loopback()` | No auth middleware; scope checks bypassed |
 | `AuthPolicy::TrustedGatewayUnscoped` | `YARR_NOAUTH=true` on non-loopback behind an authz-enforcing gateway | No auth middleware; scope checks bypassed |
 | `AuthPolicy::Mounted { auth_state: None }` | Default non-loopback | Static bearer token required |
-| `AuthPolicy::Mounted { auth_state: Some(_) }` | `auth_mode = "oauth"` | Full Google OAuth + short-lived RS256 JWT issuance; `/token` is rate-limited while the time-bounded Ed25519 migration is open |
+| `AuthPolicy::Mounted { auth_state: Some(_) }` | `auth_mode = "oauth"` | Full Google OAuth + short-lived RS256 JWT issuance; `labby-auth` limits sign-in requests per address |
 
 Auth is selected in `build_auth_policy()` in `main.rs`. Scopes are `yarr:read` and `yarr:write` (write satisfies read). `help` requires no scope; `service_status` and `snippet_list` need `yarr:read`; `api_get/post/put/delete`, `codemode`, `op`, and `snippet_save/run/delete` need `yarr:write`. Unknown actions get `DENY_SCOPE`.
 

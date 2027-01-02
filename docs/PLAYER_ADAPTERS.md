@@ -1,25 +1,25 @@
 ---
-title: "Portable media-player adapters"
+title: "Players"
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
-# Portable media-player adapters
+# Players
 
-The portable layer adds normalized, service-scoped actions without replacing native Plex, Jellyfin, Audiobookshelf or Silo operations. IDs remain provider-native and must never be reused across services. The common progress unit is seconds. Missing progress is `null`, never a guessed zero. These are stored playback records, not active remote playback control.
+Plex, Jellyfin, Audiobookshelf and Silo all work in their own way. These 6 actions work the same in
+each of them, so one script can use any player:
 
-| Action | Required parameters (in addition to service) | Optional | Scope |
+| Action | Command | What it does | What it needs |
 |---|---|---|---|
-| `player_capabilities` | none | none | read |
-| `player_libraries` | none | none | read |
-| `player_search` | library_id, query | limit (1–100) | read |
-| `player_item` | id | — | read |
-| `player_progress` | id | episode_id (Audiobookshelf only) | read |
-| `player_set_progress` | id, position_seconds, duration_seconds | episode_id (Audiobookshelf only) | write |
+| `player_capabilities` | `player-capabilities` | Says which of these actions the player has | |
+| `player_libraries` | `player-libraries` | Lists the libraries | |
+| `player_search` | `player-search` | Searches one library | `library_id` and `query`. `limit` is 1 to 100 |
+| `player_item` | `player-item` | Shows one film, book or series | `id` |
+| `player_progress` | `player-progress` | Shows how far you are | `id`. For a podcast also `episode_id` |
+| `player_set_progress` | `player-set-progress` | Sets how far you are | `id`, `position_seconds` and `duration_seconds`. For a podcast also `episode_id` |
 
-`player_set_progress` is available only on Jellyfin and Audiobookshelf. Jellyfin resolves the authenticated user from its current-user API, verifies the actual item duration and calls the user's data endpoint. Audiobookshelf uses its scoped progress endpoint. Plex and Silo do not advertise writes: an active playback-session timeline is not a generic stored-progress update. Jellyfin requires a user token for the portable actions, not merely an administrative API key. Silo uses the compatibility listener's token-bound Jellyfin-shaped read operations.
-
-Examples:
+The last one needs the permission `yarr:write` and only works with Jellyfin and Audiobookshelf. The
+others need `yarr:read`.
 
 ```sh
 yarr plex player-capabilities
@@ -28,8 +28,36 @@ yarr abs player-search --library-id LIBRARY_ID --query "title"
 yarr plex player-progress --id 123
 ```
 
-Code Mode uses the same names, e.g. `await plex.player_libraries({})`; search/describe and flat MCP discovery advertise only supported provider/action pairs. Native generated operations and native Audiobookshelf actions remain available.
+In a script: `await plex.player_libraries({})`.
 
-Libraries normalize to `id`, `title`, `type`. Search/details normalize to `id`, `title`, `type`, `description`, `year`, `duration_seconds`. Progress normalizes to `position_seconds`, `duration_seconds`, `finished`, with unavailable fields represented as null. No media stream URLs or credentials are returned.
+## Good to know
 
-Upstream evidence: Plex vendored spec `GET /library/sections/all`, `GET /hubs/search`, `GET /library/metadata/{ids}`; Jellyfin vendored OpenAPI `/Users/Me`, `/UserViews`, `/Items`, `/Items/{itemId}`, `/UserItems/{itemId}/UserData`; [Audiobookshelf API docs](https://api.audiobookshelf.org/); Silo compatibility listener `internal/jellycompat` source at d875cae7d631f32685bc21f40a49b5aa3313de6e.
+- **Times are in seconds.** When a player doesn't know something, you get `null`, not 0.
+- **Each player has its own numbers.** An `id` from Plex means nothing to Jellyfin.
+- **Progress is what the player saved.** These actions don't start, pause or steer what is playing
+  now.
+- **Jellyfin needs the token of a user** in `YARR_JELLYFIN_TOKEN`. With an admin's API key it
+  doesn't know whose progress you mean.
+- **You only see and change your own progress,** of the user the token belongs to.
+- **No links to the media.** The answers never have the address of a stream, or a key.
+
+## What you get back
+
+| Action | Fields |
+|---|---|
+| Libraries | `id`, `title`, `type` |
+| Search, and one item | `id`, `title`, `type`, `description`, `year`, `duration_seconds` |
+| Progress | `position_seconds`, `duration_seconds`, `finished` |
+
+Each player also keeps all its own actions. See [the full list](TOOLS_ACTIONS_ENDPOINTS.md).
+
+## Where this comes from
+
+For people who work on the code. These are the addresses that the actions use:
+
+- Plex: `GET /library/sections/all`, `GET /hubs/search` and `GET /library/metadata/{ids}`, from the
+  description in `specs/`.
+- Jellyfin: `/Users/Me`, `/UserViews`, `/Items`, `/Items/{itemId}` and
+  `/UserItems/{itemId}/UserData`, from the description in `specs/`.
+- Audiobookshelf: [its API docs](https://api.audiobookshelf.org/).
+- Silo: `internal/jellycompat` in its code, at commit `d875cae7d631f32685bc21f40a49b5aa3313de6e`.

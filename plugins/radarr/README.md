@@ -1,27 +1,38 @@
-# Radarr (skills-only plugin)
+# Radarr plugin
 
-Search, add, and monitor movies (and collections) in Radarr via its REST API. Check the download queue, quality profiles, and root folders. Skills-only, no MCP server required.
+Ask your AI app to look for movies in Radarr, and add and remove them, one by one or a whole
+collection.
 
-This is a **skills-only** plugin (no MCP server). The skill drives the Radarr REST API
-directly with `curl`. Install it on its own if all you want is Radarr — no
-yarr MCP server required. (For the full media fleet behind one MCP tool, with
-these skills bundled as an offline fallback, install the `yarr` plugin instead.)
+It talks to Radarr by itself and doesn't need Yarr. If you have several media apps, [the `yarr`
+plugin](../yarr/README.md) does them all.
 
-## Configure
+## Set it up
 
-Set these in the plugin settings (`userConfig`), then run `scripts/setup.sh`
-to write them to `~/.config/lab-radarr/config.json`, which the skill scripts load
-automatically — do not hand-edit or commit credentials.
+In Claude Code:
 
-| Setting | Sensitive | Description |
-|---|---|---|
-| `radarr_url` | no | Radarr URL |
-| `radarr_api_key` | yes | Radarr API key |
-| `radarr_default_quality_profile` | no | Radarr default quality profile |
+```text
+/plugin marketplace add dinglebear-ai/yarr
+/plugin install radarr@yarr
+```
 
-## What's inside
+Claude Code then asks for:
 
-- `skills/radarr/` — the Radarr skill (SKILL.md + helper scripts + references)
-- `scripts/setup.sh` — bridges plugin settings to the skill config file (run it
-  yourself; normally the SessionStart/ConfigChange hook does it)
-- `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `gemini-extension.json` — per-platform manifests
+| Setting | What to enter |
+|---|---|
+| `radarr_url` | Radarr's address, such as `http://localhost:7878` |
+| `radarr_api_key` | Its API key. Kept secret |
+| `radarr_default_quality_profile` | The number of the quality profile for new movies. `config` lists them |
+
+It needs `curl`, `jq`, Node.js and `bash` 4.2 or newer. macOS comes with an older `bash`: see [On a
+Mac](../../docs/PLUGINS.md#on-a-mac).
+
+At the start of a session, the plugin writes these to `~/.config/lab-radarr/config.json`, which only
+you can read. The skill reads that file. Change the settings in Claude Code, not in the file,
+because it is written again.
+
+[The plugin guide](../../docs/PLUGINS.md#codex-and-gemini) covers Codex and Gemini.
+
+## Use it
+
+Ask in your own words. [The skill's README](skills/radarr/README.md) lists what it can do, and where
+to find Radarr's API key.

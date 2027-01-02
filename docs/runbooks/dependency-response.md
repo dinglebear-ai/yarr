@@ -1,39 +1,31 @@
 ---
-title: "Dependency advisory response"
+title: "A library with a security problem"
 created: 2026-07-16
-updated: 2026-10-01
+updated: 2027-01-02
 ---
 
-# Dependency advisory response
+# A library with a security problem
 
-Owner: `@jmagar`
+Use this page when the check "Cargo Deny" or the weekly check fails. That means that a library Yarr
+uses has a known security problem, or a license that isn't allowed.
 
-## Advisory exceptions
-
-`deny.toml` enforces every advisory with an empty ignore list. The locked
-`lab-auth` dependency uses the aws-lc JWT backend and no longer includes the
-RustCrypto `rsa` crate, so its former timing-advisory exception is removed.
-`scripts/check-security-exceptions.sh` accepts an empty ignore list; any future
-exception must still declare a reviewed deadline and fails closed at expiry.
-
-## Trigger
-
-The weekly Scheduled workflow or required `Cargo Deny` check fails.
-
-## Reproduce
+## See what it is
 
 ```bash
 cargo deny --all-features check advisories
 cargo deny --all-features check
+cargo tree -i <library>      # what brings it in
 ```
 
-Record the advisory ID, affected dependency path (`cargo tree -i <crate>`),
-available patched version, and whether the vulnerable code is reachable.
+Find out whether a repaired version exists, and whether Yarr uses the part with the problem.
 
-## Response
+## Repair it
 
-- Prefer an upstream patched version and keep `Cargo.lock` changes scoped.
-- A temporary deny exception requires an owner, reachability rationale, expiry,
-  and follow-up issue; never suppress an advisory only to make CI green.
-- Run the complete CI/MSRV/package checks before merge.
-- Required main rules prevent merging while the advisory gate is red.
+- Move to the repaired version, and keep the change in `Cargo.lock` small.
+- If there is none yet, you can allow the problem for a while in `deny.toml`. Say who looks after it,
+  why it can't hurt Yarr and until when, as `# Reviewed exception deadline: 2027-03-01`, and open
+  an issue. `scripts/check-security-exceptions.sh` fails once that date has passed. Right now `deny.toml` has
+  no exceptions.
+- Never allow a problem just to get the check green.
+
+Nothing can be merged into `main` while this check is red.

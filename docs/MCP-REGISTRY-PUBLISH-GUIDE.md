@@ -1,90 +1,35 @@
 ---
-title: "MCP Registry publishing"
+title: "MCP registry"
 created: 2026-05-22
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
-# MCP Registry publishing
+# MCP registry
 
-`server.json` is the authoritative MCP Registry manifest. Yarr is published as
-`ai.dinglebear/yarr`, proved through the `dinglebear.ai` DNS domain, and its
-runtime package is the npm stdio launcher `yarr-mcp`.
+The [MCP registry](https://modelcontextprotocol.io/registry/quickstart) is a public list of MCP
+servers. Yarr is in it as `ai.dinglebear/yarr`. The entry comes from `server.json` in the main
+folder of this repo, and points to the npm package `@dinglebear/yarr`.
 
-## Manifest contract
+## It happens by itself
 
-Before publishing, verify these coupled values:
+When a release is published, `mcp-registry.yml` sends `server.json` to the registry. It proves that
+we own `dinglebear.ai` with a key that belongs to a DNS record of that domain. Don't change the
+version in `server.json` by hand: release-please does that.
 
-| Field | Required value |
-|---|---|
-| `name` | `ai.dinglebear/yarr` |
-| `version` | Same version as Cargo and npm |
-| `packages[0].registryType` | `npm` |
-| `packages[0].identifier` | `yarr-mcp` |
-| `packages[0].version` | Same release version |
-| `packages[0].transport.type` | `stdio` |
-| `_meta...namespace` | `ai.dinglebear` |
-| `_meta...dnsDomain` | `dinglebear.ai` |
-
-The package argument must launch `mcp`, and the distribution metadata must name
-the exact `@dinglebear/yarr@<version>` release. `cargo xtask tool-docs --check`, repo
-contract tests, and release version checks guard related generated/coupled files.
-
-## Install the publisher deliberately
-
-Download a specific `mcp-publisher` release for the runner architecture from
-the [official registry releases](https://github.com/modelcontextprotocol/registry/releases).
-Verify its published checksum before installing it. Do not automate a mutable
-`releases/latest` download in a release workflow.
-
-## Authenticate the namespace
-
-The repository secret `MCP_PRIVATE_KEY` must correspond to the registry DNS
-proof for `dinglebear.ai`:
+If only this step failed, run it again with the tag of the release. Don't use `main` as `ref` here,
+because it may have moved on:
 
 ```bash
-./mcp-publisher login dns \
-  --domain dinglebear.ai \
-  --private-key "$MCP_PRIVATE_KEY"
+gh workflow run mcp-registry.yml --repo dinglebear-ai/yarr --ref main \
+  -f ref=vX.Y.Z -f expected-version=vX.Y.Z
 ```
 
-Never print the private key or persist it in the repository/workflow artifacts.
-GitHub OAuth authenticates a `github.com/...` namespace and therefore is not a
-substitute for the `ai.dinglebear` DNS namespace.
+Then check that the GitHub release, the npm package and the registry show the same version.
 
-## Publish
+## Change the entry
 
-Publish only after the exact npm version in `server.json` is publicly
-installable:
-
-```bash
-version="$(jq -r '.version' server.json)"
-test "$(jq -r '.packages[0].version' server.json)" = "$version"
-test "$(npm view "@dinglebear/yarr@${version}" version)" = "$version"
-./mcp-publisher publish
-```
-
-Record the publisher version, manifest version, registry response, and workflow
-or operator identity in the release evidence.
-
-## Automation status
-
-The current release workflow verifies and publishes GitHub assets and npm, but
-does not invoke `mcp-publisher`. Registry publication is therefore a separate
-explicit release operation. Do not claim registry publication from a green
-Docker or GitHub release job alone.
-
-If registry publishing is added to CI, pin the publisher artifact/checksum,
-authenticate with `MCP_PRIVATE_KEY`, verify npm first, and run it before the
-draft GitHub release becomes public. A registry failure must leave the GitHub
-release in draft and follow `docs/runbooks/partial-release.md`.
-
-## Troubleshooting
-
-- **Name not in namespace:** confirm the login used `dinglebear.ai` and that
-  DNS proof maps to `ai.dinglebear`.
-- **Invalid schema:** compare `server.json` with the `$schema` URL declared in
-  the file and run the repository contract checks.
-- **Package unavailable:** verify the exact npm version, not merely the `latest`
-  tag, and retry only after registry propagation.
-- **Version mismatch:** update versions through the release-please coupling;
-  do not hand-edit only `server.json`.
+- `description` must be the same text as in `Cargo.toml`, in the npm package and in the first
+  paragraph of the README.
+- `packages` names the npm package and the settings people need. Mark secrets with
+  `"isSecret": true`.
+- The npm package must have `"mcpName": "ai.dinglebear/yarr"`, or the registry refuses it.

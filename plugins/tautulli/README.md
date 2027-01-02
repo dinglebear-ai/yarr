@@ -1,26 +1,37 @@
-# Tautulli (skills-only plugin)
+# Tautulli plugin
 
-Read Plex viewing activity, watch history, home stats, and users from Tautulli via its API. Skills-only, no MCP server required.
+Ask your AI app to see who watches what on Plex, what is popular, and when people watch. It only
+reads.
 
-This is a **skills-only** plugin (no MCP server). The skill drives the Tautulli REST API
-directly with `curl`. Install it on its own if all you want is Tautulli — no
-yarr MCP server required. (For the full media fleet behind one MCP tool, with
-these skills bundled as an offline fallback, install the `yarr` plugin instead.)
+It talks to Tautulli by itself and doesn't need Yarr. If you have several media apps, [the `yarr`
+plugin](../yarr/README.md) does them all.
 
-## Configure
+## Set it up
 
-Set these in the plugin settings (`userConfig`), then run `scripts/setup.sh`
-to write them to `~/.config/lab-tautulli/config.json`, which the skill scripts load
-automatically — do not hand-edit or commit credentials.
+In Claude Code:
 
-| Setting | Sensitive | Description |
-|---|---|---|
-| `tautulli_url` | no | Tautulli URL |
-| `tautulli_api_key` | yes | Tautulli API key |
+```text
+/plugin marketplace add dinglebear-ai/yarr
+/plugin install tautulli@yarr
+```
 
-## What's inside
+Claude Code then asks for:
 
-- `skills/tautulli/` — the Tautulli skill (SKILL.md + helper scripts + references)
-- `scripts/setup.sh` — bridges plugin settings to the skill config file (run it
-  yourself; normally the SessionStart/ConfigChange hook does it)
-- `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `gemini-extension.json` — per-platform manifests
+| Setting | What to enter |
+|---|---|
+| `tautulli_url` | Tautulli's address, such as `http://localhost:8181` |
+| `tautulli_api_key` | Its API key. Kept secret |
+
+It needs `curl`, `jq`, Node.js and `bash` 4.2 or newer. macOS comes with an older `bash`: see [On a
+Mac](../../docs/PLUGINS.md#on-a-mac).
+
+At the start of a session, the plugin writes these to `~/.config/lab-tautulli/config.json`, which
+only you can read. The skill reads that file. Change the settings in Claude Code, not in the file,
+because it is written again.
+
+[The plugin guide](../../docs/PLUGINS.md#codex-and-gemini) covers Codex and Gemini.
+
+## Use it
+
+Ask in your own words. [The skill's README](skills/tautulli/README.md) lists what it can do, and
+where to find Tautulli's API key.

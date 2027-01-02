@@ -1,124 +1,42 @@
-# Prowlarr Skill
+# Prowlarr
 
-Search across all your indexers and manage Prowlarr.
+With this skill, your AI app can search all your indexers at once, and check, turn on, turn off or
+remove them.
 
-## What It Does
+## Set it up
 
-- **Search releases** across all indexers (torrents + usenet)
-- **Filter by type** (torrents-only, usenet-only) or category (Movies, TV, etc.)
-- **TV/Movie search** by TVDB, IMDB, or TMDB ID
-- **Manage indexers** — enable, disable, test, view stats
-- **Sync to apps** — push indexer changes to Sonarr/Radarr
+1. Copy the API key from **Settings > General > Security** in Prowlarr.
+2. Enter it in the settings of the plugin, with the address of Prowlarr. The plugin writes both to
+   `~/.config/lab-prowlarr/config.json`.
+3. Start a new session and ask a question, or try it in a terminal, in the folder of this skill:
 
-## Setup
+   ```bash
+   ./scripts/prowlarr-api.sh indexers
+   ```
 
-### 1. Get Your API Key
+## What it can do
 
-1. Open Prowlarr web UI
-2. Go to **Settings → General → Security**
-3. Copy your **API Key**
+Your AI app runs these for you. Each goes after `./scripts/prowlarr-api.sh`.
 
-### 2. Configure Credentials
+| Command | What it does |
+|---|---|
+| `search <words> [--torrents\|--usenet] [--category N] [--limit N]` | Searches all indexers |
+| `tv-search --tvdb N [--season N] [--episode N]` | Searches for a TV show |
+| `movie-search --imdb tt0111161` | Searches for a movie, by IMDb number or with `--tmdb` |
+| `indexers [--verbose]` | Lists your indexers |
+| `stats` | Shows how each indexer does |
+| `test <number>`, `test-all` | Tests one indexer, or all |
+| `enable <number>`, `disable <number>` | Turns an indexer on or off |
+| `delete <number>` | Removes an indexer |
+| `apps`, `sync` | Lists the apps that Prowlarr fills, and sends them your indexers |
+| `status`, `health` | Says how Prowlarr is doing |
 
-Set these values in the plugin settings. The plugin setup script writes `~/.config/lab-prowlarr/config.json` for the helper script; do not commit or manually document real credentials:
+An indexer is a site that Prowlarr searches. Category 2000 is movies, and 5000 is TV.
 
-```bash
-PROWLARR_URL="http://localhost:9696"
-PROWLARR_API_KEY="<your_api_key>"
-```
+## When something is wrong
 
-Use your Prowlarr URL and API key from the Web UI.
-
-### 3. Test It
-
-```bash
-./skills/prowlarr/scripts/prowlarr-api.sh status
-```
-
-## Usage Examples
-
-### Search for releases
-
-```bash
-# Basic search
-prowlarr-api.sh search "ubuntu 24.04"
-
-# Torrents only
-prowlarr-api.sh search "inception" --torrents
-
-# Usenet only  
-prowlarr-api.sh search "inception" --usenet
-
-# Movies category (2000)
-prowlarr-api.sh search "inception" --category 2000
-```
-
-### TV/Movie search by ID
-
-```bash
-# Search by TVDB ID
-prowlarr-api.sh tv-search --tvdb 71663 --season 1 --episode 1
-
-# Search by IMDB ID
-prowlarr-api.sh movie-search --imdb tt0111161
-```
-
-### Indexer management
-
-```bash
-# List all indexers
-prowlarr-api.sh indexers
-
-# Check indexer stats
-prowlarr-api.sh stats
-
-# Test all indexers
-prowlarr-api.sh test-all
-
-# Sync to Sonarr/Radarr
-prowlarr-api.sh sync
-```
-
-## Categories
-
-| ID | Category |
-|----|----------|
-| 2000 | Movies |
-| 5000 | TV |
-| 3000 | Audio |
-| 7000 | Books |
-| 1000 | Console |
-| 4000 | PC |
-
-## Environment Variables
-
-The skill loads credentials from the generated `~/.config/lab-prowlarr/config.json`. You can also override them temporarily:
-
-```bash
-PROWLARR_URL="https://prowlarr.example.com" \
-PROWLARR_API_KEY="your-api-key" \
-./skills/prowlarr/scripts/prowlarr-api.sh status
-```
-
-## API Reference
-
-Detailed API documentation is available in the `references/` directory:
-
-- **[API Endpoints](./references/api-endpoints.md)** - Complete endpoint reference
-- **[Quick Reference](./references/quick-reference.md)** - Common operations with copy-paste ready examples
-- **[Troubleshooting](./references/troubleshooting.md)** - Authentication, connection, and common error solutions
-
-## Troubleshooting
-
-**"Missing URL or API key"**
-→ Check the plugin settings and restart the session so the hook regenerates `~/.config/lab-prowlarr/config.json` with `PROWLARR_URL` and `PROWLARR_API_KEY`
-
-**Connection refused**
-→ Verify your Prowlarr URL is correct and accessible
-
-**401 Unauthorized**
-→ Your API key is invalid — regenerate it in Prowlarr settings
-
-## License
-
-MIT
+| What you see | What to do |
+|---|---|
+| `plugin config not found` or `set it in the plugin settings` | Enter the settings, and start a new session |
+| It can't connect | Open the address in a browser. In a container, `localhost` is the container itself |
+| `401` or `403` | The API key isn't right. Copy it again |
