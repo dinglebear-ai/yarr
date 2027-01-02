@@ -1,12 +1,9 @@
 name: Dependabot Auto-merge
 
 on:
-  # Dependabot pull_request runs cannot read repository Actions secrets. This
-  # target workflow never checks out or executes PR code; it only reads pinned
-  # metadata and invokes the GitHub API to enable native auto-merge.
+  # Not pull_request_target: GitHub has blocked it by default in public
+  # repositories since December 2026, so this workflow could no longer start.
   pull_request:
-    branches: [main]
-  pull_request_target:
     branches: [main]
 
 permissions:
@@ -27,7 +24,8 @@ jobs:
     with:
       runner-labels-json: '"ubuntu-24.04"'
       approve: false
-      require-merge-token: true
     secrets:
-      # An app token or PAT: its merge commit starts the workflows on main.
+      # Dependabot runs only see Dependabot secrets. Add this one there (an app
+      # token or PAT) so that the merge commit starts the workflows on main.
+      # Without it the run's own token merges, and they don't start.
       MERGE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
