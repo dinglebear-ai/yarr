@@ -66,9 +66,9 @@ jobs:
         bash scripts/check-version-sync.sh
         # A kept CARGO_HOME can hold a stale checkout of the labby dependency.
         rm -rf "${CARGO_HOME:-$HOME/.cargo}"/git/checkouts/*labby* "${CARGO_HOME:-$HOME/.cargo}"/git/db/*labby*
-      check-command: RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --document-private-items
+      check-command: CARGO_NET_GIT_FETCH_WITH_CLI=true RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --document-private-items
       clippy-command: cargo clippy --all-targets -- -D warnings
-      test-command: CARGO_NET_GIT_FETCH_WITH_CLI=true cargo nextest run --profile ci
+      test-command: cargo nextest run --profile ci
       timeout-minutes: 60
 
   npm:
