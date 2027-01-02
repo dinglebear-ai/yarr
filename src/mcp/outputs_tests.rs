@@ -83,3 +83,20 @@ fn torrent_queue_accepts_raw_v5_states() {
     ));
     assert!(!v.is_valid(&json!({"result":[{"state":42}]})));
 }
+
+#[test]
+fn trace_termination_requires_untagged_boolean_outcome() {
+    let v = jsonschema::validator_for(&action_schema(
+        ServiceKind::Tracearr,
+        "trace_terminate_stream",
+    ))
+    .unwrap();
+    assert!(
+        v.is_valid(&json!({"result":{"success":true,"terminationLogId":"log-1","message":"sent"}}))
+    );
+    assert!(v.is_valid(
+        &json!({"result":{"success":false,"terminationLogId":"log-2","error":"unreachable"}})
+    ));
+    assert!(!v.is_valid(&json!({"result":{"Success":{"success":true}}})));
+    assert!(!v.is_valid(&json!({"result":{"success":"yes"}})));
+}

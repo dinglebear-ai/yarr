@@ -178,7 +178,23 @@ pub(super) fn action_schema(kind: ServiceKind, action: &str) -> Value {
         "trace_users" => model_schema::<tracearr::UsersResponse>(),
         "trace_violations" => model_schema::<tracearr::ViolationsResponse>(),
         "trace_history" => model_schema::<tracearr::HistoryResponse>(),
-        "trace_terminate_stream" => model_schema::<tracearr::TerminateStreamOutcome>(),
+        "trace_terminate_stream" => {
+            // Tracearr returns the raw object, discriminated by success, not
+            // the externally tagged Rust enum used for internal decoding.
+            let arm = |mut schema: Value, success: bool| {
+                schema
+                    .as_object_mut()
+                    .expect("model schema is an object")
+                    .remove("$schema");
+                schema["properties"]["success"] = json!({"const":success});
+                schema["required"] = json!(["success"]);
+                schema
+            };
+            json!({"oneOf":[
+                arm(model_schema::<tracearr::TerminateStreamResponse>(),true),
+                arm(model_schema::<tracearr::TerminateStreamErrorResponse>(),false)
+            ]})
+        }
         "subtitles_status" => model_schema::<bazarr::SystemStatus>(),
         "subtitles_movies" => model_schema::<bazarr::MoviesGetResponse>(),
         "subtitles_wanted_episodes" => model_schema::<bazarr::WantedEpisodesResponse>(),

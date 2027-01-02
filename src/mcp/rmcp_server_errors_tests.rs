@@ -245,7 +245,7 @@ fn typed_response_budgets_both_copies() {
     for payload in [
         "a".repeat(30_000),
         "\\\"".repeat(8_000),
-        "界".repeat(20_000),
+        "\u{754c}".repeat(20_000),
     ] {
         let result = tool_result_from_json(json!({"message": payload})).unwrap();
         assert!(
