@@ -35,7 +35,7 @@ Start a new session, and ask "Which media apps can you reach?"
 
 | File | What it does |
 |---|---|
-| `.mcp.json`, `mcp.json`, `gemini-extension.json` | Start Yarr with `npx -y @dinglebear/yarr@3.1.2 mcp`, in Claude Code, Codex and Gemini |
+| `.mcp.json`, `mcp.json`, `gemini-extension.json` | Start Yarr with `npx -y @dinglebear/yarr@3.2.0 mcp`, in Claude Code, Codex and Gemini |
 | `skills/yarr/` | Teaches your AI app to use Yarr |
 | `skills/sonarr/` and 10 more | Talk to one app without Yarr, for when Yarr doesn't start |
 | `hooks/`, `scripts/plugin-setup.sh` | Write your settings to `~/.config/lab-<app>/config.json`, where those 11 skills read them. Only you can read these files |
@@ -53,7 +53,7 @@ Without `yarr` the watcher stops with an error. That doesn't matter: the rest of
 
 | What you see | What to do |
 |---|---|
-| Yarr doesn't start | Run `npx -y @dinglebear/yarr@3.1.2 --version` in a terminal. It shows what is wrong |
+| Yarr doesn't start | Run `npx -y @dinglebear/yarr@3.2.0 --version` in a terminal. It shows what is wrong |
 | `YARR_PLEX_URL is required for service plex` | `yarr_services` names Plex, but its address is empty. Fill it in, or take the name out |
 | An app doesn't answer | See [A media app doesn't answer](../../docs/runbooks/upstream-failures.md) |
 | You see every tool twice | You also added Yarr by hand. Remove one of the two |

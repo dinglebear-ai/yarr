@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0](https://github.com/dinglebear-ai/yarr/compare/v3.1.2...v3.2.0) (2027-01-02)
+
+
+### Added
+
+* add a logo, tool icons and store pictures ([#168](https://github.com/dinglebear-ai/yarr/issues/168)) ([f2799f6](https://github.com/dinglebear-ai/yarr/commit/f2799f6ca56256870df6f026ac1b11a2290c2ea7))
+* **mcp:** expose typed atomic tools and structured results by default ([#169](https://github.com/dinglebear-ai/yarr/issues/169)) ([20a6923](https://github.com/dinglebear-ai/yarr/commit/20a692329e7f56c7cc71ea945dbc758cdbf154db))
+
+
+### Fixed
+
+* let the Docker files start, and keep your settings in setup repair ([#173](https://github.com/dinglebear-ai/yarr/issues/173)) ([5d440f2](https://github.com/dinglebear-ai/yarr/commit/5d440f2a6d8b3a910586851124c4b5c27ac17059))
+
 ## [Unreleased]
 
 ### Fixed

@@ -4220,7 +4220,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "3.1.2"
+version = "3.2.0"
 dependencies = [
  "anyhow",
  "jsonschema",
@@ -4236,7 +4236,7 @@ dependencies = [
 
 [[package]]
 name = "yarr"
-version = "3.1.2"
+version = "3.2.0"
 dependencies = [
  "anyhow",
  "axum",

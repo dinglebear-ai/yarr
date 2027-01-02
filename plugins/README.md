@@ -17,7 +17,7 @@ In Claude Code:
 For a small one, use its name, such as `/plugin install sonarr@yarr`.
 
 The `yarr` plugin starts Yarr itself, through npm, with the version that fits the plugin:
-`@dinglebear/yarr@3.1.2`. The small ones don't use Yarr. They have a skill, which tells your AI app
+`@dinglebear/yarr@3.2.0`. The small ones don't use Yarr. They have a skill, which tells your AI app
 how to talk to the app, and scripts that do it. `yarr` has those skills too, for when Yarr itself
 doesn't start.
 
