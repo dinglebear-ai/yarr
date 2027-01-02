@@ -63,7 +63,7 @@ comments may accompany pins, but mutable action tags are not accepted.
 | Rust | Version agreement, `cargo fmt`, rustdoc, clippy with warnings denied, and `cargo nextest` with the CI profile |
 | Actionlint | Workflow syntax and embedded shell |
 | NPM Package | Launcher tests, distribution contract, and dry-run pack |
-| TOML Format | `taplo check` |
+| TOML Format | `taplo check` and `taplo fmt --check` |
 | Repo Contracts | Patterns, test siblings, plugin layout, schema docs, doc links, smoke tests, blob/coupling/ASCII |
 | Cargo Deny | Advisories, licenses, bans, and sources |
 | Secret Scan | Gitleaks over the relevant commit range |

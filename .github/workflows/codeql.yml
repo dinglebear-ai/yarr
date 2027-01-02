@@ -28,7 +28,7 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    uses: dinglebear-ai/workflows/.github/workflows/codeql.yml@c6897f6b5922d37dbb608919ecdf000f53653f64
+    uses: dinglebear-ai/workflows/.github/workflows/codeql.yml@cd5c953cfa38f54916f808ab28d8c79f9a5c3802
     with:
       language: ${{ matrix.language }}
       runner-labels-json: '"ubuntu-24.04"'

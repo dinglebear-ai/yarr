@@ -1254,7 +1254,7 @@ check-toml:
     taplo check
 ```
 
-CI runs `taplo check` on all PRs. Install: `cargo install taplo-cli` or `mise use taplo`.
+CI runs `taplo check` and `taplo fmt --check` on all PRs. Install: `cargo install taplo-cli` or `mise use taplo`.
 
 ---
 
