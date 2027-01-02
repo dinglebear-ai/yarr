@@ -139,8 +139,8 @@ refresh_token_ttl_secs = 2592000
 auth_code_ttl_secs = 300
 
 # Rate limit: max new client registrations per minute per IP.
-# 10 is reasonable for a private server. Reduce to 1-3 for strict control.
-register_rpm = 10
+# 20 is reasonable for a private server. Reduce to 1-3 for strict control.
+register_rpm = 20
 
 # Rate limit: max authorization attempts per minute per IP.
 # 60 allows normal OAuth flows. Reduce if you see abuse.

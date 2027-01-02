@@ -96,7 +96,8 @@ steps.
 | `YARR_MCP_AUTH_ACCESS_TOKEN_TTL_SECS` | `3600` | How long a sign-in works before the app renews it |
 | `YARR_MCP_AUTH_REFRESH_TOKEN_TTL_SECS` | `2592000` | How long an app can renew it: 30 days |
 | `YARR_MCP_AUTH_CODE_TTL_SECS` | `300` | How long you have to finish signing in |
-| `YARR_MCP_AUTH_REGISTER_RPM`, `YARR_MCP_AUTH_AUTHORIZE_RPM` | none | Do nothing in this version. One address can register 20 apps and start 60 sign-ins in a minute |
+| `YARR_MCP_AUTH_REGISTER_RPM` | `20` | How many apps one address may register in a minute |
+| `YARR_MCP_AUTH_AUTHORIZE_RPM` | `60` | How many sign-ins one address may start in a minute |
 | `YARR_MCP_AUTH_ALLOWED_CLIENT_REDIRECT_URIS` | empty | Extra return addresses for apps |
 
 To turn the password off while sign-in is on, set `disable_static_token_with_oauth = true` under

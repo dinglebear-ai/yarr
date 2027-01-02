@@ -207,20 +207,7 @@ async fn build_auth_policy(config: &Config) -> Result<AuthPolicy> {
         AuthPolicyKind::MountedOAuth => {
             let instance_lock =
                 acquire_oauth_instance_lock(std::path::Path::new(&config.mcp.auth.sqlite_path))?;
-            let auth_cfg = lab_auth::config::AuthConfigBuilder::new()
-                .env_prefix("YARR_MCP")
-                .session_cookie_name("yarr_mcp_session")
-                .scopes_supported(vec![READ_SCOPE.into(), WRITE_SCOPE.into()])
-                .default_scope("yarr:read")
-                .static_token_scopes(config.mcp.static_token_scopes.clone())
-                .disable_static_token_with_oauth(config.mcp.auth.disable_static_token_with_oauth)
-                .resource_path("/mcp")
-                .enable_dynamic_registration(true)
-                .build_from_sources(auth_config_sources(
-                    config,
-                    &resolve_token_encryption_key(&config.mcp.auth)?,
-                ))
-                .map_err(|e| anyhow::anyhow!("OAuth config error: {e}"))?;
+            let auth_cfg = oauth_config(config, &resolve_token_encryption_key(&config.mcp.auth)?)?;
             let auth_state = lab_auth::state::AuthState::new(auth_cfg)
                 .await
                 .map_err(|e| anyhow::anyhow!("OAuth state init error: {e}"))?;
@@ -233,6 +220,23 @@ async fn build_auth_policy(config: &Config) -> Result<AuthPolicy> {
             })
         }
     }
+}
+
+fn oauth_config(
+    config: &Config,
+    token_encryption_key: &str,
+) -> Result<lab_auth::config::AuthConfig> {
+    lab_auth::config::AuthConfigBuilder::new()
+        .env_prefix("YARR_MCP")
+        .session_cookie_name("yarr_mcp_session")
+        .scopes_supported(vec![READ_SCOPE.into(), WRITE_SCOPE.into()])
+        .default_scope("yarr:read")
+        .static_token_scopes(config.mcp.static_token_scopes.clone())
+        .disable_static_token_with_oauth(config.mcp.auth.disable_static_token_with_oauth)
+        .resource_path("/mcp")
+        .enable_dynamic_registration(true)
+        .build_from_sources(auth_config_sources(config, token_encryption_key))
+        .map_err(|e| anyhow::anyhow!("OAuth config error: {e}"))
 }
 
 fn auth_config_sources(config: &Config, token_encryption_key: &str) -> Vec<(String, String)> {
@@ -258,11 +262,11 @@ fn auth_config_sources(config: &Config, token_encryption_key: &str) -> Vec<(Stri
             auth.auth_code_ttl_secs.to_string(),
         ),
         (
-            "YARR_MCP_AUTH_REGISTER_RPM".into(),
+            "YARR_MCP_AUTH_REGISTER_REQUESTS_PER_MINUTE".into(),
             auth.register_rpm.to_string(),
         ),
         (
-            "YARR_MCP_AUTH_AUTHORIZE_RPM".into(),
+            "YARR_MCP_AUTH_AUTHORIZE_REQUESTS_PER_MINUTE".into(),
             auth.authorize_rpm.to_string(),
         ),
     ];
@@ -330,3 +334,7 @@ async fn shutdown_signal() {
     tokio::select! { _ = ctrl_c => {}, _ = terminate => {} }
     tracing::info!("Shutdown signal received");
 }
+
+#[cfg(test)]
+#[path = "main_tests.rs"]
+mod tests;

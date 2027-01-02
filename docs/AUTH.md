@@ -105,7 +105,8 @@ Good to know:
   the computer itself, not on a network share.
 - **Too many tries.** In a minute, one address can register 20 apps, start 60 sign-ins and ask for
   120 access tokens. After that it gets `429`. Behind a proxy, everyone shares the proxy's address,
-  so let the proxy limit each visitor.
+  so let the proxy limit each visitor. [Settings](CONFIG.md#sign-in-with-google) has the
+  first two numbers.
 
 Apps find the sign-in pages by themselves, at the standard addresses and also under `/mcp`:
 

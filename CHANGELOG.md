@@ -14,9 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sign-ins with Google are kept in `~/.yarr` outside Docker, not in `/data`. Files that are already in `/data` stay in use.
 - `yarr setup check` no longer asks for a password when only this computer can connect, and `yarr doctor` no longer fails because `yarr` isn't in `PATH`.
 - The Sonarr skill works with curl versions that refuse `--fail` together with `--fail-with-body`, and the skills use the newer `bash` on a Mac when there is one.
+- `YARR_MCP_AUTH_REGISTER_RPM` and `YARR_MCP_AUTH_AUTHORIZE_RPM` work. Yarr ignored them. The default for the first is now 20, which is what already counted.
 
 ### Removed
 
+- The ready-made alert for too many sign-in requests. It could never fire, because Yarr doesn't count those.
 - Retire the native Unraid plugin distribution and its packaging and release workflows. Yarr on Unraid is supported through Docker; native CLI/MCP and AI client plugins remain available.
 
 ## [3.1.2](https://github.com/dinglebear-ai/yarr/compare/v3.1.1...v3.1.2) (2027-01-01)

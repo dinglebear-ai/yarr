@@ -174,7 +174,7 @@ fn default_auth_code_ttl_secs() -> u64 {
     300
 }
 fn default_register_rpm() -> u32 {
-    10
+    20
 }
 fn default_authorize_rpm() -> u32 {
     60

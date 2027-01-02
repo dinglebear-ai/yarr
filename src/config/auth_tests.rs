@@ -20,7 +20,7 @@ fn auth_config_defaults() {
     assert_eq!(cfg.access_token_ttl_secs, 3600);
     assert_eq!(cfg.refresh_token_ttl_secs, 86400 * 30);
     assert_eq!(cfg.auth_code_ttl_secs, 300);
-    assert_eq!(cfg.register_rpm, 10);
+    assert_eq!(cfg.register_rpm, 20);
     assert_eq!(cfg.authorize_rpm, 60);
     assert!(!cfg.disable_static_token_with_oauth);
 }
