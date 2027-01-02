@@ -137,5 +137,5 @@ mod mrtr;
 #[path = "routes_tests/protocol_versions.rs"]
 mod protocol_versions;
 
-#[path = "routes_tests/atomic_tests.rs"]
+#[path = "routes_tests/atomic.rs"]
 mod atomic;

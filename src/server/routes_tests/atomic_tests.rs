@@ -1,6 +1,6 @@
 use std::sync::atomic::Ordering;
 
-use super::{authenticated_mcp_call, counting_state, json};
+use super::super::{authenticated_mcp_call, counting_state, json};
 use crate::{actions::WRITE_SCOPE, config::ToolMode};
 
 #[tokio::test]

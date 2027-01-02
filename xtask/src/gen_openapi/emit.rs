@@ -59,7 +59,7 @@ pub(super) fn emit_rust(service: &str, operations: &[OperationOut], types: &[Typ
             "    TypeDef {{ name: \"{}\", ts: \"{}\", schema: \"{}\" }},",
             esc(&output_type.name),
             esc(&output_type.ts),
-            esc(&output_type.schema)
+            esc_component_schema(&output_type.schema)
         );
     }
     let _ = writeln!(output, "];");
@@ -200,6 +200,20 @@ fn esc(value: &str) -> String {
         }
         output
     })
+}
+
+/// Keep generated Rust source ASCII without modifying the provider's actual
+/// Unicode schema descriptions. Rust decodes these escapes at runtime.
+fn esc_component_schema(value: &str) -> String {
+    let mut output = String::new();
+    for character in esc(value).chars() {
+        if character.is_ascii() {
+            output.push(character);
+        } else {
+            let _ = write!(output, "\\u{{{:x}}}", u32::from(character));
+        }
+    }
+    output
 }
 
 fn opt_str(value: &Option<String>) -> String {
