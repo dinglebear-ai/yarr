@@ -10,8 +10,9 @@ With `YARR_MCP_TOOL_MODE=codemode`, your AI app sees one tool, `yarr`. It takes 
 program, runs it and gives back what the program returns. Your app writes these programs itself, so
 you only need this page to write or check one. The code calls this Code Mode.
 
-Without that setting, your AI app gets a tool for each action and can't run scripts. The command
-line can always run them.
+With `flat`, scripts work too: call the tool of one of your apps with `"action": "codemode"` and the
+script as `code`. Without the setting, or with `atomic`, your AI app has no tool that runs scripts.
+The command line can always run them.
 
 ```js
 async () => {
