@@ -24,7 +24,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@dinglebear/yarr@3.1.2",
+        "@dinglebear/yarr@3.2.0",
         "mcp"
       ],
       "env": {

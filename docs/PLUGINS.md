@@ -82,7 +82,7 @@ Keep to this:
 
 - **No version.** Plugin files must not have a `version`. The marketplace uses the commit.
 - **Keep the hooks.** Without them, the skills have no keys.
-- **Keep `@dinglebear/yarr@3.1.2` exact.** Never write `latest`. Releases change the number
+- **Keep `@dinglebear/yarr@3.2.0` exact.** Never write `latest`. Releases change the number
   everywhere by themselves.
 - **No program inside.** The plugins don't contain Yarr itself.
 - **Two copies of each skill.** The skill of a small plugin is also in `plugins/yarr/skills/`. Change
