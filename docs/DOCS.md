@@ -30,7 +30,7 @@ and the checks required to prevent quiet drift.
 
 1. Executable code, tests, schemas, workflows, package manifests, and config parsers.
 2. Generated references produced from those sources.
-3. Maintained guides in the repository root, `docs/`, `unraid-plugin/`, `plugins/`, and `scripts/`.
+3. Maintained guides in the repository root, `docs/`, `plugins/`, and `scripts/`.
 4. Historical plans, reports, research, or session notes.
 
 A narrative document must not override a stricter executable contract. Fix the
@@ -43,7 +43,6 @@ guide or generator when the layers disagree.
 | `README.md` | Product overview, safe install path, first navigation | Maintained and mirrored into the npm package |
 | `docs/README.md` | Role-based index of stable guides and references | Maintained |
 | `docs/*.md` | Focused architecture, operations, security, and contributor guides | Maintained unless generated header says otherwise |
-| `unraid-plugin/README.md` | Complete classic Unraid operator/API/recovery/release guide | Maintained with Unraid source and tests |
 | `plugins/README.md` and `plugins/*/README.md` | Marketplace package and platform behavior | Maintained with manifests/hooks/skills |
 | `scripts/README.md` | Script inventory, invocation, and maintenance contract | Maintained whenever scripts change |
 | `docs/runbooks/` | Procedural incident, release, and rollback instructions | Maintained and evidence-oriented |
@@ -85,7 +84,6 @@ Use the narrowest durable home:
 - configuration/auth variables: `docs/CONFIG.md`, `docs/ENV.md`, `docs/AUTH.md`;
 - deployment/runtime operations: `docs/DEPLOYMENT.md`, `docs/DOCKER.md`, `docs/SYSTEMD.md`;
 - plugin packaging: `docs/PLUGINS.md` and package-local READMEs;
-- Unraid behavior: `unraid-plugin/README.md`;
 - CI and release policy: `docs/CI.md`;
 - executable script behavior: `scripts/README.md` and `docs/SCRIPTS.md`;
 - step-by-step incidents and rollback: `docs/runbooks/`;
@@ -164,7 +162,6 @@ When changing behavior, answer all applicable questions:
 - Did the first-run command, default, path, port, auth mode, or supported service change?
 - Did a release artifact, npm version, image tag, package URL, checksum, or workflow change?
 - Did an MCP action, CLI verb, schema field, endpoint, or permission change?
-- Did an Unraid settings field, GraphQL operation, updater state, persistence rule, or recovery path change?
 - Did a plugin manifest, hook, settings bridge, fallback helper, or launcher pin change?
 - Did a script or `just` recipe gain flags, dependencies, side effects, or failure modes?
 - Does the changelog describe operator-visible impact?
@@ -185,9 +182,7 @@ bash scripts/check-coupled-files.sh origin/main HEAD
 git diff --check
 ```
 
-Run `scripts/pre-release-check.sh` for release-sensitive work and
-`bash unraid-plugin/tests/run.sh` when Unraid documentation changes describe
-executable lifecycle, update, API, workflow, or package contracts.
+Run `scripts/pre-release-check.sh` for release-sensitive work.
 
 ## Agent instruction symlinks
 
