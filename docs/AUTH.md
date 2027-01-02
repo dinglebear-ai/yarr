@@ -26,7 +26,10 @@ Yarr doesn't start on a network without one of the last three.
 | `yarr:write` | Everything, also scripts and the `api_` actions |
 
 Scripts need `yarr:write`, even one that only reads. Nobody can know beforehand what a script does.
-So for people or apps that may only look, use `atomic` (the default) or `flat`.
+So for people or apps that may only look, don't use `YARR_MCP_TOOL_MODE=codemode`.
+
+All actions that come from an app's own API description need `yarr:write` too, also those that only
+look. In the list of tools they have `op` in their name, such as `sonarr__op__get_series`.
 
 `yarr:write` doesn't skip the question before something is deleted. Only
 `YARR_MCP_DISABLE_DELETE_PROMPTS=true` does, for everyone at once.
@@ -50,8 +53,8 @@ YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write
 YARR_MCP_ALLOWED_HOSTS=192.168.1.5
 ```
 
-For read-only access, omit the scopes line and use the default `atomic` mode or `flat`.
-Only `codemode` needs write permission at startup with a static token.
+For a password that may only look, leave out the third line. With `YARR_MCP_TOOL_MODE=codemode`
+Yarr then stops at once and says so, because scripts need `yarr:write`.
 
 In `YARR_MCP_ALLOWED_HOSTS`, put the name or address that other computers use to reach Yarr,
 without `http://`. With any other name they get `Host header is not allowed`.

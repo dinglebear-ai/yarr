@@ -13,7 +13,7 @@ Rust MCP and CLI server for a media automation fleet. It wraps **15 service kind
 | Service port | `40070` (`YARR_MCP_PORT`) |
 | npm launcher | `@dinglebear/yarr@<Cargo version>`, pinned — never `latest` |
 
-The MCP surface is a single `yarr` tool that runs Code Mode (the `codemode` action). The 7 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex/silo) are reached through **generated** per-service callables (from vendored OpenAPI specs); download/stats/subtitles/trace keep curated commands; every service also has `service_status` + the `api_get/post/put/delete` generic passthrough. Services are declared via `YARR_SERVICES` plus per-service env (see Environment variables).
+By default the MCP surface is one tool per operation (`atomic`, see CLI ↔ MCP action parity). With `YARR_MCP_TOOL_MODE=codemode` it is a single `yarr` tool that runs Code Mode (the `codemode` action). The 7 spec-backed services (sonarr/radarr/prowlarr/seerr/jellyfin/plex/silo) are reached through **generated** per-service callables (from vendored OpenAPI specs); download/stats/subtitles/trace keep curated commands; every service also has `service_status` + the `api_get/post/put/delete` generic passthrough. Services are declared via `YARR_SERVICES` plus per-service env (see Environment variables).
 
 Yarr explicitly owns the MCP revisions it advertises in `SUPPORTED_PROTOCOL_VERSIONS`; never replace that with `rmcp::ProtocolVersion::KNOWN_VERSIONS`, because an SDK update must not silently opt the server into a new protocol contract. For `2026-07-28`, Streamable HTTP is stateless and destructive confirmation uses SEP-2322 MRTR: direct calls and nested Code Mode return `InputRequiredResult`, bind opaque one-time `requestState` to the authenticated caller and exact destructive target occurrences, then consume it before dispatch. Code Mode first runs a side-effect-free preflight with real reads so destructive targets are known before the real script executes. Pre-`2026-07-28` peers retain legacy elicitation when the connected peer supports it; otherwise destructive calls fail closed.
 
@@ -240,7 +240,7 @@ every inner call, and destructive inner calls use the same fail-closed elicitati
 
 Auth is selected in `build_auth_policy()` in `main.rs`. Scopes are `yarr:read` and `yarr:write` (write satisfies read). `help` requires no scope; `service_status` and `snippet_list` need `yarr:read`; `api_get/post/put/delete`, `codemode`, `op`, and `snippet_save/run/delete` need `yarr:write`. Unknown actions get `DENY_SCOPE`.
 
-**Code Mode is write-only.** The single `yarr` MCP tool dispatches the `codemode` action, which requires `yarr:write` — so a read-only token cannot run Code Mode at all, even for a script that only reads. The script body is opaque and may call any op (including writes/deletes), so it cannot be scoped to read; the whole surface is gated at write. A read-scoped token is limited to `service_status`, `snippet_list`, and `help`.
+**Code Mode is write-only.** In `codemode` mode the single `yarr` MCP tool dispatches the `codemode` action, which requires `yarr:write` — so a read-only token cannot run Code Mode at all, even for a script that only reads. The script body is opaque and may call any op (including writes/deletes), so it cannot be scoped to read; the whole surface is gated at write. A read-scoped token is limited to `service_status`, `snippet_list`, and `help`.
 
 ## Environment variables
 

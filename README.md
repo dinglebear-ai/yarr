@@ -188,8 +188,8 @@ env = { YARR_SERVICES = "sonarr", YARR_SONARR_URL = "http://192.168.1.5:8989", Y
 ### Labby
 
 [Labby](https://github.com/dinglebear-ai/labby) puts all your MCP servers behind one address.
-Use the default `atomic` mode so Labby can find each operation. See
-[Tool modes](#tool-modes).
+Leave `YARR_MCP_TOOL_MODE` as it is, so that Labby can find everything Yarr can do. See
+[Choose how your AI app sees Yarr](#choose-how-your-ai-app-sees-yarr).
 
 ### Any other MCP app
 
@@ -285,19 +285,17 @@ It asks each app for its status, and says what to fix.
 
 ## What it can do
 
-By default, each operation has a named tool. Follow the `tools/list` cursors to see them all.
-For example, a Sonarr instance named `sonarr` offers `sonarr__service_status` and
-`sonarr__op__get_series`. Use the arguments in the tool's input schema without adding
-service, action or operation selectors.
+Your AI app sees one tool for each thing that Yarr can do. The name of your app comes first: an
+app called `sonarr` has `sonarr__service_status` and `sonarr__op__get_series`, for example. Each
+tool says what it needs, so you can just ask for what you want.
 
-Read `structuredContent.result` for a successful result. The tool's `outputSchema` also
-describes errors, declines and truncation. If an app sends unexpected data, look for
-`schemaMismatch: true` and `payloadJson` before retrying. Yarr still includes JSON text
-in `content`. Both copies count toward the response limit.
+With a few apps that's hundreds of tools. Yarr sends the list in pages, and your AI app has to ask
+for the next page to see them all.
 
-In optional `codemode`, your AI app sees one tool, `yarr`. It writes a script that can
-use all of your apps. So one question can look in Radarr, check the downloads and start a
-search:
+There is also a way with a single tool that runs scripts, called `codemode`. See
+[Choose how your AI app sees Yarr](#choose-how-your-ai-app-sees-yarr). The AI app then writes a
+short script that can use all of your apps. So one question can look in Radarr, check the
+downloads and start a search:
 
 ```js
 async () => {
@@ -350,14 +348,21 @@ what it needs, not send back whole libraries.
 Shelfmark, MeTube, Audiobookshelf and Silo only allow a few addresses with the `api_` actions,
 because others could restart them or show private settings.
 
-### Tool modes
+### Choose how your AI app sees Yarr
 
-- `atomic` (default): one tool per operation, with its own arguments and result schema.
-- `flat`: one tool per app for clients that still send an action name.
-- `codemode`: one script tool. Scripts require write permission.
+`YARR_MCP_TOOL_MODE` decides which tools your AI app gets:
 
-To change modes, set `YARR_MCP_TOOL_MODE`, restart Yarr and refresh the tool list.
-Existing explicit settings still apply.
+| Value | What your AI app sees | Choose it when |
+|---|---|---|
+| `atomic` | One tool for each thing Yarr can do | You have no reason to change it. This is what you get without the setting |
+| `flat` | One tool for each of your apps, such as `sonarr` and `plex` | Your AI app can't handle a long list of tools |
+| `codemode` | One tool, `yarr`, that runs scripts | You want one question to use several apps at once |
+
+Restart Yarr after a change, and let your AI app load the list of tools again.
+
+In `atomic`, the answer is there twice: as text, and as data in `structuredContent`. If an app
+sent something Yarr didn't expect, the data has `schemaMismatch: true`, and the answer itself is
+still there in `payloadJson`.
 
 ## Use the command line
 
@@ -411,7 +416,7 @@ that is already set wins over the file.
 | `YARR_MCP_PORT` | `40070` | The port it listens on |
 | `YARR_MCP_TOKEN` | empty | The password apps must send to use Yarr |
 | `YARR_MCP_STATIC_TOKEN_SCOPES` | `yarr:read` | What that password allows: `yarr:read` or `yarr:write` |
-| `YARR_MCP_TOOL_MODE` | `atomic` | Named operations, app dispatchers (`flat`) or scripts (`codemode`) |
+| `YARR_MCP_TOOL_MODE` | `atomic` | Which tools your AI app sees: `atomic`, `flat` or `codemode` |
 | `YARR_MCP_ALLOWED_HOSTS` | empty | The names or addresses other computers use to reach Yarr, separated by commas, such as `192.168.1.5,nas` |
 | `YARR_MCP_DISABLE_DELETE_PROMPTS` | `false` | `true` deletes without asking |
 | `RUST_LOG` | `info` for the server | How much it writes to its log |
@@ -432,9 +437,10 @@ Anyone who can use Yarr can use your media apps with your keys, so decide who th
 There are 2 permissions. `yarr:read` can look at the status of your apps and use the actions
 that only read. `yarr:write` can do everything, and scripts always need it.
 
-A password gives only `yarr:read` by default. This works with `atomic` and `flat`.
-For scripts, explicitly set both `YARR_MCP_TOOL_MODE=codemode` and
-`YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write`.
+A password only gives `yarr:read` at first. Your AI app then still lists every tool, but most of
+them answer that they need more. All actions of Sonarr, Radarr, Prowlarr, Seerr, Plex, Jellyfin
+and Silo with `op` in their name need `yarr:write`, also those that only look. So do scripts. To
+let the password do everything, add `YARR_MCP_STATIC_TOKEN_SCOPES=yarr:write`.
 
 To let other computers in, set all of this:
 
@@ -456,8 +462,8 @@ that checks people itself.
   refuses and nothing changes. `YARR_MCP_DISABLE_DELETE_PROMPTS=true` turns this off for
   everyone.
 - **Other changes don't ask.** Adding a film, changing a profile or pausing a download happens
-  at once. For read-only access, use `YARR_MCP_TOOL_MODE=atomic` with a password that only
-  has `yarr:read`.
+  at once. To be sure nothing changes, use a password that only has `yarr:read`, and not
+  `codemode`.
 - **The command line never asks.** `yarr radarr delete` deletes at once.
 - **Removing a download keeps the files,** unless you add `--delete-files`. MeTube is
   different: with `DELETE_FILE_ON_TRASHCAN=true` in MeTube's own settings, clearing a finished
@@ -633,7 +639,7 @@ together, and the release does that by itself. If a release stops halfway, follo
 | Repository | `dinglebear-ai/yarr` |
 | Command and Rust package | `yarr` |
 | npm package | `@dinglebear/yarr` |
-| MCP tool | One per operation by default; `flat` and `codemode` are optional |
+| MCP tool | One for each thing Yarr can do, or as `YARR_MCP_TOOL_MODE` says |
 | Docker image | `ghcr.io/dinglebear-ai/yarr` |
 | MCP registry | `ai.dinglebear/yarr` |
 | Settings folder | `~/.yarr`, or `/data` in containers |

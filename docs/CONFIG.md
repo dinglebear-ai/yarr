@@ -68,7 +68,7 @@ These are for `yarr serve`. `yarr mcp` only uses `YARR_MCP_TOOL_MODE`,
 | `YARR_MCP_PORT` | `40070` | The port |
 | `YARR_MCP_TOKEN` | empty | The password apps must send. When set, it is always needed, also on this computer |
 | `YARR_MCP_STATIC_TOKEN_SCOPES` | `yarr:read` | What that password allows: `yarr:read`, or `yarr:write` for everything |
-| `YARR_MCP_TOOL_MODE` | `atomic` | One named tool per operation. `codemode` gives one tool that runs scripts. `flat` gives one tool for each of your apps, without scripts |
+| `YARR_MCP_TOOL_MODE` | `atomic` | `atomic` gives one tool for each thing Yarr can do. `codemode` gives one tool that runs scripts. `flat` gives one tool for each of your apps, without scripts |
 | `YARR_MCP_ALLOWED_HOSTS` | empty | The names or addresses other computers use to reach Yarr, separated by commas. Others are refused |
 | `YARR_MCP_ALLOWED_ORIGINS` | empty | Web pages that may use Yarr from a browser, such as `https://claude.ai` |
 | `YARR_MCP_DISABLE_DELETE_PROMPTS` | `false` | `true` deletes without asking, for everyone |

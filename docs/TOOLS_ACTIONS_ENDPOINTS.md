@@ -18,8 +18,9 @@ last_reviewed: "2026-07-16"
 
 <!-- GENERATED: do not edit by hand. Run `cargo xtask tool-docs`. -->
 
-The MCP surface is a single tool, `yarr`, which runs a Code Mode script (the
-`codemode` action). Inside a script the fleet is reached through per-service
+By default (`YARR_MCP_TOOL_MODE=atomic`) every operation is its own MCP tool, such
+as `sonarr__op__get_series`. `flat` has one tool per configured service, and
+`codemode` has a single tool, `yarr`, which runs a script. Inside a script the apps are reached through per-service
 callables (`sonarr.get_series()`, `qbittorrent.download_queue()`), the
 `api.<service>` raw passthrough, and `callTool`. This reference maps the
 underlying action surface to the upstream HTTP endpoints it calls. Action names,
@@ -28,7 +29,7 @@ endpoint mappings are rendered from `xtask/src/tool_docs/endpoints.rs`.
 
 ## Service Kinds
 
-There is one published MCP tool (`yarr`). The table below lists the service
+The table below lists the service
 *kinds* a configured service can take — each kind's capability, upstream API
 prefix, and path allowlist (from `ServiceKind::descriptor()`). Spec-backed
 kinds expose supported upstream
@@ -56,8 +57,8 @@ the rest keep curated commands and/or generic passthrough.
 ## Action Schema Metadata
 
 Each service kind has a registry-derived action schema (it backs the per-service
-callables and the `callTool` dispatch path; it is not published as a separate MCP
-tool). Clients that understand schema extensions can read these fields instead of
+callables and the `callTool` dispatch path; `flat` mode publishes it as
+one MCP tool per service). Clients that understand schema extensions can read these fields instead of
 scraping prose:
 
 | Extension | Source | Purpose |
