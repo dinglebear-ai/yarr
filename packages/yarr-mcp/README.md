@@ -64,8 +64,9 @@ npx and the install script compare the download with its checksum.
 The install script puts `yarr` in `~/.local/bin`. Set `INSTALL_DIR` to use another folder, and
 `YARR_VERSION` to pick a release, such as `v3.1.2`.
 
-To stay on one version with npx, add it to the name: `npx -y @dinglebear/yarr@3.1.2`. Each npm
-version downloads the release with the same number.
+When an app starts Yarr for you, name the version, as in `npx -y @dinglebear/yarr@3.1.2 mcp`.
+Then it only changes when you change the number. Each npm version downloads the release with the
+same number.
 
 ### Build it from source
 
@@ -126,7 +127,7 @@ claude mcp add yarr \
   -e YARR_SONARR_API_KEY=your-key \
   -e YARR_PLEX_URL=http://192.168.1.5:32400 \
   -e YARR_PLEX_TOKEN=your-token \
-  -- npx -y @dinglebear/yarr mcp
+  -- npx -y @dinglebear/yarr@3.1.2 mcp
 ```
 
 Or put it in a project's `.mcp.json`:
@@ -136,7 +137,7 @@ Or put it in a project's `.mcp.json`:
   "mcpServers": {
     "yarr": {
       "command": "npx",
-      "args": ["-y", "@dinglebear/yarr", "mcp"],
+      "args": ["-y", "@dinglebear/yarr@3.1.2", "mcp"],
       "env": {
         "YARR_SERVICES": "sonarr",
         "YARR_SONARR_URL": "http://192.168.1.5:8989",
@@ -180,7 +181,7 @@ To reach Yarr from other computers, first read [Who can use it](#who-can-use-it)
 ```toml
 [mcp_servers.yarr]
 command = "npx"
-args = ["-y", "@dinglebear/yarr", "mcp"]
+args = ["-y", "@dinglebear/yarr@3.1.2", "mcp"]
 env = { YARR_SERVICES = "sonarr", YARR_SONARR_URL = "http://192.168.1.5:8989", YARR_SONARR_API_KEY = "your-key" }
 ```
 
@@ -192,7 +193,7 @@ Start Yarr with `YARR_MCP_TOOL_MODE=flat`, so that Labby can find each of your a
 
 ### Any other MCP app
 
-Let it start `yarr mcp`, or `npx -y @dinglebear/yarr mcp`, with the same settings.
+Let it start `yarr mcp`, or `npx -y @dinglebear/yarr@3.1.2 mcp`, with the same settings.
 
 ### Use the plugin
 

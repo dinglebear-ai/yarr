@@ -53,7 +53,7 @@ You see Sonarr's version and a few details. If not:
 For Claude Code:
 
 ```bash
-claude mcp add yarr -- npx -y @dinglebear/yarr mcp
+claude mcp add yarr -- npx -y @dinglebear/yarr@3.1.2 mcp
 ```
 
 For Codex, in `~/.codex/config.toml`:
@@ -61,11 +61,11 @@ For Codex, in `~/.codex/config.toml`:
 ```toml
 [mcp_servers.yarr]
 command = "npx"
-args = ["-y", "@dinglebear/yarr", "mcp"]
+args = ["-y", "@dinglebear/yarr@3.1.2", "mcp"]
 ```
 
-Another app needs the same two things: the command `npx`, and after it
-`-y @dinglebear/yarr mcp`.
+The number keeps your app on one version until you change it. Another app needs the same
+two things: the command `npx`, and after it `-y @dinglebear/yarr@3.1.2 mcp`.
 
 Restart the app, and ask "which version of Sonarr do I have?".
 
