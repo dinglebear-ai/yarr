@@ -247,6 +247,16 @@ use the named operation directly. For example, a Sonarr instance called
 `sonarr__op__get_series`. Inspect the input schema before calling. Do not
 add a service, action or operation selector to the arguments.
 
+All modes return MCP `structuredContent` as an object. A normal response is
+`{"result": ...}`; atomic operation `outputSchema` describes its documented
+provider result, including array, scalar, binary, and empty-response variants.
+Historical JSON text in `content` is unchanged. Truncated, declined, and
+error results have explicit envelopes. If a provider response differs from
+its declared schema, `schemaMismatch: true` and `payloadJson` preserve the
+actual JSON instead of pretending it matched. Some native provider endpoints
+and arbitrary Code Mode script results necessarily have dynamic JSON fields.
+
+
 An explicit setting is preserved. To migrate an existing gateway, select
 `atomic`, restart just Yarr and refresh its tool catalog. Scope checks and
 confirmation rules still apply. For compatibility, `flat` advertises a

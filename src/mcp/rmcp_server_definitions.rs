@@ -63,26 +63,46 @@ pub(super) fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
         .and_then(Value::as_object)
         .cloned()
         .ok_or_else(|| ErrorData::internal_error("tool definition missing inputSchema", None))?;
-    Ok(Tool::new_with_raw(
+    let mut tool = Tool::new_with_raw(
         Cow::Owned(name.to_string()),
         description,
         Arc::new(input_schema),
-    ))
+    );
+    tool.output_schema = value
+        .get("outputSchema")
+        .and_then(Value::as_object)
+        .cloned()
+        .map(Arc::new);
+    Ok(tool)
 }
 
+#[cfg(test)]
 pub(super) fn tool_result_from_json(value: Value) -> Result<CallToolResult, ErrorData> {
-    // Compact JSON (not pretty) recovers ~30-40% of the 40 KB token budget.
-    // When the payload is over the cap, `serialize_with_limit` returns a
-    // parseable `{"truncated":true,...}` envelope (AN-6) instead of a notice
-    // appended after the closing brace, so the client can always JSON.parse it.
+    typed_tool_result(value, &super::super::outputs::flat_schema())
+}
+
+pub(super) fn typed_tool_result(value: Value, schema: &Value) -> Result<CallToolResult, ErrorData> {
     let (text, truncated) = token_limit::serialize_with_limit(&value);
-    if truncated {
+    let structured = if truncated {
         tracing::warn!(
             bytes = text.len(),
             "MCP tool response truncated to fit token budget"
         );
-    }
-    Ok(CallToolResult::success(vec![ContentBlock::text(text)]))
+        serde_json::from_str(&text)
+            .map_err(|_| ErrorData::internal_error("invalid truncation marker", None))?
+    } else {
+        let result = serde_json::json!({"result":value});
+        // The vendor may return an older/newer shape than its vendored spec.
+        // Never manufacture a valid typed success or lose its actual data.
+        if jsonschema::validator_for(schema).is_ok_and(|validator| validator.is_valid(&result)) {
+            result
+        } else {
+            serde_json::json!({"schemaMismatch":true,"payloadJson":text,"reason":"Response differs from advertised schema; inspect historical JSON text or payloadJson."})
+        }
+    };
+    let mut result = CallToolResult::success(vec![ContentBlock::text(text)]);
+    result.structured_content = Some(structured);
+    Ok(result)
 }
 
 /// Whether `arguments` dispatches a destructive generated operation via the `op`
@@ -104,11 +124,14 @@ pub(super) fn is_destructive_op_call(state: &AppState, tool_name: &str, argument
 /// Result returned when a destructive action is declined at the elicitation
 /// prompt: a structured success payload (nothing was changed), not an error.
 pub(super) fn declined_result(action: &str) -> Result<CallToolResult, ErrorData> {
-    tool_result_from_json(serde_json::json!({
+    let value = serde_json::json!({
         "declined": true,
         "action": action,
         "note": "destructive action not confirmed; nothing was changed",
-    }))
+    });
+    let mut result = CallToolResult::success(vec![ContentBlock::text(value.to_string())]);
+    result.structured_content = Some(value);
+    Ok(result)
 }
 
 pub(super) fn reject_unknown_action_before_scope(action: &str) -> Result<(), ErrorData> {

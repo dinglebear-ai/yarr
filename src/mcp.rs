@@ -6,6 +6,7 @@
 mod atomic;
 mod elicit;
 mod mrtr;
+mod outputs;
 mod prompts;
 pub mod rmcp_server;
 mod schemas;

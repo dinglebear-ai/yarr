@@ -48,6 +48,16 @@ fn all_supported_operations_are_paginated_exactly_once() {
                     .as_ref()
                     .is_some_and(|description| !description.trim().is_empty())
             );
+            let output = tool
+                .output_schema
+                .as_ref()
+                .expect("all discoverable tools have output schema");
+            assert_eq!(output["type"], "object");
+            assert!(
+                output["oneOf"]
+                    .as_array()
+                    .is_some_and(|variants| !variants.is_empty())
+            );
             assert_eq!(tool.input_schema["type"], "object");
             assert_eq!(tool.input_schema["additionalProperties"], false);
             let properties = tool.input_schema["properties"].as_object().unwrap();

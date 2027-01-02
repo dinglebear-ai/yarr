@@ -58,9 +58,12 @@ pub(super) fn tool_error_result(tool: &str, action: &str, error: &anyhow::Error)
             "check the action parameters and server logs; use action=help for the expected shape",
         ),
     };
-    CallToolResult::error(vec![ContentBlock::text(format!(
+    let mut result = CallToolResult::error(vec![ContentBlock::text(format!(
         "ERROR: tool={tool} action={action} class={class}\nReason: {reason}\nHint: {guidance}"
-    ))])
+    ))]);
+    result.structured_content =
+        Some(serde_json::json!({"error":{"class":class,"reason":reason,"hint":guidance}}));
+    result
 }
 
 // ── auth helpers ──────────────────────────────────────────────────────────────

@@ -449,6 +449,8 @@ impl ServerHandler for YarrRmcpServer {
         let started = Instant::now();
         tracing::info!(tool = %tool_name, action = %action, "MCP tool execution started");
 
+        let output_schema =
+            super::outputs::schema_for_call(&self.state, &tool_name, &action, &arguments);
         match execute_tool(
             &self.state,
             &tool_name,
@@ -465,7 +467,7 @@ impl ServerHandler for YarrRmcpServer {
                     elapsed_ms = started.elapsed().as_millis(),
                     "MCP tool execution completed"
                 );
-                tool_result_from_json(result)
+                typed_tool_result(result, &output_schema)
                     .map(|result| with_server_info(result, &self.state, &context).into())
             }
             Err(error) if crate::actions::is_validation_error(&error) => {

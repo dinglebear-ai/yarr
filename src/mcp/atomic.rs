@@ -210,7 +210,7 @@ impl Entry {
             Operation::Generated(op) => (op.summary, op.is_read(), op.is_destructive()),
         };
         // The destructive hint is conservative for all non-additive writes.
-        Tool::new_with_raw(
+        let mut tool = Tool::new_with_raw(
             self.name.clone(),
             Some(
                 match self.operation {
@@ -240,7 +240,17 @@ impl Entry {
             Some(destructive || !read),
             Some(read),
             Some(true),
-        ))
+        ));
+        tool.output_schema = Some(Arc::new(
+            match self.operation {
+                Operation::Action(action) => super::outputs::action_schema(self.kind, action),
+                Operation::Generated(op) => super::outputs::operation_schema(self.kind, op),
+            }
+            .as_object()
+            .expect("object output schema")
+            .clone(),
+        ));
+        tool
     }
 
     fn input_schema(&self) -> Value {
@@ -341,7 +351,7 @@ fn generated_schema(kind: ServiceKind, op: &OperationSpec) -> Value {
     result
 }
 
-fn fragment(raw: &str) -> Value {
+pub(super) fn fragment(raw: &str) -> Value {
     match serde_json::from_str(raw) {
         Ok(value @ Value::Object(_)) | Ok(value @ Value::Bool(_)) => value,
         _ => json!({}),
@@ -350,7 +360,11 @@ fn fragment(raw: &str) -> Value {
 
 /// Rewrite OpenAPI component references to reachable local JSON Schema defs.
 /// Seed a definition before recursion so recursive schemas terminate.
-fn resolve_refs(kind: ServiceKind, value: &mut Value, definitions: &mut Map<String, Value>) {
+pub(super) fn resolve_refs(
+    kind: ServiceKind,
+    value: &mut Value,
+    definitions: &mut Map<String, Value>,
+) {
     match value {
         Value::Object(object) => {
             if let Some(reference) = object

@@ -137,6 +137,7 @@ fn tool_result_from_json_applies_response_cap() {
     let parsed: serde_json::Value =
         serde_json::from_str(text).expect("truncated tool result is valid JSON");
     assert_eq!(parsed["truncated"], true);
+    assert_eq!(result.structured_content, Some(parsed));
     assert!(text.len() <= MAX_RESPONSE_BYTES);
 }
 
@@ -198,4 +199,34 @@ fn destructive_op_call_ignores_unknown_service_or_op() {
         &json!({ "op": "no_such_op" })
     ));
     assert!(!is_destructive_op_call(&state, "sonarr", &json!({})));
+}
+
+#[test]
+fn typed_result_preserves_text_and_handles_provider_schema_drift() {
+    use super::super::definitions::typed_tool_result;
+    let schema = crate::mcp::outputs::operation_schema(
+        ServiceKind::Sonarr,
+        crate::openapi::find_operation(ServiceKind::Sonarr, "get_series").unwrap(),
+    );
+    let native = json!([{"title":"fixture","airTime":null}]);
+    let result = typed_tool_result(native.clone(), &schema).unwrap();
+    assert_eq!(
+        result.content[0].as_text().unwrap().text,
+        native.to_string()
+    );
+    assert_eq!(result.structured_content, Some(json!({"result":native})));
+    let native = json!({"unexpected":17});
+    let result = typed_tool_result(native.clone(), &schema).unwrap();
+    assert_eq!(
+        result.content[0].as_text().unwrap().text,
+        native.to_string()
+    );
+    let structured = result.structured_content.unwrap();
+    assert_eq!(structured["schemaMismatch"], true);
+    assert_eq!(structured["payloadJson"], native.to_string());
+    assert!(
+        jsonschema::validator_for(&schema)
+            .unwrap()
+            .is_valid(&structured)
+    );
 }

@@ -103,6 +103,7 @@ pub(super) fn yarr_tool() -> Value {
     json!({
         "name": YARR_TOOL_NAME,
         "description": description,
+        "outputSchema": super::outputs::codemode_schema(),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -165,6 +166,7 @@ fn tool_definition_for(name: &str, kind: ServiceKind) -> Value {
     json!({
     "name": name,
     "description": tool_description(kind),
+    "outputSchema": super::outputs::flat_schema(),
     "inputSchema": {
         "type": "object",
         "properties": properties::properties(kind),

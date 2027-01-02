@@ -4246,6 +4246,7 @@ dependencies = [
  "dirs",
  "fs2",
  "getrandom 0.4.4",
+ "jsonschema",
  "labby-auth",
  "reqwest",
  "rmcp",
