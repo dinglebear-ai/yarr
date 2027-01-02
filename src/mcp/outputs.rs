@@ -256,7 +256,7 @@ pub(super) fn action_schema(kind: ServiceKind, action: &str) -> Value {
                 &["submitted", "status", "note"],
             )
         }
-        "help" => string(),
+        "help" => object(json!({"help":string()}), &["help"]),
         "codemode" | "snippet_run" => return codemode_schema(),
         _ => loose,
     };

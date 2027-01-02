@@ -230,3 +230,12 @@ fn typed_result_preserves_text_and_handles_provider_schema_drift() {
             .is_valid(&structured)
     );
 }
+
+#[test]
+fn flat_help_returns_typed_help_object() {
+    let state = sonarr_only_state();
+    let schema = crate::mcp::outputs::schema_for_call(&state, "sonarr", "help", &json!({}));
+    let native = json!({"help":"fixture"});
+    let result = super::super::definitions::typed_tool_result(native.clone(), &schema).unwrap();
+    assert_eq!(result.structured_content, Some(json!({"result":native})));
+}
