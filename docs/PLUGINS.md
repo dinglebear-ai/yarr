@@ -9,7 +9,8 @@ updated: 2027-01-02
 This repo has 12 plugins for Claude Code, Codex and Gemini: one for Yarr, and 11 small ones for a
 single app. [The list](../plugins/README.md) helps you choose, and each has its own README.
 
-New servers use `atomic` mode. Older launchers that explicitly request `flat` keep one tool per app.
+Your AI app sees one tool for each thing Yarr can do. If you set `YARR_MCP_TOOL_MODE` yourself, that
+stays as you set it.
 
 ## Codex and Gemini
 

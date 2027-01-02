@@ -6,9 +6,13 @@ updated: 2027-01-02
 
 # Scripts
 
-Your AI app sees one tool, `yarr`. It takes a small JavaScript program, runs it and gives back what
-the program returns. Your app writes these programs itself, so you only need this page to write or
-check one. The code calls this Code Mode.
+With `YARR_MCP_TOOL_MODE=codemode`, your AI app sees one tool, `yarr`. It takes a small JavaScript
+program, runs it and gives back what the program returns. Your app writes these programs itself, so
+you only need this page to write or check one. The code calls this Code Mode.
+
+With `flat`, scripts work too: call the tool of one of your apps with `"action": "codemode"` and the
+script as `code`. Without the setting, or with `atomic`, your AI app has no tool that runs scripts.
+The command line can always run them.
 
 ```js
 async () => {
@@ -86,8 +90,8 @@ A saved script can use `input`, which you give with `--input '{"id":1}'` or
 
 ## The actions behind it
 
-Scripts, the command line and the tools of `YARR_MCP_TOOL_MODE=flat` all run the same actions. An
-action takes:
+Scripts, the command line and the other tools all run the same actions. In a script, on the command
+line and with `YARR_MCP_TOOL_MODE=flat`, an action takes:
 
 | Field | What it is |
 |---|---|
