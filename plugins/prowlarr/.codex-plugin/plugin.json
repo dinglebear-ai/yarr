@@ -32,6 +32,8 @@
       "Search Prowlarr for ubuntu.",
       "Are my indexers healthy?"
     ],
-    "brandColor": "#e66000"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

@@ -66,7 +66,8 @@ pub(super) fn rmcp_tool_from_json(value: Value) -> Result<Tool, ErrorData> {
         Cow::Owned(name.to_string()),
         description,
         Arc::new(input_schema),
-    ))
+    )
+    .with_icons(super::super::icons::tool_icons(name)))
 }
 
 pub(super) fn tool_result_from_json(value: Value) -> Result<CallToolResult, ErrorData> {

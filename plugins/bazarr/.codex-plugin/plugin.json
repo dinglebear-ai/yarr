@@ -32,6 +32,8 @@
       "Search subtitles for a movie in Bazarr.",
       "List my Bazarr providers."
     ],
-    "brandColor": "#6f42c1"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

@@ -92,6 +92,9 @@ install flow after validating the manifest and exact launcher availability.
 | `.codex-plugin/plugin.json` | Codex | `mcp.json` | Shared skills; local Yarr configuration |
 | `gemini-extension.json` | Gemini CLI | Inline `mcpServers.yarr` | `envVar` plus `${extensionPath}` |
 
+Each Codex manifest points `composerIcon` and `logo` to the plugin's own
+`assets/icon.png`. The pictures are copies from `assets/` at the repository root.
+
 Manifests intentionally omit a `version` field. Marketplace identity comes
 from repository artifacts and commit state; a copied manifest version creates
 duplicate or stale identities.

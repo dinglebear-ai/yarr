@@ -1,3 +1,5 @@
+![Yarr](https://raw.githubusercontent.com/dinglebear-ai/yarr/main/assets/brand/banner.png)
+
 # yarr
 
 Self-hosted media fleet operations across Sonarr, Radarr, Plex, and related apps over MCP and CLI.

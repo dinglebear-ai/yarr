@@ -172,7 +172,8 @@ fn with_server_info<T: ResultMetadata>(
         .is_some_and(|version| version >= ProtocolVersion::V_2026_07_28);
     if modern {
         let implementation =
-            Implementation::new(state.config.server_name.clone(), env!("CARGO_PKG_VERSION"));
+            Implementation::new(state.config.server_name.clone(), env!("CARGO_PKG_VERSION"))
+                .with_icons(super::icons::server_icons());
         let value = serde_json::to_value(implementation)
             .expect("MCP Implementation serialization cannot fail");
         result
@@ -575,10 +576,13 @@ impl ServerHandler for YarrRmcpServer {
                 .enable_prompts()
                 .build(),
         )
-        .with_server_info(Implementation::new(
-            self.state.config.server_name.clone(),
-            env!("CARGO_PKG_VERSION"),
-        ))
+        .with_server_info(
+            Implementation::new(
+                self.state.config.server_name.clone(),
+                env!("CARGO_PKG_VERSION"),
+            )
+            .with_icons(super::icons::server_icons()),
+        )
     }
 }
 

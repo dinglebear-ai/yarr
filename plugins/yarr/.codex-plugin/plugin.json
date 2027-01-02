@@ -33,7 +33,9 @@
       "Show current downloads.",
       "Check Radarr status."
     ],
-    "brandColor": "#6366F1"
+    "brandColor": "#29B6F6",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   },
   "author": {
     "name": "Jacob Magar",
