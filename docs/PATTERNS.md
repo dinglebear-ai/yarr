@@ -1254,7 +1254,7 @@ check-toml:
     taplo check
 ```
 
-CI runs `taplo check` on all PRs. Install: `cargo install taplo-cli` or `mise use taplo`.
+CI runs `taplo check` and `taplo fmt --check` on all PRs. Install: `cargo install taplo-cli` or `mise use taplo`.
 
 ---
 
@@ -1294,10 +1294,10 @@ kills momentum. Only block on things that catch secrets or obviously broken synt
 The executable workflow contract is:
 
 ### `.github/workflows/ci.yml`
-Runs on push/PR to main. Its required job names are `Actionlint`, `Format`,
-`Clippy`, `Docs`, `Test`, `NPM Package`, `TOML Format`, `Repo Contracts`,
-`Cargo Deny`, and `Secret Scan`. `.github/workflows/msrv.yml` adds `Minimum
-Supported Rust Version (1.90)`. GitHub ruleset 19036511 requires all of them.
+Runs on push/PR to main. Its jobs are `Actionlint`, `Rust` (format, docs, clippy
+and tests), `NPM Package`, `TOML Format`, `Repo Contracts` and `Cargo Deny`. `.github/workflows/msrv.yml` adds `Minimum
+Supported Rust Version (1.90)`. The branch rules require
+`Repository Contract`.
 
 ### `.github/workflows/docker-publish.yml`
 Runs only after a successful main CI workflow, on version tags, or by explicit
