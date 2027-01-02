@@ -1,27 +1,37 @@
-# Sonarr (skills-only plugin)
+# Sonarr plugin
 
-Search, add, and monitor TV series in Sonarr via its REST API. Check the download queue, history, and quality profiles. Skills-only, no MCP server required.
+Ask your AI app to look for TV shows in Sonarr, add and remove them, and see what airs this week.
 
-This is a **skills-only** plugin (no MCP server). The skill drives the Sonarr REST API
-directly with `curl`. Install it on its own if all you want is Sonarr — no
-yarr MCP server required. (For the full media fleet behind one MCP tool, with
-these skills bundled as an offline fallback, install the `yarr` plugin instead.)
+It talks to Sonarr by itself and doesn't need Yarr. If you have several media apps, [the `yarr`
+plugin](../yarr/README.md) does them all.
 
-## Configure
+## Set it up
 
-Set these in the plugin settings (`userConfig`), then run `scripts/setup.sh`
-to write them to `~/.config/lab-sonarr/config.json`, which the skill scripts load
-automatically — do not hand-edit or commit credentials.
+In Claude Code:
 
-| Setting | Sensitive | Description |
-|---|---|---|
-| `sonarr_url` | no | Sonarr URL |
-| `sonarr_api_key` | yes | Sonarr API key |
-| `sonarr_default_quality_profile` | no | Sonarr default quality profile |
+```text
+/plugin marketplace add dinglebear-ai/yarr
+/plugin install sonarr@yarr
+```
 
-## What's inside
+Claude Code then asks for:
 
-- `skills/sonarr/` — the Sonarr skill (SKILL.md + helper scripts + references)
-- `scripts/setup.sh` — bridges plugin settings to the skill config file (run it
-  yourself; normally the SessionStart/ConfigChange hook does it)
-- `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `gemini-extension.json` — per-platform manifests
+| Setting | What to enter |
+|---|---|
+| `sonarr_url` | Sonarr's address, such as `http://localhost:8989` |
+| `sonarr_api_key` | Its API key. Kept secret |
+| `sonarr_default_quality_profile` | The number of the quality profile for new shows. `config` lists them |
+
+It needs `curl`, `jq`, Node.js and `bash` 4.2 or newer. macOS comes with an older `bash`: see [On a
+Mac](../../docs/PLUGINS.md#on-a-mac).
+
+At the start of a session, the plugin writes these to `~/.config/lab-sonarr/config.json`, which only
+you can read. The skill reads that file. Change the settings in Claude Code, not in the file,
+because it is written again.
+
+[The plugin guide](../../docs/PLUGINS.md#codex-and-gemini) covers Codex and Gemini.
+
+## Use it
+
+Ask in your own words. [The skill's README](skills/sonarr/README.md) lists what it can do, and where
+to find Sonarr's API key.

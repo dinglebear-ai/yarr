@@ -1,26 +1,36 @@
-# Seerr (skills-only plugin)
+# Seerr plugin
 
-List, search, create, approve, and decline media requests in Seerr via its REST API. Skills-only, no MCP server required.
+Ask your AI app to search for movies and shows, ask for them, and approve, decline or delete what
+others asked for.
 
-This is a **skills-only** plugin (no MCP server). The skill drives the Seerr REST API
-directly with `curl`. Install it on its own if all you want is Seerr — no
-yarr MCP server required. (For the full media fleet behind one MCP tool, with
-these skills bundled as an offline fallback, install the `yarr` plugin instead.)
+It talks to Seerr by itself and doesn't need Yarr. If you have several media apps, [the `yarr`
+plugin](../yarr/README.md) does them all.
 
-## Configure
+## Set it up
 
-Set these in the plugin settings (`userConfig`), then run `scripts/setup.sh`
-to write them to `~/.config/lab-seerr/config.json`, which the skill scripts load
-automatically — do not hand-edit or commit credentials.
+In Claude Code:
 
-| Setting | Sensitive | Description |
-|---|---|---|
-| `seerr_url` | no | Seerr URL |
-| `seerr_api_key` | yes | Seerr API key |
+```text
+/plugin marketplace add dinglebear-ai/yarr
+/plugin install seerr@yarr
+```
 
-## What's inside
+Claude Code then asks for:
 
-- `skills/seerr/` — the Seerr skill (SKILL.md + helper scripts + references)
-- `scripts/setup.sh` — bridges plugin settings to the skill config file (run it
-  yourself; normally the SessionStart/ConfigChange hook does it)
-- `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `gemini-extension.json` — per-platform manifests
+| Setting | What to enter |
+|---|---|
+| `seerr_url` | Seerr's address, such as `http://localhost:5055` |
+| `seerr_api_key` | Its API key. Kept secret |
+
+It needs Node.js 18 or newer.
+
+At the start of a session, the plugin writes these to `~/.config/lab-seerr/config.json`, which only
+you can read. The skill reads that file. Change the settings in Claude Code, not in the file,
+because it is written again.
+
+[The plugin guide](../../docs/PLUGINS.md#codex-and-gemini) covers Codex and Gemini.
+
+## Use it
+
+Ask in your own words. [The skill's README](skills/seerr/README.md) lists what it can do, and where
+to find Seerr's API key.

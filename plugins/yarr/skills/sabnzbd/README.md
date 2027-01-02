@@ -1,120 +1,46 @@
-# SABnzbd Skill
+# SABnzbd
 
-Manage Usenet downloads via SABnzbd.
+With this skill, your AI app can see, add, pause and remove downloads in SABnzbd, and try failed
+ones again.
 
-## What It Does
+## Set it up
 
-- **Queue management** — view, pause, resume, delete downloads
-- **Add NZBs** — by URL or local file
-- **Speed control** — limit download speeds
-- **History** — view completed/failed downloads, retry failed
-- **Categories & scripts** — organize and automate
+1. Copy the API key from **Config > General > Security** in SABnzbd.
+2. Enter it in the settings of the plugin, with the address of SABnzbd. The plugin writes both to
+   `~/.config/lab-sabnzbd/config.json`.
+3. Start a new session and ask a question, or try it in a terminal, in the folder of this skill:
 
-## Setup
+   ```bash
+   ./scripts/sab-api.sh queue --limit 10
+   ```
 
-### 1. Get Your API Key
+## What it can do
 
-1. Open SABnzbd web UI
-2. Go to **Config → General → Security**
-3. Copy your **API Key**
+Your AI app runs these for you. Each goes after `./scripts/sab-api.sh`.
 
-### 2. Configure Plugin Settings
+| Command | What it does |
+|---|---|
+| `queue [--limit N] [--category C] [--search S]` | Shows what is waiting |
+| `history [--limit N] [--failed]` | Shows what is done |
+| `add <address> [--category C] [--priority P]` | Adds a download by its address |
+| `add-file <file> [--category C]` | Adds an NZB file |
+| `pause`, `resume` | Pauses or continues everything |
+| `pause-job <id>`, `resume-job <id>` | Pauses or continues one download |
+| `delete <id> [--files]` | Removes one from the queue |
+| `purge [--search S] [--files]` | Empties the queue |
+| `delete-history <id\|all> [--files]` | Removes from the history |
+| `retry <id>`, `retry-all` | Tries failed downloads again |
+| `speedlimit <number>` | Sets the speed, such as `5M`. `0` means no limit |
+| `change-category`, `change-priority`, `change-script`, `rename` | Changes one download. Give its id and the new value |
+| `categories`, `scripts`, `server-stats`, `warnings`, `status`, `version` | Shows more about SABnzbd |
 
-Set these values in the plugin settings. The plugin setup script
-writes `~/.config/lab-sabnzbd/config.json`; do not commit or hand-edit credentials
-in this repo.
+- With `--files`, the files that were already downloaded are deleted too.
+- Priorities are `2` (now), `1` (high), `0` (normal), `-1` (low) and `-2` (paused).
 
-```bash
-SABNZBD_URL="http://localhost:8080"
-SABNZBD_API_KEY="<your_api_key>"
-```
+## When something is wrong
 
-### 3. Test It
-
-```bash
-./scripts/sab-api.sh status
-```
-
-## Usage Examples
-
-### Queue management
-
-```bash
-# View queue
-./scripts/sab-api.sh queue
-
-# Pause/resume all
-./scripts/sab-api.sh pause
-./scripts/sab-api.sh resume
-
-# Pause specific job
-./scripts/sab-api.sh pause-job SABnzbd_nzo_xxxxx
-```
-
-### Add downloads
-
-```bash
-# Add by URL
-./scripts/sab-api.sh add "https://indexer.com/get.php?guid=..."
-
-# Add with options
-./scripts/sab-api.sh add "URL" --name "My Download" --category movies --priority high
-
-# Add local NZB file
-./scripts/sab-api.sh add-file /path/to/file.nzb --category tv
-```
-
-### Speed control
-
-```bash
-./scripts/sab-api.sh speedlimit 5120  # 5 MB/s, in KB/s
-./scripts/sab-api.sh speedlimit 5M    # Helper converts M/K suffixes
-./scripts/sab-api.sh speedlimit 0     # Unlimited
-```
-
-### History
-
-```bash
-./scripts/sab-api.sh history
-./scripts/sab-api.sh history --limit 20 --failed
-./scripts/sab-api.sh retry <nzo_id>       # Retry failed
-./scripts/sab-api.sh retry-all            # Retry all failed
-```
-
-## Environment Variables
-
-The scripts load credentials from `~/.config/lab-sabnzbd/config.json`:
-
-```bash
-SABNZBD_URL="http://localhost:8080"
-SABNZBD_API_KEY="your-api-key"
-```
-
-To change credentials, update the plugin settings and rerun the plugin
-setup script so it writes the correct local config file.
-
-## API Reference
-
-Detailed API documentation is available in the `references/` directory:
-
-- **[API Endpoints](./references/api-endpoints.md)** - Complete endpoint reference
-- **[Quick Reference](./references/quick-reference.md)** - Common command examples
-- **[Troubleshooting](./references/troubleshooting.md)** - Common issues and solutions
-
-## Troubleshooting
-
-**"Missing URL or API key"**
-→ Check that `SABNZBD_URL` and `SABNZBD_API_KEY` are set in `~/.config/lab-sabnzbd/config.json`
-
-**Connection refused**
-→ Verify your SABnzbd URL is correct and accessible
-
-**401 Unauthorized**
-→ Your API key is invalid — check SABnzbd Config → General
-
-**More troubleshooting**
-→ See [references/troubleshooting.md](./references/troubleshooting.md) for detailed solutions
-
-## License
-
-MIT
+| What you see | What to do |
+|---|---|
+| `plugin config not found` or `set it in the plugin settings` | Enter the settings, and start a new session |
+| It can't connect | Open the address in a browser. In a container, `localhost` is the container itself |
+| `401` or `403` | The API key isn't right. Copy it again |

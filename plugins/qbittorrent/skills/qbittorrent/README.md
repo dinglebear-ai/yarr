@@ -1,126 +1,45 @@
-# qBittorrent Skill
+# qBittorrent
 
-Manage torrents via qBittorrent WebUI.
+With this skill, your AI app can see, add, pause and remove torrents in qBittorrent, and set speed
+limits.
 
-## What It Does
+## Set it up
 
-- **List torrents** — filter by status, category, or tags
-- **Add torrents** — by magnet link, URL, or local file
-- **Control downloads** — pause, resume, delete, recheck
-- **Speed limits** — set upload/download limits
-- **Categories & tags** — organize your torrents
+1. In qBittorrent, open **Tools > Options > Web UI**. Turn on the web interface, and choose a name
+   and password.
+2. Enter it in the settings of the plugin, with the address of qBittorrent. The plugin writes both
+   to `~/.config/lab-qbittorrent/config.json`.
+3. Start a new session and ask a question, or try it in a terminal, in the folder of this skill:
 
-## Setup
+   ```bash
+   ./scripts/qbit-api.sh list --filter downloading
+   ```
 
-### 1. Enable WebUI
+## What it can do
 
-1. Open qBittorrent
-2. Go to **Tools → Options → Web UI**
-3. Enable **Web User Interface (Remote control)**
-4. Set a username and password
-5. Note the port (default: 8080)
+Your AI app runs these for you. Each goes after `./scripts/qbit-api.sh`.
 
-### 2. Configure Credentials
+| Command | What it does |
+|---|---|
+| `list [--filter F] [--category C] [--tag T] [--limit N]` | Lists torrents. `F` is `downloading`, `seeding`, `paused` and so on |
+| `info <hash>`, `files <hash>`, `trackers <hash>` | Shows more about one torrent |
+| `add <address> [--category C] [--paused]` | Adds a torrent or magnet link |
+| `add-file <file> [--category C] [--paused]` | Adds a torrent file |
+| `pause <hash\|all>`, `resume <hash\|all>` | Pauses or continues |
+| `delete <hash> [--files]` | Removes a torrent. Its files stay, unless you add `--files` |
+| `recheck <hash>`, `reannounce <hash>` | Checks the files again, or asks the trackers again |
+| `set-category`, `add-tags`, `remove-tags` | Changes one torrent. Give its hash and the new value |
+| `transfer`, `speedlimit` | Shows the speed now, and the limits |
+| `set-speedlimit [--down 5M] [--up 1M]` | Sets the limits |
+| `toggle-alt-speed` | Switches to the second set of limits, and back |
+| `categories`, `tags`, `preferences`, `version` | Shows more about qBittorrent |
 
-Set these variables in the plugin settings. The plugin setup script writes `~/.config/lab-qbittorrent/config.json` for the helper script; do not commit or manually document real credentials:
+A hash is the long code that names a torrent. `list` shows it.
 
-```bash
-QBITTORRENT_URL="http://localhost:8080"
-QBITTORRENT_USERNAME="admin"
-QBITTORRENT_PASSWORD="<your_password>"
-```
+## When something is wrong
 
-Use your actual WebUI URL, username, and password.
-
-### 3. Test It
-
-```bash
-./skills/qbittorrent/scripts/qbit-api.sh version
-```
-
-## Usage Examples
-
-### List torrents
-
-```bash
-# All torrents
-qbit-api.sh list
-
-# Filter by status
-qbit-api.sh list --filter downloading
-qbit-api.sh list --filter seeding
-qbit-api.sh list --filter paused
-
-# Filter by category
-qbit-api.sh list --category movies
-```
-
-### Add torrents
-
-```bash
-# By magnet link
-qbit-api.sh add "magnet:?xt=..." --category movies
-
-# By .torrent file
-qbit-api.sh add-file /path/to/file.torrent --paused
-```
-
-### Control torrents
-
-```bash
-qbit-api.sh pause <hash>      # or "all"
-qbit-api.sh resume <hash>     # or "all"
-qbit-api.sh delete <hash>     # keep files
-qbit-api.sh delete <hash> --files  # delete files too
-```
-
-### Speed limits
-
-```bash
-qbit-api.sh transfer          # view current speeds
-qbit-api.sh set-speedlimit --down 5M --up 1M
-```
-
-### Categories & tags
-
-```bash
-qbit-api.sh categories
-qbit-api.sh tags
-qbit-api.sh set-category <hash> movies
-qbit-api.sh add-tags <hash> "important,archive"
-```
-
-## Notes
-
-- Credentials are loaded from the generated `~/.config/lab-qbittorrent/config.json`
-- All operations require valid credentials
-- The script automatically handles session management
-
-## API Reference
-
-Detailed API documentation is available in the `references/` directory:
-
-- **[API Endpoints](./references/api-endpoints.md)** - Complete endpoint reference
-- **[Quick Reference](./references/quick-reference.md)** - Common operations with copy-paste ready examples
-- **[Troubleshooting](./references/troubleshooting.md)** - Authentication, connection, and common error solutions
-
-## Troubleshooting
-
-**"ERROR: config.json file not found"**
-→ Check the plugin settings and restart the session so the hook regenerates `~/.config/lab-qbittorrent/config.json`
-
-**"QBITTORRENT_URL and QBITTORRENT_USERNAME and QBITTORRENT_PASSWORD must be set in .env"**
-→ Check that all three variables are set in the plugin settings and regenerated into `~/.config/lab-qbittorrent/config.json`
-
-**Connection refused**
-→ Make sure WebUI is enabled in qBittorrent settings
-
-**403 Forbidden**
-→ Check username/password, or whitelist your IP in qBittorrent WebUI settings
-
-**"Banned" after too many attempts**
-→ qBittorrent bans IPs after failed logins — wait or restart qBittorrent
-
-## License
-
-MIT
+| What you see | What to do |
+|---|---|
+| `plugin config not found` or `set it in the plugin settings` | Enter the settings, and start a new session |
+| It can't connect | Open the address in a browser. In a container, `localhost` is the container itself |
+| `401` or `403` | The name or password isn't right. Copy it again |
