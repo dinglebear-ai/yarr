@@ -1,179 +1,109 @@
 ---
-title: "Plugin distribution"
+title: "Plugins"
 created: 2026-05-22
-updated: 2026-07-30
+updated: 2027-01-02
 ---
 
----
-title: "Plugin Distribution"
-doc_type: "guide"
-status: "active"
-owner: "yarr"
-audience: ["plugin users", "plugin maintainers", "contributors", "agents"]
-scope: "project"
-source_of_truth: false
-upstream_refs:
-  - "plugins/"
-  - "packages/yarr-mcp/package.json"
-  - "scripts/check-dist-contract.js"
-last_reviewed: "2026-07-27"
----
+# Plugins
 
-# Plugin distribution
+This repo has 12 plugins for Claude Code, Codex and Gemini: one for Yarr, and 11 small ones for a
+single app. [The list](../plugins/README.md) helps you choose, and each has its own README.
 
-Yarr publishes one full MCP plugin and 11 service-specific skills-only plugins
-for Claude Code, Codex, and Gemini CLI. The bundled MCP plugin also supports configured Shelfmark, MeTube, Audiobookshelf and Silo endpoints.
+## Codex and Gemini
 
-## Choose a plugin
+Codex and Gemini don't ask for your settings in the same way as Claude Code.
 
-| Package | Includes | Runtime dependency | Best for |
-|---|---|---|---|
-| `yarr` | Full MCP connection plus all fallback skills | Exact pinned `@dinglebear/yarr@VERSION` | One agent surface for the fleet |
-| `sonarr`, `radarr`, etc. | One direct-service skill | No Yarr MCP launcher | Narrow direct upstream workflows |
+**The `yarr` plugin.** In Codex, it reads your settings from `~/.yarr/.env`, like the command does.
+[The first steps](QUICKSTART.md) show what to put there. In Gemini, it takes the settings that
+Gemini asks for.
 
-The full plugin and skills-only packages can coexist. The skills call strict
-per-service helpers when MCP is not the selected path.
-
-## Full Yarr plugin
-
-Codex reads `plugins/yarr/mcp.json` and uses local Yarr configuration without Claude substitutions. Claude uses `plugins/yarr/.mcp.json`; Gemini carries the equivalent
-`mcpServers` block in `plugins/yarr/gemini-extension.json`. All three start
-stdio through the same exact launcher specification:
+**The small plugins,** and the same skills inside `yarr`, read a file. Claude Code writes it for
+you. In Codex and Gemini, make it yourself. For Sonarr it is `~/.config/lab-sonarr/config.json`:
 
 ```json
 {
-  "command": "npx",
-  "args": ["-y", "@dinglebear/yarr@3.1.2", "mcp"]
+  "SONARR_URL": "http://localhost:8989",
+  "SONARR_API_KEY": "your key"
 }
 ```
 
-The version pin is intentional supply-chain state. Release/package contracts
-couple it to the Rust runtime, npm package, `server.json`, and release tag. Do
-not replace it with unpinned `npx yarr-mcp`, `@latest`, or a repository binary.
-
-### Launcher availability
-
-A manifest pin proves intent, not registry availability. Verify the exact
-package before installing or debugging the full plugin:
+Use the names from the plugin's README, in capitals. Then keep others out:
 
 ```bash
-npm view @dinglebear/yarr@3.1.2 version
+chmod 600 ~/.config/lab-sonarr/config.json
 ```
 
-If that check returns `E404` or `ETARGET`, the full plugin cannot start from
-npm. Do not loosen the pin or silently fall back to npm `latest`. Install the
-native Yarr binary directly for MCP use, or use a skills-only plugin, until the
-exact version resolves.
+## On a Mac
 
-## Installation
+The small plugins need `bash` 4.2, and macOS comes with an older one. Seerr's is fine, because it
+only uses Node.js. For the others:
 
-Inside Claude Code:
-
-```text
-/plugin marketplace add dinglebear-ai/yarr
-/plugin install yarr@yarr
+```bash
+brew install bash jq
 ```
 
-For a single service:
+Most of the scripts start the `bash` of macOS, even after that. If you see `declare: -g: invalid
+option`, ask your AI app to put `bash` in front, such as `bash ./scripts/sonarr.sh config`.
+For qBittorrent you also need the `grep` from `brew install grep`, in front of the one from macOS in
+your `PATH`.
 
-```text
-/plugin install sonarr@yarr
-/plugin install plex@yarr
-```
+The `yarr` plugin doesn't need any of this.
 
-Codex and Gemini should use their corresponding marketplace or local extension
-install flow after validating the manifest and exact launcher availability.
+## Your keys
 
-## Platform manifests
+Claude Code keeps your keys apart from the other settings. A skill can't read them there. So each
+plugin has a hook: a small script that runs at the start of a session, and when you change the
+settings. It writes them to `~/.config/lab-<app>/config.json`, which only you can read.
 
-| File | Platform | MCP config | Settings model |
-|---|---|---|---|
-| `.claude-plugin/plugin.json` | Claude Code | `.mcp.json` | `userConfig`; `SessionStart`/`ConfigChange` hook writes the skill config |
-| `.codex-plugin/plugin.json` | Codex | `mcp.json` | Shared skills; local Yarr configuration |
-| `gemini-extension.json` | Gemini CLI | Inline `mcpServers.yarr` | `envVar` plus `${extensionPath}` |
+- Without settings it writes nothing, so a small plugin can't wipe what `yarr` wrote.
+- The skills only take the names they know from that file, and never run what is in it.
+- The `yarr` plugin passes the settings straight to Yarr. It only writes the files for its skills.
 
-Each Codex manifest points `composerIcon` and `logo` to the plugin's own
-`assets/icon.png`. The pictures are copies from `assets/` at the repository root.
+You can also run the script yourself: `scripts/setup.sh` in a small plugin, and
+`scripts/plugin-setup.sh` in `yarr`.
 
-Manifests intentionally omit a `version` field. Marketplace identity comes
-from repository artifacts and commit state; a copied manifest version creates
-duplicate or stale identities.
+## Change a plugin
 
-## Settings bridge and secret handling
+| File | What it is for |
+|---|---|
+| `.claude-plugin/plugin.json` | Claude Code: name, description, and the settings it asks for |
+| `.codex-plugin/plugin.json` | Codex: name, description, and the texts and icon in its list |
+| `gemini-extension.json` | Gemini: name, description, settings, and for `yarr` how to start it |
+| `plugins/yarr/.mcp.json`, `mcp.json` | How Claude Code and Codex start Yarr |
+| `hooks/hooks.json`, `scripts/` | Write the settings for the skills |
+| `skills/<name>/` | `SKILL.md` tells the AI app what to do. `scripts/` has the commands |
+| `assets/icon.png` | The icon, which is a copy from `assets/` in the main folder |
 
-Every plugin in this repository declares a `SessionStart` + `ConfigChange`
-lifecycle hook. The hook is the credential bridge for the skills — it is the only
-channel that can carry a `sensitive: true` setting to a skill script, because
-`CLAUDE_PLUGIN_OPTION_*` reaches hook processes only and skill scripts run through
-the Bash tool. The hook runs one of:
+Claude Code finds the plugins in `.claude-plugin/marketplace.json`, and Codex in
+`.agents/plugins/marketplace.json`.
 
-```text
-plugins/yarr/scripts/plugin-setup.sh      # full plugin (wraps `yarr setup plugin-hook`)
-plugins/<service>/scripts/setup.sh        # skills-only plugin
-```
+Keep to this:
 
-Both are also safe to run manually. A script that resolves zero values exits
-without writing, so an unconfigured standalone plugin cannot clobber config the
-umbrella plugin already wrote to the same path.
+- **No version.** Plugin files must not have a `version`. The marketplace uses the commit.
+- **Keep the hooks.** Without them, the skills have no keys.
+- **Keep `@dinglebear/yarr@3.1.2` exact.** Never write `latest`. Releases change the number
+  everywhere by themselves.
+- **No program inside.** The plugins don't contain Yarr itself.
+- **Two copies of each skill.** The skill of a small plugin is also in `plugins/yarr/skills/`. Change
+  the scripts in both, or a check fails. Keep the README the same too.
+- **A new setting** goes in the 3 plugin files, in `.mcp.json`, in `src/cli/setup/plugin.rs` and in
+  both setup scripts.
+- **A change in `plugins/yarr/`** needs a change on this page, or a check on GitHub fails.
 
-The bridge accepts only declared option names (read from the environment as
-`CLAUDE_PLUGIN_OPTION_<KEY>`) and writes mode-`0600` JSON to
-`~/.config/lab-<service>/config.json`. Fallback helpers parse a fixed allowlist
-of JSON keys. They never `source`, `eval`, or execute stored values. Shell
-syntax inside a value remains data.
-
-Gemini injects manifest settings via its `envVar` model and uses
-`${extensionPath}` for extension-relative files. The full `yarr` plugin's MCP
-connection does not depend on the bridge at all — `.mcp.json` passes each
-`YARR_<NAME>_*` value to the stdio server straight from `userConfig`.
-
-## Optional health monitor
-
-The full Claude plugin includes a transition-only server-health monitor. It
-checks an independently running HTTP server through an installed `yarr` binary
-on `PATH` or `YARR_MCP_BIN`; it does not monitor the stdio child process. The
-native installer is the recommended way to provide that binary while npm
-publication is incomplete.
-
-The plugin's MCP connection itself remains stdio and needs no HTTP token. The
-`server_url` and `api_token` settings configure only an optional persistent HTTP
-server used by monitoring or other clients. That HTTP path defaults to
-`static_token_scopes=yarr:read` with `tool_mode=flat`; selecting `codemode`
-requires explicitly granting `yarr:write`.
-
-The `server_url` and `public_url` manifest descriptions (Claude and Gemini)
-illustrate a remote deployment with a generic `https://yarr.example.internal`
-placeholder rather than any specific real hostname; swap in your own remote
-host when configuring a persistent HTTP server.
-
-## Standalone plugins
-
-The bare-named `sonarr`, `radarr`, `prowlarr`, `seerr`, `sabnzbd`,
-`qbittorrent`, `plex`, `jellyfin`, `tautulli`, `bazarr`, and `tracearr` packages
-are skills-only and must not declare an MCP server. Their setup scripts write
-the same strict per-service JSON contract and call only the matching upstream.
-
-## Maintainer checklist
-
-1. Keep every `@dinglebear/yarr@<version>` pin equal to `packages/yarr-mcp/package.json`.
-2. Verify `npm view @dinglebear/yarr@<version> version` before describing the pin as available.
-3. Keep full-plugin and skills-only boundaries explicit in every marketplace description.
-4. Keep manifests versionless and free of committed platform binaries.
-5. Update plugin docs whenever settings, setup-script, monitor behavior, or fallback config changes.
-6. Run the complete distribution checks below.
+Then check it:
 
 ```bash
 just validate-plugin
-cargo test --test plugin_contract
-cargo test --test template_invariants
-python3 scripts/check-plugin-hook-contract.py
-node scripts/check-dist-contract.js
-npm test --prefix packages/yarr-mcp
-npm run check --prefix packages/yarr-mcp
-npm pack --dry-run --json ./packages/yarr-mcp
+node scripts/test-plugin-distribution.js
+node scripts/test-plugin-http.js
+node scripts/sync-plugin-manifests.js --check
+cargo xtask skill-keys
+cargo test --test plugin_contract --test template_invariants
 python3 scripts/check-doc-links.py
 ```
 
-The executable manifests and contract checks are authoritative if a marketplace
-overview drifts. See [plugins/README.md](../plugins/README.md) and the
-[full plugin guide](../plugins/yarr/README.md) for package-level details.
+To try it in Claude Code from a copy of this repo:
+
+```bash
+claude --plugin-dir ./plugins/yarr
+```

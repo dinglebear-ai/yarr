@@ -1,170 +1,42 @@
-# Radarr Skill
+# Radarr
 
-Search and add movies to your Radarr library.
+With this skill, your AI app can look for movies in Radarr, and add and remove them, one by one or a
+whole collection.
 
-## What It Does
+## Set it up
 
-- **Search** — Find movies by name via TMDB
-- **Add** — Add movies to your Radarr library with automatic searching
-- **Collections** — Add entire movie collections at once
-- **Check** — Verify if a movie already exists in your library
-- **Remove** — Remove movies from your library (with optional file deletion)
-- **Configure** — View root folders and quality profiles
+1. Copy the API key from **Settings > General > Security** in Radarr.
+2. Enter it in the settings of the plugin, with the address of Radarr. The plugin writes both to
+   `~/.config/lab-radarr/config.json`.
+3. Start a new session and ask a question, or try it in a terminal, in the folder of this skill:
 
-All operations use the Radarr API v3 and support collection detection and search-on-add.
+   ```bash
+   ./scripts/radarr.sh search "Inception"
+   ```
 
-## Setup
+## What it can do
 
-### 1. Get Your Radarr API Key
+Your AI app runs these for you. Each goes after `./scripts/radarr.sh`.
 
-1. Open your Radarr web UI
-2. Go to **Settings → General**
-3. Scroll to **Security** section
-4. Copy your **API Key**
+| Command | What it does |
+|---|---|
+| `search <words>` | Finds movies, with their TMDB number |
+| `exists <tmdb number>` | Says whether you already have a movie |
+| `config` | Lists your folders and quality profiles |
+| `add <tmdb number> [profile] [--no-search]` | Adds a movie and looks for it right away |
+| `add-collection <collection number> [words] [--no-search]` | Adds every movie of a collection, and new ones when they come out |
+| `remove <tmdb number> [--delete-files]` | Removes a movie. Its files stay, unless you add `--delete-files` |
+| `collection-info <collection number>` | Shows one of your collections |
+| `queue` | Shows what is downloading |
+| `search-json <words>` | The same as `search`, as JSON |
 
-### 2. Configure Plugin Settings
+TMDB is a website that gives every movie a number. `search` tells you the number, and the collection
+a movie belongs to.
 
-Set these values in the plugin settings. The plugin setup script
-writes `~/.config/lab-radarr/config.json`; do not commit or hand-edit credentials
-in this repo.
+## When something is wrong
 
-```bash
-RADARR_URL="http://localhost:7878"
-RADARR_API_KEY="<your_api_key>"
-RADARR_DEFAULT_QUALITY_PROFILE="1"  # Optional (defaults to 1)
-```
-
-**Configuration options:**
-- `RADARR_URL`: Radarr server URL (default: http://localhost:7878)
-- `RADARR_API_KEY`: Your Radarr API key
-- `RADARR_DEFAULT_QUALITY_PROFILE`: Quality profile ID to use for new movies (optional, run `config` command to see available profiles)
-
-### 3. Test It
-
-```bash
-bash scripts/radarr.sh search "Inception"
-```
-
-## Usage Examples
-
-### Search for movies
-
-```bash
-bash scripts/radarr.sh search "Inception"
-bash scripts/radarr.sh search "The Matrix"
-```
-
-Returns a numbered list with TMDB IDs, collection info, and links.
-
-### Check if movie exists
-
-Before adding, check if a movie is already in your library:
-
-```bash
-bash scripts/radarr.sh exists 27205  # Inception TMDB ID
-```
-
-### Add a movie
-
-Add a movie with automatic searching (default):
-
-```bash
-bash scripts/radarr.sh add 27205  # Searches immediately
-```
-
-Add without searching (manual search later):
-
-```bash
-bash scripts/radarr.sh add 27205 --no-search
-```
-
-### Add full collection
-
-If a movie is part of a collection (e.g., Marvel Cinematic Universe, Star Wars), you can add the entire collection:
-
-```bash
-bash scripts/radarr.sh add-collection 86311  # Marvel Cinematic Universe
-bash scripts/radarr.sh add-collection 86311 "Marvel"  # Provide search term if needed
-```
-
-Without searching:
-
-```bash
-bash scripts/radarr.sh add-collection 86311 --no-search
-```
-
-### Remove a movie
-
-Remove but keep downloaded files:
-
-```bash
-bash scripts/radarr.sh remove 27205
-```
-
-Remove and delete all files:
-
-```bash
-bash scripts/radarr.sh remove 27205 --delete-files
-```
-
-**Always ask user if they want to delete files when removing!**
-
-### View configuration
-
-Get available root folders and quality profiles:
-
-```bash
-bash scripts/radarr.sh config
-```
-
-Use this to determine your `defaultQualityProfile` ID.
-
-## API Reference
-
-Detailed API documentation is available in the `references/` directory:
-
-- **[API Endpoints](./references/api-endpoints.md)** - Complete endpoint reference
-- **[Quick Reference](./references/quick-reference.md)** - Common operations with copy-paste ready examples
-- **[Troubleshooting](./references/troubleshooting.md)** - Authentication, connection, and common error solutions
-
-## Workflow
-
-When a user asks to add a movie:
-
-1. **Search**: `bash scripts/radarr.sh search "Movie Name"`
-2. **Present results**: Always include TMDB links in format `[Title (Year)](https://themoviedb.org/movie/ID)`
-3. **User picks**: User selects a number from the search results
-4. **Check collection**: If the movie is part of a collection, ask the user if they want to add the full collection
-5. **Check exists**: Run `exists <tmdbId>` to verify it's not already added
-6. **Add**: Run `add <tmdbId>` or `add-collection <collectionId>` to add and start searching
-
-
-## Troubleshooting
-
-**"Radarr not configured"**
-→ Check your credentials exist in `~/.config/lab-radarr/config.json` with variables `RADARR_URL` and `RADARR_API_KEY`
-
-**"Connection refused"**
-→ Verify your Radarr server URL is correct and Radarr is running
-
-**401 Unauthorized**
-→ Your API key is invalid — check Settings → General → Security
-
-**"Quality profile not found"**
-→ Run `bash scripts/radarr.sh config` to see available profile IDs
-
-**Collection not found**
-→ Not all movies are part of collections — check the search results for collection info
-
-## Notes
-
-- Uses Radarr API v3
-- Default quality profile can be overridden per-add if needed
-- Search results include TMDB IDs for reliable identification
-- Collection detection helps organize franchises and series
-- Supports minimum availability settings (announced, in cinemas, released)
-- Requires `curl` and `jq` installed
-
-## License
-
-MIT
+| What you see | What to do |
+|---|---|
+| `plugin config not found` or `set it in the plugin settings` | Enter the settings, and start a new session |
+| It can't connect | Open the address in a browser. In a container, `localhost` is the container itself |
+| `401` or `403` | The API key isn't right. Copy it again |
